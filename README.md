@@ -10,7 +10,7 @@
 
 </div>
 
-Open the page on a phone or a computer and paint: no account, no install, nothing sent anywhere. The brush has bristles, wet colours mix on the linen, and blue and yellow give green, because the paint works with pigments and not with light.
+Open the page on a phone or a computer and paint: no account, no install, and your paintings and photos are never uploaded. The brush has bristles, wet colours mix on the linen, and blue and yellow give green, because the paint works with pigments and not with light.
 
 It was made by a sculptor, Federico Rodríguez Páez, for people who have never held a brush and for those who teach them. A school, a library or a museum can put it on its own site with one file. It has been online since October 2026.
 
@@ -19,11 +19,11 @@ It was made by a sculptor, Federico Rodríguez Páez, for people who have never 
 - **Oil** with a simulated bristle brush: load, flow and size.
 - **Dry pastel** that catches on the grain of the paper.
 - **Smudging** for both.
-- **13 pigments** with their Colour Index codes, the ones printed on the tube, plus any colour of your own.
+- **13 colours**, 12 of them with their Colour Index code, the one printed on the tube, plus any colour of your own.
 - **Linen or paper**, undo and redo, pencil pressure.
 - **Paint from a photo**, beside the canvas or faintly over it, to trace. The photo stays on your device.
 - **Saves a PNG**, to Photos on a phone and to Downloads on a computer.
-- **English and Spanish**, chosen from the browser.
+- **English, Spanish and Portuguese**, chosen from the browser. The public page linked above is in Spanish.
 
 ## Put it on your own site
 
@@ -85,4 +85,4 @@ The code is under the [MIT licence](LICENSE). The photographs in `docs/montepila
 
 ## Contributing
 
-Another language is the easiest way to start: it is one table in `src/i18n.js`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Another language is the easiest way to start: it is one table in `src/i18n.js`, and the tests tell you what is missing. See [CONTRIBUTING.md](CONTRIBUTING.md).

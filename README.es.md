@@ -10,7 +10,7 @@
 
 </div>
 
-Abrís la página en el teléfono o en la computadora y pintás: sin cuenta, sin instalar nada y sin que nada salga de tu aparato. El pincel tiene cerdas, los colores se mezclan húmedos sobre el lino, y azul con amarillo da verde, porque trabaja con pigmentos y no con luz.
+Abrís la página en el teléfono o en la computadora y pintás: sin cuenta, sin instalar nada y sin que tus pinturas ni tus fotos salgan de tu aparato. El pincel tiene cerdas, los colores se mezclan húmedos sobre el lino, y azul con amarillo da verde, porque trabaja con pigmentos y no con luz.
 
 Lo hizo un escultor, Federico Rodríguez Páez, para quien nunca agarró un pincel y para quien enseña. Una escuela, una biblioteca o un museo lo pueden poner en su propia web con un solo archivo. Está en línea desde octubre de 2026.
 
@@ -19,11 +19,11 @@ Lo hizo un escultor, Federico Rodríguez Páez, para quien nunca agarró un pinc
 - **Óleo** con pincel de cerdas: carga, fluidez y tamaño.
 - **Pastel seco** que se agarra al grano del papel.
 - **Difuminado** para los dos.
-- **13 pigmentos** con su código del Colour Index, el que viene impreso en el pomo, y cualquier color propio.
+- **13 colores**, 12 con su código del Colour Index, el que viene impreso en el pomo, y cualquier color propio.
 - **Lino o papel**, deshacer y rehacer, presión del lápiz.
 - **Pintar a partir de una foto**, al lado o transparente sobre la tela, para calcar. La foto no sale de tu aparato.
 - **Guarda un PNG**, en Fotos o en Descargas.
-- **Castellano e inglés**, según el navegador.
+- **Castellano, inglés y portugués**, según el navegador. La página pública está en castellano.
 
 ## Ponerlo en tu web
 
