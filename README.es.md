@@ -42,7 +42,7 @@ Mandás un enlace y la clase empieza ahí, con la tela limpia: `?lesson=contralu
 
 ## Ponerlo en tu web
 
-Entra todo en un archivo de unos 270 KB. Bajá [`docs/index.html`](docs/index.html) y subilo a tu sitio. Para cambiarle el nombre, el idioma, las imágenes o la firma, editá [`src/config.js`](src/config.js) y corré `npm run build`.
+Entra todo en un archivo de unos 330 KB. Bajá [`docs/index.html`](docs/index.html) y subilo a tu sitio. Para cambiarle el nombre, el idioma, las imágenes o la firma, editá [`src/config.js`](src/config.js) y corré `npm run build`.
 
 ## De dónde viene
 

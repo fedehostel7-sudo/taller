@@ -52,7 +52,7 @@ Add `&lang=en`, `es` or `pt` to choose the language. A lesson is a short list of
 
 ## Put it on your own site
 
-Everything fits in one file of about 290 KB with no external requests.
+Everything fits in one file of about 330 KB with no external requests.
 
 1. Download [`docs/index.html`](docs/index.html).
 2. Upload it to your site.
