@@ -1,0 +1,12 @@
+{
+  "name": "taller-oil-pastel",
+  "version": "1.0.0",
+  "description": "A free oil and pastel painting studio that runs in the browser (WebGL), in English and Spanish.",
+  "license": "MIT",
+  "author": "Federico Rodríguez Páez (https://federicorodriguezpaez.com)",
+  "homepage": "https://federicorodriguezpaez.com/taller/",
+  "type": "module",
+  "private": true,
+  "scripts": { "build": "node tools/build.mjs", "test": "node --test tests/*.test.mjs" },
+  "keywords": ["painting", "webgl", "oil", "pastel", "art-education", "drawing", "pigment"]
+}
