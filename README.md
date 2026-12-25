@@ -45,7 +45,7 @@ Node 20 or later. There are no dependencies.
 
 | Folder | What it holds |
 |---|---|
-| `src/engine/`, `src/shaders/` | The fluid paint and bristle engine |
+| `src/engine/`, `src/shaders.js` | The fluid paint and bristle engine |
 | `src/taller.js` | Pastel, smudging, linen and paper, pigments, pressure, undo, saving |
 | `src/app.js`, `src/i18n.js` | The interface and its languages |
 | `tools/build.mjs` | Joins it all into one page |
