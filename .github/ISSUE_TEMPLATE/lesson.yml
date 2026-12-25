@@ -1,0 +1,11 @@
+name: Propose a lesson / Proponer una clase
+description: For anyone who teaches painting
+labels: [lesson]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What does it teach, and what are the steps? / ¿Qué enseña y cuáles son los pasos?
+      description: Three to six steps, one gesture each. You do not need to write code. / De tres a seis pasos, un gesto cada uno. No hace falta programar.
+    validations:
+      required: true
