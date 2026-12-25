@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+- The film now repeats the painting exactly. Before, it drifted when the canvas had changed size on screen between strokes, as when a lesson is closed.
+- The saved video carries the same signature band as the saved picture.
+- Fixed: the name of the place overlapped the undo button on large phones, and the film had black bars.
+
 ## 2.0.0
 
 - **Lessons.** Five paintings, step by step. An invisible hand shows each stroke on your own canvas and then clears it so you can try. A link such as `?lesson=mar` opens one directly.
