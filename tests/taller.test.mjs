@@ -66,7 +66,7 @@ test('every lesson can be painted and is translated', () => {
     const canvas = Object.assign(Object.create(ctx.T.prototype), { paintingRectangle: { width: 800, height: 500 }, aspect: 1.6, dpr: 1 });
     assert.equal(new Set(c.L.map((l) => l.id)).size, c.L.length, 'ids are unique');
     for (const lesson of c.L) {
-        assert.ok(['tela', 'papel'].includes(lesson.ground), lesson.id);
+        assert.ok(['tela', 'papel', 'obra'].includes(lesson.ground), lesson.id);
         for (const text of [lesson.title, lesson.about, ...lesson.steps.map((s) => s.text)]) {
             for (const [lang, table] of Object.entries(c.I.TABLES)) assert.ok(table[text], lang + ': ' + text);
         }
@@ -84,4 +84,10 @@ test('the film starts at the last new canvas', () => {
     s.ops.push(stroke, stroke);
     assert.equal(s.currentOps().length, 3);
     assert.equal(s.canReplay(), true);
+});
+
+test('a sculpture stands on the canvas only when it is configured', () => {
+    const page = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8');
+    assert.match(page, /work: null/);
+    assert.match(page, /TallerWork\.iron/);
 });
