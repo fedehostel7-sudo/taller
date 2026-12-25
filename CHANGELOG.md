@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.0
+
+- **Lessons.** Five paintings, step by step. An invisible hand shows each stroke on your own canvas and then clears it so you can try. A link such as `?lesson=mar` opens one directly.
+- **The film.** Every stroke is recorded, so a painting can paint itself again and be saved as a video.
+- **The canvas comes back.** The painting is kept on the device, relief included, and is there when you return.
+- **Zoom** with two fingers or the wheel, to paint details.
+- **Eyedropper**, from the canvas or from your photo.
+- **Language selector**, keyboard shortcuts, and dialogs that work with the keyboard and screen readers.
+- The bristles are the same on every visit, so the film repeats the painting.
+- Fixed: undoing a new canvas now brings back its linen or paper; sliders no longer overlap on medium screens; long pigment names fit.
+
 ## 1.1.0
 
 - Portuguese interface. The language now comes from a list of tables, so another one is a single table.

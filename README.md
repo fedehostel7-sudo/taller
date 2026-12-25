@@ -16,18 +16,39 @@ It was made by a sculptor, Federico Rodríguez Páez, for people who have never 
 
 ## What it does
 
+- **Five lessons**, from mixing a green to a sunset. An invisible hand shows each stroke on your canvas, then hands it over to you.
+- **The film of your painting:** every stroke is remembered, so the picture paints itself again and you keep the video.
 - **Oil** with a simulated bristle brush: load, flow and size.
 - **Dry pastel** that catches on the grain of the paper.
 - **Smudging** for both.
 - **13 colours**, 12 of them with their Colour Index code, the one printed on the tube, plus any colour of your own.
-- **Linen or paper**, undo and redo, pencil pressure.
+- **Linen or paper**, undo and redo, pencil pressure, two-finger zoom and an eyedropper.
+- **The canvas waits for you:** close the page, come back, and the painting is where you left it, relief included.
 - **Paint from a photo**, beside the canvas or faintly over it, to trace. The photo stays on your device.
 - **Saves a PNG**, to Photos on a phone and to Downloads on a computer.
-- **English, Spanish and Portuguese**, chosen from the browser. The public page linked above is in Spanish.
+- **English, Spanish and Portuguese**, chosen from the browser or from the menu.
+
+| Learn | Paint | Watch it again |
+|---|---|---|
+| ![A lesson: the sky in three passes](docs/lesson.jpg) | ![Zoomed in on wet oil](docs/zoom.jpg) | ![The painting paints itself again](docs/film.jpg) |
+
+## For teachers
+
+Send a link and the class starts there, on a fresh canvas:
+
+| Lesson | Link |
+|---|---|
+| The green that is not in the tube | `?lesson=mezcla` |
+| A sky in three passes | `?lesson=cielo` |
+| Sunset over the sea | `?lesson=mar` |
+| A pear in pastel | `?lesson=pera` |
+| Flowers in relief | `?lesson=relieve` |
+
+Add `&lang=en`, `es` or `pt` to choose the language. A lesson is a short list of strokes in [`src/lessons.js`](src/lessons.js): you can write your own, or [propose one](https://github.com/fedehostel7-sudo/taller/issues/new?template=lesson.yml) without touching code.
 
 ## Put it on your own site
 
-Everything fits in one file of about 200 KB with no external requests.
+Everything fits in one file of about 270 KB with no external requests.
 
 1. Download [`docs/index.html`](docs/index.html).
 2. Upload it to your site.
@@ -38,7 +59,7 @@ To embed it in a page:
 <iframe src="/taller.html" style="width:100%;height:90vh;border:0" title="Painting studio" allow="web-share"></iframe>
 ```
 
-To make it yours, edit [`src/config.js`](src/config.js) and build again: name, link, language, reference images and an optional line under each saved painting.
+To make it yours, edit [`src/config.js`](src/config.js) and build again: name, link, language, reference images, your own lessons and an optional line under each saved painting.
 
 ```sh
 npm run build   # writes docs/index.html
@@ -52,9 +73,12 @@ Node 20 or later. There are no dependencies.
 | Folder | What it holds |
 |---|---|
 | `src/engine/`, `src/shaders.js` | The fluid paint and bristle engine |
-| `src/taller.js` | Pastel, smudging, linen and paper, pigments, pressure, undo, saving |
+| `src/taller.js` | Pastel, smudging, linen and paper, pigments, pressure, zoom, undo, recording and replay, saving |
+| `src/lessons.js` | The five lessons |
 | `src/app.js`, `src/i18n.js` | The interface and its languages |
 | `tools/build.mjs` | Joins it all into one page |
+
+The film works because the paint is simulated in fixed steps: replaying the same pointer positions gives back practically the same painting. The canvas is saved as two ordinary images, high byte and low byte, because many phones cannot read floating point textures back.
 
 It needs WebGL with floating point or half-float textures. When a browser has neither, the page says so.
 
@@ -64,7 +88,7 @@ It needs WebGL with floating point or half-float textures. When a browser has ne
 
 Taller is the workshop of [Montepilatus, Paseo de Arte](https://federicorodriguezpaez.com/montepilatus/), taken to the screen.
 
-Montepilatus is an art walk that Federico Rodríguez Páez founded in 2021 in Punta del Este, Uruguay, one of the most expensive resorts in South America. Admission has always been free. It gathers more than 200 works by 29 artists from Uruguay, Argentina, Colombia and Venezuela.
+Montepilatus is an art walk that Federico Rodríguez Páez founded in Punta del Este, Uruguay, one of the most expensive resorts in South America. Admission has always been free. It gathers more than 200 works by 29 artists from Uruguay, Argentina, Colombia and Venezuela.
 
 For years it was open some twelve hours a day, with tea and croissants on the table. Older neighbours came to play bridge. Every workshop held there was free. Its founder also lent his spaces to other people's culture: the Borges reading meetings of 2021, and the award ceremony and exhibition of the Latin American painting contest Trazos Latinos in January 2026.
 

@@ -16,18 +16,29 @@ Lo hizo un escultor, Federico Rodríguez Páez, para quien nunca agarró un pinc
 
 ## Qué hace
 
+- **Cinco clases**, desde mezclar un verde hasta un atardecer. Una mano invisible muestra cada pincelada en tu tela y después te la deja a vos.
+- **La película de tu cuadro:** cada pincelada queda anotada, así que el cuadro se vuelve a pintar solo y te queda en un video.
 - **Óleo** con pincel de cerdas: carga, fluidez y tamaño.
 - **Pastel seco** que se agarra al grano del papel.
 - **Difuminado** para los dos.
 - **13 colores**, 12 con su código del Colour Index, el que viene impreso en el pomo, y cualquier color propio.
-- **Lino o papel**, deshacer y rehacer, presión del lápiz.
+- **Lino o papel**, deshacer y rehacer, presión del lápiz, acercar con dos dedos y gotero.
+- **La tela te espera:** cerrás la página, volvés y el cuadro está donde lo dejaste, con su relieve.
 - **Pintar a partir de una foto**, al lado o transparente sobre la tela, para calcar. La foto no sale de tu aparato.
 - **Guarda un PNG**, en Fotos o en Descargas.
-- **Castellano, inglés y portugués**, según el navegador. La página pública está en castellano.
+- **Castellano, inglés y portugués**, según el navegador o desde el menú.
+
+| Aprender | Pintar | Volver a verla |
+|---|---|---|
+| ![Una clase: el cielo en tres pasadas](docs/lesson.jpg) | ![El óleo de cerca](docs/zoom.jpg) | ![El cuadro se vuelve a pintar solo](docs/film.jpg) |
+
+## Para quien enseña
+
+Mandás un enlace y la clase empieza ahí, con la tela limpia: `?lesson=mezcla` (el verde que no viene en el pomo), `?lesson=cielo`, `?lesson=mar`, `?lesson=pera` o `?lesson=relieve`. Con `&lang=es`, `en` o `pt` elegís el idioma. Podés escribir tus propias clases en [`src/lessons.js`](src/lessons.js) o [proponer una](https://github.com/fedehostel7-sudo/taller/issues/new?template=lesson.yml) sin programar.
 
 ## Ponerlo en tu web
 
-Entra todo en un archivo de unos 200 KB. Bajá [`docs/index.html`](docs/index.html) y subilo a tu sitio. Para cambiarle el nombre, el idioma, las imágenes o la firma, editá [`src/config.js`](src/config.js) y corré `npm run build`.
+Entra todo en un archivo de unos 270 KB. Bajá [`docs/index.html`](docs/index.html) y subilo a tu sitio. Para cambiarle el nombre, el idioma, las imágenes o la firma, editá [`src/config.js`](src/config.js) y corré `npm run build`.
 
 ## De dónde viene
 
@@ -35,7 +46,7 @@ Entra todo en un archivo de unos 200 KB. Bajá [`docs/index.html`](docs/index.ht
 
 Es el taller de [Montepilatus, Paseo de Arte](https://federicorodriguezpaez.com/montepilatus/), llevado a la pantalla.
 
-Montepilatus es un paseo de arte que Federico Rodríguez Páez fundó en 2021 en Punta del Este, Uruguay, uno de los balnearios más caros de Sudamérica. La entrada fue siempre gratuita. Reúne más de 200 obras de 29 artistas de Uruguay, Argentina, Colombia y Venezuela.
+Montepilatus es un paseo de arte que Federico Rodríguez Páez fundó en Punta del Este, Uruguay, uno de los balnearios más caros de Sudamérica. La entrada fue siempre gratuita. Reúne más de 200 obras de 29 artistas de Uruguay, Argentina, Colombia y Venezuela.
 
 Durante años abrió unas doce horas por día, con té y medialunas en la mesa. Iban señoras mayores a jugar al bridge. Todos los talleres que se hicieron ahí fueron gratuitos. Su fundador prestó además sus espacios a la cultura de otros: los encuentros de lectura de Borges de 2021, y la premiación y la muestra del concurso latinoamericano de pintura Trazos Latinos, en enero de 2026.
 

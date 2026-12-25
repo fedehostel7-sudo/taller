@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { build } from '../tools/build.mjs';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-const ctx = vm.createContext({ window: {}, document: {}, Math, Float32Array, Uint16Array });
+const ctx = vm.createContext({ window: {}, document: {}, Math, Object, Float32Array, Uint16Array });
 vm.runInContext(read('src/taller.js') + ';this.T = Taller;', ctx);
 const { rybToRgb, rgbToRyb } = ctx.T;
 
@@ -58,4 +58,30 @@ test('the browser language picks the interface', () => {
     assert.equal(pick('en-GB').t('Guardar'), 'Save');
     assert.equal(pick('fr-FR').lang, 'en');
     assert.equal(pick('fr-FR', 'es').t('Guardar'), 'Guardar');
+});
+
+test('every lesson can be painted and is translated', () => {
+    const c = vm.createContext({ window: { TALLER_CONFIG: { lang: 'en' } }, navigator: {}, document: { documentElement: {} }, Math, Object });
+    vm.runInContext(read('src/i18n.js') + read('src/lessons.js') + ';this.I = TallerI18n;this.L = TALLER_LESSONS;', c);
+    const canvas = Object.assign(Object.create(ctx.T.prototype), { paintingRectangle: { width: 800, height: 500 }, aspect: 1.6, dpr: 1 });
+    assert.equal(new Set(c.L.map((l) => l.id)).size, c.L.length, 'ids are unique');
+    for (const lesson of c.L) {
+        assert.ok(['tela', 'papel'].includes(lesson.ground), lesson.id);
+        for (const text of [lesson.title, lesson.about, ...lesson.steps.map((s) => s.text)]) {
+            for (const [lang, table] of Object.entries(c.I.TABLES)) assert.ok(table[text], lang + ': ' + text);
+        }
+        for (const step of lesson.steps) {
+            const ops = canvas.strokesToOps(step.demo.map((d) => ({ tool: step.tool, size: step.size, load: step.load, color: [0, 0, 0], ...d })));
+            assert.ok(ops.length >= 1 && ops.every((o) => o.p.length >= 6 && o.p.length % 3 === 0 && o.p.every(Number.isFinite)), lesson.id);
+        }
+    }
+});
+
+test('the film starts at the last new canvas', () => {
+    const stroke = { t: 'oleo', g: 3, p: [0, 0, 0.5, 1, 1, 0.5] };
+    const s = Object.assign(Object.create(ctx.T.prototype), { ops: [stroke, { t: 'tela', ground: 'papel' }] });
+    assert.equal(s.canReplay(), false, 'an empty canvas has no film');
+    s.ops.push(stroke, stroke);
+    assert.equal(s.currentOps().length, 3);
+    assert.equal(s.canReplay(), true);
 });

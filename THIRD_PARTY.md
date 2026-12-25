@@ -5,9 +5,9 @@
 | Files | State |
 |---|---|
 | `src/engine/wrappedgl.js`, `utilities.js`, `rectangle.js` | Original, plus a one-line header |
-| `src/engine/brush.js`, `simulator.js` | Modified: texture formats chosen per device |
+| `src/engine/brush.js`, `simulator.js` | Modified: texture formats chosen per device, and fixed bristles in `brush.js` |
 | Shaders `painting.frag`, `splat.vert` | Modified |
-| Shaders `_noise.glsl`, `pastel.*`, `room.frag`, `smudge.frag` | New in this project |
+| Shaders `_noise.glsl`, `pastel.*`, `room.frag`, `smudge.frag`, `pack.frag`, `unpack.frag` | New in this project |
 | The other shaders in `src/shaders.js` | Original |
 
 `src/taller.js` was written for this project and reuses some constants and short passages of Fluid Paint's `paint.js`.

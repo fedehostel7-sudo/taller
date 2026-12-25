@@ -1,0 +1,17 @@
+name: Something does not work / Algo no anda
+description: In English, Spanish or Portuguese
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you do just before? / ¿Qué pasó y qué hiciste justo antes?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser / Aparato y navegador
+      placeholder: iPhone 15, Safari
+    validations:
+      required: true

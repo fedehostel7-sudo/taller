@@ -19,7 +19,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);overflow:hid
 body{font-family:var(--body);font-weight:300;font-size:14px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #gl{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none;z-index:0}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
-button:focus-visible,a:focus-visible{outline:1px solid var(--gold2);outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,.sw.more:focus-within{outline:1px solid var(--gold2);outline-offset:3px}
 .defs{position:absolute;width:0;height:0;overflow:hidden}
 
 /* ---------- arriba ---------- */
@@ -28,6 +28,7 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--gold2);outline-offs
 .brand{display:flex;align-items:baseline;gap:9px;min-width:0;color:var(--fg);text-decoration:none}
 .brand .w{font-family:var(--display);font-style:italic;font-weight:300;font-size:27px;line-height:1;letter-spacing:-.01em;font-variation-settings:"opsz" 96}
 .brand .s{font-size:9px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:500;white-space:nowrap}
+.brand.solo .back{display:none}
 .brand .back{align-self:center;width:18px;height:18px;margin-right:-3px;stroke:var(--muted);stroke-width:1.4;fill:none}
 .acts{display:flex;align-items:center;gap:0}
 .ib{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--soft)}
@@ -61,7 +62,7 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--gold2);outline-offs
 .mat button[aria-pressed="true"]::after{content:"";position:absolute;bottom:-3px;width:4px;height:4px;border-radius:50%;background:var(--gold)}
 .pig{display:flex;align-items:center;gap:10px;min-width:0;text-align:right}
 .pig .t{display:grid;gap:1px;min-width:0}
-.pig b{font-family:var(--display);font-style:italic;font-weight:400;font-size:17px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pig b{font-family:var(--display);font-style:italic;font-weight:400;font-size:17px;line-height:1.1;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .pig small{font-size:9.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;font-variant-numeric:tabular-nums}
 .pig svg{width:44px;height:44px;flex:none;overflow:visible}
 .pal{display:flex;gap:2px;overflow-x:auto;padding:2px 0 6px;margin-inline:-4px;scrollbar-width:none;scroll-snap-type:x proximity}
@@ -81,6 +82,38 @@ input[type=range]::-webkit-slider-runnable-track{height:1px;background:linear-gr
 input[type=range]::-moz-range-track{height:1px;background:linear-gradient(90deg,var(--gold) var(--p),rgba(239,234,224,.16) var(--p))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--bg);border:1px solid var(--gold2);margin-top:-7px;box-shadow:0 0 0 4px rgba(11,10,9,.6)}
 input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--bg);border:1px solid var(--gold2)}
+
+/* gotero, acercar, clase y película */
+.sw.gota svg{width:23px;height:23px;stroke:var(--soft);fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.sw.gota[aria-pressed="true"] svg{stroke:var(--gold2)}
+body.gotero #gl,body.gotero #flota{cursor:crosshair}
+#lupa{position:fixed;z-index:4;left:14px;bottom:0;margin-bottom:calc(var(--dockH,200px) + 12px);height:34px;padding:0 12px;display:flex;align-items:center;gap:8px;background:rgba(17,16,14,.92);border:1px solid var(--hair);border-radius:2px;color:var(--gold2);font-size:12px;font-variant-numeric:tabular-nums}
+#lupa[hidden],#cine[hidden],#clase[hidden]{display:none}
+#lupa svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.5;fill:none}
+#clase{position:fixed;left:0;right:0;z-index:4}
+#clase .in{position:relative;max-width:760px;margin:0 auto;padding:12px 44px 12px 16px;display:grid;gap:10px;background:rgba(17,16,14,.96);border-block:1px solid var(--hair)}
+#clase p{margin:3px 0 0;font-family:var(--display);font-size:16.5px;line-height:1.35;color:var(--fg);font-weight:400;text-wrap:pretty}
+#clase .bt{display:flex;gap:8px}
+#clase .bt button{height:36px;padding:0 16px;border:1px solid var(--line);border-radius:2px;font-size:13px;color:var(--soft);font-weight:400}
+#clase .bt button.oro{border-color:var(--gold);color:var(--gold2)}
+#clase .bt button:disabled,#clase.viendo .oro{opacity:.35}
+#clase #clase-x{position:absolute;right:2px;top:4px}
+#cine{position:fixed;z-index:6;left:50%;bottom:calc(var(--dockH,200px) / 2 - 24px);transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:6px 6px 6px 18px;background:var(--solid);border:1px solid var(--hair);font-family:var(--display);font-style:italic;font-size:16px;white-space:nowrap}
+#cine button{height:36px;padding:0 16px;background:var(--gold);color:var(--ink);font-family:var(--body);font-size:13px;font-weight:500;border-radius:2px}
+body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4s}
+.lista{display:grid;border-top:1px solid var(--line)}
+.lista button{text-align:left;padding:13px 2px;display:grid;gap:3px;border-bottom:1px solid var(--line)}
+.lista b{font-family:var(--display);font-weight:400;font-size:19px;line-height:1.2}
+.lista span{font-size:13px;color:var(--muted);line-height:1.45}
+.lista button:disabled{opacity:.35;cursor:default}
+.lista button:not(:disabled):active b{color:var(--gold2)}
+.idiomas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.idiomas button{height:38px;border:1px solid var(--line);border-radius:2px;font-size:13px;color:var(--soft)}
+.idiomas button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
+#pelicula video{width:100%;max-height:52vh;background:#000;display:block}
+@media (hover:hover) and (pointer:fine){.lista button:not(:disabled):hover b,.ib:not(:disabled):hover,#clase .bt button:hover{color:var(--gold2)}}
+@media (pointer:coarse){.teclas{display:none}}
+@media (min-width:760px){#clase .in{grid-template-columns:1fr auto;align-items:center;column-gap:24px;padding-right:52px}#clase .bt{margin-right:4px}}
 
 /* ---------- ventanas ---------- */
 .modal{position:fixed;inset:0;z-index:20;background:rgba(6,6,5,.74);display:grid;place-items:center;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
@@ -122,7 +155,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .toast.on{opacity:1}
 
 @media (max-width:420px){.brand{flex-direction:column;align-items:flex-start;gap:3px}.brand .w{font-size:25px}.brand .s{font-size:7.5px;letter-spacing:.34em}.brand .back{display:none}.ib{width:37px}.save{margin-left:4px;padding:0 12px}.sep{margin:0 2px}.mat button{width:56px}.pig b{font-size:15.5px}.sliders{gap:12px}}
-@media (min-width:760px){.sliders{grid-template-columns:repeat(3,minmax(0,210px));gap:28px}.dock .in{grid-template-columns:auto 1fr;align-items:center;column-gap:28px}.row1{grid-column:1/-1}}
+@media (min-width:760px){.sliders{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.dock .in{grid-template-columns:minmax(0,1fr) minmax(300px,.6fr);align-items:center;column-gap:28px}.row1{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.sw svg{transition:none}}
 </style>
 </head>
@@ -141,15 +174,24 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
     <button class="ib" id="rehacer" aria-label="Rehacer" disabled><svg viewBox="0 0 24 24"><path d="M15.5 13.5 20 9l-4.5-4.5"/><path d="M20 9H10a5.5 5.5 0 0 0 0 11h3"/></svg></button>
     <span class="sep" aria-hidden="true"></span>
     <button class="ib" id="abrir-modelo" aria-label="Pintar a partir de una foto"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17"/><rect x="6.5" y="6.5" width="11" height="11"/><path d="M6.5 15.5l3.2-3.4 2.3 2.3 2-2 3.5 3.6"/></svg></button>
-    <button class="ib" id="abrir-nueva" aria-label="Tela nueva"><svg viewBox="0 0 24 24"><path d="M7 3.5h10v11H7z"/><path d="M12 2v1.5M9 14.5 5.5 21.5M15 14.5l3.5 7M12 14.5v7"/></svg></button>
+    <button class="ib" id="abrir-mas" aria-label="Clases, película, tela nueva e idioma"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
     <button class="save" id="guardar">Guardar</button>
   </div>
 </div></header>
+
+<section id="clase" aria-label="Clase" hidden><div class="in">
+  <div class="tx" aria-live="polite"><span class="eyebrow" id="clase-n"></span><p id="clase-t"></p></div>
+  <div class="bt"><button id="clase-ver">Mostrame</button><button id="clase-sig" class="oro">Siguiente</button></div>
+  <button class="ib" id="clase-x" aria-label="Dejar la clase"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+</div></section>
 
 <div id="stage"></div>
 <img id="calco" alt="">
 <div id="ring" aria-hidden="true"></div>
 <div id="flota"><img alt="Modelo"><button class="x" id="cerrar-flota" aria-label="Quitar el modelo"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
+
+<button id="lupa" aria-label="Ver la tela entera" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="lupa-z"></span></button>
+<div id="cine" role="status" hidden><span>Así la pintaste</span><button id="parar">Parar</button></div>
 
 <section class="dock" aria-label="Herramientas"><div class="in">
   <div class="row1">
@@ -160,7 +202,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
     </div>
     <div class="pig" aria-live="polite"><div class="t"><b id="pig-name">Azul ultramar</b><small id="pig-code">PB29</small></div><svg id="cur" viewBox="-20 -20 40 40" aria-hidden="true"></svg></div>
   </div>
-  <div class="pal" id="pal" role="group" aria-label="Colores"></div>
+  <div class="pal" id="pal" role="group" aria-label="Colores"><button class="sw gota" id="gotero" aria-label="Gotero: tomar un color de la tela o de la foto" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 7.5l3 3M12.2 8.8 5 16v3h3l7.2-7.2M12 6l6 6M15 9l2.6-2.6a2 2 0 0 1 2.8 0 2 2 0 0 1 0 2.8L18 11.6" transform="translate(-.6 -.4)"/></svg></button></div>
   <div class="sliders">
     <div class="sl" id="sl-tam"><label for="r-tam">Tamaño <span id="v-tam"></span></label><input type="range" id="r-tam" min="4" max="80" step="1"></div>
     <div class="sl" id="sl-carga"><label for="r-carga">Carga</label><input type="range" id="r-carga" min="0" max="1" step="0.01"></div>
@@ -170,44 +212,73 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
   </div>
 </div></section>
 
-<div class="modal" id="intro" hidden><div class="card">
+<div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="h-intro" hidden><div class="card">
   <div class="eyebrow">Óleo y pastel en el navegador</div>
-  <h2>Taller de pintura</h2>
+  <h2 id="h-intro">Taller de pintura</h2>
   <p><b>Óleo con cuerpo y pastel seco.</b> El pincel tiene cerdas y los colores se mezclan húmedos sobre el lino, como en la paleta. Pintá con el dedo, el lápiz o el mouse; lo que pintes, te lo llevás.</p>
   <button class="btn" id="empezar">Empezar a pintar</button>
-  <p class="small">Motor de óleo: Fluid Paint, de David Li (licencia MIT).</p>
+  <button class="btn ghost" id="intro-clases">Aprender con una clase</button>
 </div></div>
 
-<div class="modal" id="nueva" hidden><div class="card">
+<div class="modal" id="mas" role="dialog" aria-modal="true" aria-labelledby="h-mas" hidden><div class="card">
+  <h2 id="h-mas">Taller</h2>
+  <div class="lista">
+    <button id="abrir-clases"><b>Clases</b><span>Cinco cuadros, paso a paso. La mano invisible te muestra cada uno.</span></button>
+    <button id="ver-pelicula"><b>Ver cómo la pintaste</b><span>Tu cuadro se vuelve a pintar solo y te queda en un video.</span></button>
+    <button id="abrir-nueva"><b>Tela nueva</b><span>Lino para óleo o papel para pastel.</span></button>
+  </div>
+  <div class="idiomas" role="group" aria-label="Idioma"><button lang="es">Español</button><button lang="en">English</button><button lang="pt">Português</button></div>
+  <p class="small">Tu cuadro queda guardado en este aparato. Ni la pintura ni las fotos se suben a ningún lado.</p>
+  <p class="small teclas">Teclado: 1, 2 y 3 cambian el material; [ y ] el tamaño; I el gotero; 0 muestra la tela entera. La rueda acerca.</p>
+  <p class="small">Motor de óleo: Fluid Paint, de David Li (licencia MIT).</p>
+  <button class="btn ghost" id="cerrar-mas">Seguir pintando</button>
+</div></div>
+
+<div class="modal" id="clases" role="dialog" aria-modal="true" aria-labelledby="h-clases" hidden><div class="card">
+  <div class="eyebrow">Clases</div>
+  <h2 id="h-clases">¿Qué pintamos?</h2>
+  <div class="lista" id="lista-clases"></div>
+  <button class="btn ghost" id="cerrar-clases">Volver</button>
+</div></div>
+
+<div class="modal" id="pelicula" role="dialog" aria-modal="true" aria-labelledby="h-pelicula" hidden><div class="card">
+  <div class="eyebrow">La película</div>
+  <h2 id="h-pelicula">Así la pintaste</h2>
+  <video id="video" controls loop muted autoplay playsinline></video>
+  <button class="btn" id="guardar-pelicula">Guardar el video</button>
+  <button class="btn ghost" id="cerrar-pelicula">Seguir pintando</button>
+</div></div>
+
+<div class="modal" id="nueva" role="dialog" aria-modal="true" aria-labelledby="h-nueva" hidden><div class="card">
   <div class="eyebrow">Tela nueva</div>
-  <h2>¿Sobre qué pintás?</h2>
+  <h2 id="h-nueva">¿Sobre qué pintás?</h2>
   <div class="two">
     <button class="opt" data-ground="tela"><i class="lino" aria-hidden="true"></i><b>Lino</b><span>Para óleo: la trama se siente bajo la pintura.</span></button>
     <button class="opt" data-ground="papel"><i class="papel" aria-hidden="true"></i><b>Papel</b><span>Para pastel: el color se agarra al grano.</span></button>
   </div>
-  <p class="small" id="aviso-borrar">La pintura actual se borra. Si la querés, guardala antes.</p>
+  <p class="small" id="aviso-borrar">La pintura actual sale de la tela. Si te arrepentís, vuelve con Deshacer.</p>
   <button class="btn ghost" id="cancelar-nueva">Seguir con esta</button>
 </div></div>
 
-<div class="modal" id="modelos" hidden><div class="card">
+<div class="modal" id="modelos" role="dialog" aria-modal="true" aria-labelledby="h-modelos" hidden><div class="card">
   <div class="eyebrow">Pintar a partir de</div>
-  <h2>Una foto o una imagen</h2>
+  <h2 id="h-modelos">Una foto o una imagen</h2>
   <div class="grid" id="grid-modelos"></div>
   <label class="check"><input type="checkbox" id="calcar"> Verla transparente sobre la tela, para calcar</label>
   <button class="btn ghost" id="cerrar-modelos">Listo</button>
 </div></div>
 
-<div class="modal" id="resultado" hidden><div class="card">
+<div class="modal" id="resultado" role="dialog" aria-modal="true" aria-labelledby="h-resultado" hidden><div class="card">
   <div class="eyebrow">Tu obra</div>
-  <h2>Guardala</h2>
+  <h2 id="h-resultado">Guardala</h2>
   <img id="img-resultado" alt="Tu pintura">
   <p id="txt-resultado">Mantené apretada la imagen y elegí «Guardar en Fotos». En la computadora: botón derecho, «Guardar imagen».</p>
   <button class="btn ghost" id="cerrar-resultado">Seguir pintando</button>
 </div></div>
 
-<div class="modal" id="sinsoporte" hidden><div class="card">
+<div class="modal" id="sinsoporte" role="dialog" aria-modal="true" aria-labelledby="h-sinsoporte" hidden><div class="card">
   <div class="eyebrow">Taller</div>
-  <h2>Este navegador no puede mover la pintura</h2>
+  <h2 id="h-sinsoporte">Este navegador no puede mover la pintura</h2>
   <p>El taller necesita gráficos de punto flotante (WebGL). Probá con Safari o Chrome actualizados, en el teléfono o en la computadora.</p>
 </div></div>
 
@@ -217,13 +288,14 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 /* Edit this file to make the studio yours. Every field is optional.
    Editá este archivo para que el taller sea tuyo. Todo es opcional. */
 window.TALLER_CONFIG = window.TALLER_CONFIG || {
-    lang: 'auto',            // 'auto' | 'en' | 'es'
+    lang: 'auto',            // 'auto' | 'en' | 'es' | 'pt'
     name: 'Taller',          // top left / arriba a la izquierda
     place: '',               // small text next to the name / texto chico al lado
     home: '',                // link of the name / a dónde lleva el nombre
     filePrefix: 'taller',    // saved file name / nombre del archivo guardado
     signature: null,         // { left: 'My school', right: 'example.org' } adds a band under the saved painting
     models: []               // [{ src: 'photo.jpg', alt: 'What it shows' }] reference images, same domain
+    // lessons: [...]        // your own lessons instead of the five; same shape as src/lessons.js / tus propias clases
 };
 </script>
 <script>
@@ -249,7 +321,7 @@ var TallerI18n = (function () {
         'Lino': 'Linen', 'Papel': 'Paper',
         'Para óleo: la trama se siente bajo la pintura.': 'For oil: you feel the weave under the paint.',
         'Para pastel: el color se agarra al grano.': 'For pastel: the colour holds on to the grain.',
-        'La pintura actual se borra. Si la querés, guardala antes.': 'The current painting is erased. Save it first if you want it.',
+        'La pintura actual sale de la tela. Si te arrepentís, vuelve con Deshacer.': 'The current painting leaves the canvas. If you change your mind, Undo brings it back.',
         'Seguir con esta': 'Keep this one',
         'Pintar a partir de': 'Paint from', 'Una foto o una imagen': 'A photo or an image',
         'Verla transparente sobre la tela, para calcar': 'Show it faintly over the canvas, to trace',
@@ -268,7 +340,74 @@ var TallerI18n = (function () {
         'Blanco de titanio': 'Titanium white', 'Amarillo limón': 'Lemon yellow', 'Amarillo cadmio': 'Cadmium yellow',
         'Ocre amarillo': 'Yellow ochre', 'Rojo cadmio': 'Cadmium red', 'Alizarina': 'Alizarin crimson',
         'Siena tostada': 'Burnt sienna', 'Sombra tostada': 'Burnt umber', 'Azul ultramar': 'Ultramarine blue',
-        'Azul cerúleo': 'Cerulean blue', 'Verde viridián': 'Viridian', 'Verde oliva': 'Olive green', 'Negro marfil': 'Ivory black'
+        'Azul cerúleo': 'Cerulean blue', 'Verde viridián': 'Viridian', 'Verde oliva': 'Olive green', 'Negro marfil': 'Ivory black',
+        'Clases, película, tela nueva e idioma': 'Lessons, film, new canvas and language',
+        'Clase': 'Lesson',
+        'Clases': 'Lessons',
+        'Paso': 'Step',
+        'Mostrame': 'Show me',
+        'Siguiente': 'Next',
+        'Terminar': 'Finish',
+        'Parar': 'Stop',
+        'Dejar la clase': 'Leave the lesson',
+        'Ver la tela entera': 'See the whole canvas',
+        'Gotero: tomar un color de la tela o de la foto': 'Eyedropper: take a colour from the canvas or the photo',
+        'Tocá un color de la tela o de la foto': 'Touch a colour on the canvas or the photo',
+        'Tocá un color de la tela': 'Touch a colour on the canvas',
+        'Aprender con una clase': 'Learn with a lesson',
+        'Cinco cuadros, paso a paso. La mano invisible te muestra cada uno.': 'Five paintings, step by step. An invisible hand shows you each one.',
+        'Ver cómo la pintaste': 'Watch how you painted it',
+        'Tu cuadro se vuelve a pintar solo y te queda en un video.': 'Your painting paints itself again, and you keep it as a video.',
+        'Lino para óleo o papel para pastel.': 'Linen for oil or paper for pastel.',
+        'Idioma': 'Language',
+        'Español': 'Español',
+        'English': 'English',
+        'Português': 'Português',
+        'Tu cuadro queda guardado en este aparato. Ni la pintura ni las fotos se suben a ningún lado.': 'Your painting is kept on this device. Neither the painting nor your photos are uploaded anywhere.',
+        'Teclado: 1, 2 y 3 cambian el material; [ y ] el tamaño; I el gotero; 0 muestra la tela entera. La rueda acerca.': 'Keyboard: 1, 2 and 3 change the medium; [ and ] the size; I is the eyedropper; 0 shows the whole canvas. The wheel zooms.',
+        '¿Qué pintamos?': 'What shall we paint?',
+        'Volver': 'Back',
+        'La película': 'The film',
+        'Así la pintaste': 'This is how you painted it',
+        'Guardar el video': 'Save the video',
+        'Tela nueva. La anterior vuelve con Deshacer': 'New canvas. Undo brings the last one back',
+        'Ahora vos': 'Your turn',
+        'Clase terminada. El cuadro es tuyo': 'Lesson finished. The painting is yours',
+        'Tu cuadro, donde lo dejaste': 'Your painting, where you left it',
+        'El verde que no viene en el pomo': 'The green that is not in the tube',
+        'Mezclar sobre la tela, con la pintura fresca.': 'Mixing on the canvas, while the paint is wet.',
+        'Con azul cerúleo, una franja ancha de lado a lado. Sin levantar el dedo.': 'With cerulean blue, one wide band from side to side. Do not lift your finger.',
+        'Amarillo limón encima, con poca carga y antes de que se asiente. Donde se tocan aparece el verde.': 'Lemon yellow on top, with a light load and before it settles. Green appears where they touch.',
+        'Un toque de rojo cadmio en una punta, y encima Difuminar en círculos: el verde se apaga. Así se hace un verde de hoja y no uno de cartel.': 'A touch of cadmium red at one end, then Smudge over it in circles: the green calms down. That is a leaf green, not a road sign green.',
+        'Lo mismo con blanco en la otra punta: el verde se aclara. Con cuatro pomos ya tenés diez colores.': 'The same with white at the other end: the green gets lighter. Four tubes already give you ten colours.',
+        'Un cielo en tres pasadas': 'A sky in three passes',
+        'De lo oscuro a lo claro, y las nubes al final.': 'From dark to light, and the clouds at the end.',
+        'Arriba, azul ultramar. El cielo es más oscuro sobre tu cabeza que en el horizonte.': 'At the top, ultramarine blue. The sky is darker overhead than at the horizon.',
+        'Más abajo, cerúleo, pisando apenas el borde del ultramar.': 'Below it, cerulean, just overlapping the edge of the ultramarine.',
+        'Con Difuminar, pasá de lado a lado por las uniones hasta que no se vea dónde termina un azul y empieza el otro.': 'With Smudge, go from side to side along the joins until you cannot see where one blue ends and the other begins.',
+        'Las nubes, con blanco bien cargado y toques cortos. Redondas arriba, chatas abajo.': 'The clouds, with a full load of white and short touches. Round on top, flat underneath.',
+        'Atardecer en el mar': 'Sunset over the sea',
+        'El horizonte, el sol y su reflejo.': 'The horizon, the sun and its reflection.',
+        'El horizonte manda. Azul ultramar en una línea derecha, un poco más abajo de la mitad, y de ahí hasta el borde.': 'The horizon rules. Ultramarine blue in a straight line, a little below the middle, and from there down to the edge.',
+        'El cielo empieza arriba, con rojo cadmio y muy poca carga: que se vea la tela.': 'The sky starts at the top, with cadmium red and a very light load: let the canvas show.',
+        'El sol, en espiral y desde adentro, con blanco y mucha carga. Lo más claro del cuadro.': 'The sun, in a spiral from the inside, with white and a heavy load. The lightest thing in the painting.',
+        'El reflejo son pinceladas cortas y acostadas, justo debajo del sol, cada una más angosta que la anterior.': 'The reflection is a few short, flat strokes right under the sun, each one narrower than the last.',
+        'Seguí hacia abajo con amarillo cadmio, metiéndote en el rojo todavía fresco. El naranja se hace solo.': 'Go on down with cadmium yellow, moving into the red while it is wet. Orange makes itself.',
+        'Cerca del horizonte, blanco con poca carga sobre el celeste. Ahí hay más aire entre vos y el cielo.': 'Near the horizon, white with a light load over the pale blue. There is more air there between you and the sky.',
+        'La costa, con sombra tostada, de una sola pasada.': 'The shore, with burnt umber, in a single pass.',
+        'Una pera al pastel': 'A pear in pastel',
+        'Luz, sombra y difumino sobre papel.': 'Light, shadow and smudging on paper.',
+        'El volumen antes que el borde: llená la forma con amarillo limón, en círculos. Una bola grande abajo y una chica arriba.': 'Volume before outline: fill the shape with lemon yellow, in circles. A big ball below and a small one above.',
+        'La luz viene de la izquierda. Verde oliva del lado derecho, siguiendo la curva.': 'The light comes from the left. Olive green on the right side, following the curve.',
+        'Con Difuminar, llevá el verde hacia el amarillo. Ahí se vuelve redonda.': 'With Smudge, pull the green into the yellow. That is when it turns round.',
+        'La sombra en la mesa, con ultramar y poca presión. Sin sombra, la pera flota.': 'The shadow on the table, with ultramarine and little pressure. Without a shadow, the pear floats.',
+        'El cabo con sombra tostada, y un toque de blanco donde pega la luz.': 'The stem with burnt umber, and a touch of white where the light hits.',
+        'Flores con relieve': 'Flowers in relief',
+        'Pintura cargada, un pétalo por pincelada.': 'Thick paint, one petal per stroke.',
+        'Los tallos primero, con verde viridián y de abajo hacia arriba.': 'The stems first, with viridian and from the bottom up.',
+        'Carga al máximo y rojo cadmio. Cada pétalo es una pincelada corta, del centro hacia afuera.': 'Full load and cadmium red. Each petal is one short stroke, from the centre outwards.',
+        'Las otras dos, en alizarina y en amarillo. No repases: el relieve está en la pincelada que quedó.': 'The other two, in alizarin and in yellow. Do not go over them: the relief is in the stroke you left.',
+        'El centro, con toques de ocre. Acercá la tela con dos dedos y mirá la pintura de cerca.': 'The centre, with touches of ochre. Pinch the canvas with two fingers and look at the paint up close.'
     };
     var PT = {
         'Tela para pintar': 'Tela para pintar',
@@ -301,7 +440,7 @@ var TallerI18n = (function () {
         'Papel': 'Papel',
         'Para óleo: la trama se siente bajo la pintura.': 'Para óleo: a trama se sente sob a tinta.',
         'Para pastel: el color se agarra al grano.': 'Para pastel: a cor se agarra ao grão.',
-        'La pintura actual se borra. Si la querés, guardala antes.': 'A pintura atual será apagada. Se quiser guardá-la, salve antes.',
+        'La pintura actual sale de la tela. Si te arrepentís, vuelve con Deshacer.': 'A pintura atual sai da tela. Se você se arrepender, Desfazer traz ela de volta.',
         'Seguir con esta': 'Continuar com esta',
         'Pintar a partir de': 'Pintar a partir de',
         'Una foto o una imagen': 'Uma foto ou uma imagem',
@@ -336,10 +475,82 @@ var TallerI18n = (function () {
         'Azul cerúleo': 'Azul cerúleo',
         'Verde viridián': 'Verde viridian',
         'Verde oliva': 'Verde oliva',
-        'Negro marfil': 'Preto marfim'
+        'Negro marfil': 'Preto marfim',
+        'Clases, película, tela nueva e idioma': 'Aulas, filme, tela nova e idioma',
+        'Clase': 'Aula',
+        'Clases': 'Aulas',
+        'Paso': 'Passo',
+        'Mostrame': 'Me mostra',
+        'Siguiente': 'Próximo',
+        'Terminar': 'Terminar',
+        'Parar': 'Parar',
+        'Dejar la clase': 'Sair da aula',
+        'Ver la tela entera': 'Ver a tela inteira',
+        'Gotero: tomar un color de la tela o de la foto': 'Conta-gotas: pegar uma cor da tela ou da foto',
+        'Tocá un color de la tela o de la foto': 'Toque numa cor da tela ou da foto',
+        'Tocá un color de la tela': 'Toque numa cor da tela',
+        'Aprender con una clase': 'Aprender com uma aula',
+        'Cinco cuadros, paso a paso. La mano invisible te muestra cada uno.': 'Cinco quadros, passo a passo. A mão invisível mostra cada um.',
+        'Ver cómo la pintaste': 'Ver como você pintou',
+        'Tu cuadro se vuelve a pintar solo y te queda en un video.': 'Seu quadro se pinta de novo sozinho e vira um vídeo para você.',
+        'Lino para óleo o papel para pastel.': 'Linho para óleo ou papel para pastel.',
+        'Idioma': 'Idioma',
+        'Español': 'Español',
+        'English': 'English',
+        'Português': 'Português',
+        'Tu cuadro queda guardado en este aparato. Ni la pintura ni las fotos se suben a ningún lado.': 'Seu quadro fica guardado neste aparelho. Nem a pintura nem as fotos são enviadas a lugar nenhum.',
+        'Teclado: 1, 2 y 3 cambian el material; [ y ] el tamaño; I el gotero; 0 muestra la tela entera. La rueda acerca.': 'Teclado: 1, 2 e 3 trocam o material; [ e ] o tamanho; I é o conta-gotas; 0 mostra a tela inteira. A roda aproxima.',
+        '¿Qué pintamos?': 'O que vamos pintar?',
+        'Volver': 'Voltar',
+        'La película': 'O filme',
+        'Así la pintaste': 'Foi assim que você pintou',
+        'Guardar el video': 'Salvar o vídeo',
+        'Tela nueva. La anterior vuelve con Deshacer': 'Tela nova. Desfazer traz a anterior',
+        'Ahora vos': 'Agora você',
+        'Clase terminada. El cuadro es tuyo': 'Aula terminada. O quadro é seu',
+        'Tu cuadro, donde lo dejaste': 'Seu quadro, onde você deixou',
+        'El verde que no viene en el pomo': 'O verde que não vem no tubo',
+        'Mezclar sobre la tela, con la pintura fresca.': 'Misturar na tela, com a tinta fresca.',
+        'Con azul cerúleo, una franja ancha de lado a lado. Sin levantar el dedo.': 'Com azul cerúleo, uma faixa larga de lado a lado. Sem levantar o dedo.',
+        'Amarillo limón encima, con poca carga y antes de que se asiente. Donde se tocan aparece el verde.': 'Amarelo limão por cima, com pouca carga e antes que assente. Onde se tocam aparece o verde.',
+        'Un toque de rojo cadmio en una punta, y encima Difuminar en círculos: el verde se apaga. Así se hace un verde de hoja y no uno de cartel.': 'Um toque de vermelho de cádmio numa ponta, e por cima Esfumar em círculos: o verde se apaga. Assim se faz um verde de folha, e não de placa.',
+        'Lo mismo con blanco en la otra punta: el verde se aclara. Con cuatro pomos ya tenés diez colores.': 'O mesmo com branco na outra ponta: o verde clareia. Com quatro tubos você já tem dez cores.',
+        'Un cielo en tres pasadas': 'Um céu em três passadas',
+        'De lo oscuro a lo claro, y las nubes al final.': 'Do escuro ao claro, e as nuvens no fim.',
+        'Arriba, azul ultramar. El cielo es más oscuro sobre tu cabeza que en el horizonte.': 'Em cima, azul ultramar. O céu é mais escuro sobre a sua cabeça do que no horizonte.',
+        'Más abajo, cerúleo, pisando apenas el borde del ultramar.': 'Mais abaixo, cerúleo, pisando de leve a borda do ultramar.',
+        'Con Difuminar, pasá de lado a lado por las uniones hasta que no se vea dónde termina un azul y empieza el otro.': 'Com Esfumar, passe de lado a lado pelas uniões até não se ver onde um azul termina e o outro começa.',
+        'Las nubes, con blanco bien cargado y toques cortos. Redondas arriba, chatas abajo.': 'As nuvens, com branco bem carregado e toques curtos. Redondas em cima, chatas embaixo.',
+        'Atardecer en el mar': 'Pôr do sol no mar',
+        'El horizonte, el sol y su reflejo.': 'O horizonte, o sol e seu reflexo.',
+        'El horizonte manda. Azul ultramar en una línea derecha, un poco más abajo de la mitad, y de ahí hasta el borde.': 'O horizonte manda. Azul ultramar numa linha reta, um pouco abaixo da metade, e daí até a borda.',
+        'El cielo empieza arriba, con rojo cadmio y muy poca carga: que se vea la tela.': 'O céu começa em cima, com vermelho de cádmio e muito pouca carga: que se veja a tela.',
+        'El sol, en espiral y desde adentro, con blanco y mucha carga. Lo más claro del cuadro.': 'O sol, em espiral e de dentro para fora, com branco e muita carga. O mais claro do quadro.',
+        'El reflejo son pinceladas cortas y acostadas, justo debajo del sol, cada una más angosta que la anterior.': 'O reflexo são pinceladas curtas e deitadas, logo abaixo do sol, cada uma mais estreita que a anterior.',
+        'Seguí hacia abajo con amarillo cadmio, metiéndote en el rojo todavía fresco. El naranja se hace solo.': 'Siga para baixo com amarelo de cádmio, entrando no vermelho ainda fresco. O laranja se faz sozinho.',
+        'Cerca del horizonte, blanco con poca carga sobre el celeste. Ahí hay más aire entre vos y el cielo.': 'Perto do horizonte, branco com pouca carga sobre o azul claro. Ali há mais ar entre você e o céu.',
+        'La costa, con sombra tostada, de una sola pasada.': 'A costa, com sombra queimada, de uma só passada.',
+        'Una pera al pastel': 'Uma pera em pastel',
+        'Luz, sombra y difumino sobre papel.': 'Luz, sombra e esfumado sobre papel.',
+        'El volumen antes que el borde: llená la forma con amarillo limón, en círculos. Una bola grande abajo y una chica arriba.': 'O volume antes do contorno: preencha a forma com amarelo limão, em círculos. Uma bola grande embaixo e uma pequena em cima.',
+        'La luz viene de la izquierda. Verde oliva del lado derecho, siguiendo la curva.': 'A luz vem da esquerda. Verde oliva do lado direito, seguindo a curva.',
+        'Con Difuminar, llevá el verde hacia el amarillo. Ahí se vuelve redonda.': 'Com Esfumar, leve o verde para o amarelo. É aí que ela fica redonda.',
+        'La sombra en la mesa, con ultramar y poca presión. Sin sombra, la pera flota.': 'A sombra na mesa, com ultramar e pouca pressão. Sem sombra, a pera flutua.',
+        'El cabo con sombra tostada, y un toque de blanco donde pega la luz.': 'O cabo com sombra queimada, e um toque de branco onde a luz bate.',
+        'Flores con relieve': 'Flores com relevo',
+        'Pintura cargada, un pétalo por pincelada.': 'Tinta carregada, uma pétala por pincelada.',
+        'Los tallos primero, con verde viridián y de abajo hacia arriba.': 'Os caules primeiro, com verde viridian e de baixo para cima.',
+        'Carga al máximo y rojo cadmio. Cada pétalo es una pincelada corta, del centro hacia afuera.': 'Carga no máximo e vermelho de cádmio. Cada pétala é uma pincelada curta, do centro para fora.',
+        'Las otras dos, en alizarina y en amarillo. No repases: el relieve está en la pincelada que quedó.': 'As outras duas, em alizarina e em amarelo. Não repasse: o relevo está na pincelada que ficou.',
+        'El centro, con toques de ocre. Acercá la tela con dos dedos y mirá la pintura de cerca.': 'O centro, com toques de ocre. Aproxime a tela com dois dedos e veja a tinta de perto.'
     };
     var TABLES = { en: EN, pt: PT };
-    var want = (window.TALLER_CONFIG && window.TALLER_CONFIG.lang) || 'auto';
+    /* ?lang=es en la dirección; después lo que la persona eligió; después config.js; después el navegador */
+    var asked = '', kept = '';
+    try { asked = new URLSearchParams(location.search).get('lang') || ''; } catch (e) { asked = ''; }
+    try { kept = localStorage.getItem('taller-lang') || ''; } catch (e) { kept = ''; }
+    var known = function (l) { return l === 'es' || !!TABLES[l]; };
+    var want = known(asked) ? asked : known(kept) ? kept : (window.TALLER_CONFIG && window.TALLER_CONFIG.lang) || 'auto';
     if (want === 'auto') want = (navigator.language || 'en').slice(0, 2).toLowerCase();
     if (want !== 'es' && !TABLES[want]) want = 'en';
     var T = TABLES[want] || {};
@@ -2120,9 +2331,10 @@ var Brush = (function () {
         this.brushTextureCoordinatesBuffer = wgl.createBuffer();
         wgl.bufferData(this.brushTextureCoordinatesBuffer, wgl.ARRAY_BUFFER, new Float32Array(brushTextureCoordinates), wgl.STATIC_DRAW);
 
-        var randoms = [];
+        var randoms = [], seed = 20261225;
         for (var i = 0; i < maxBristleCount * VERTICES_PER_BRISTLE * 4; ++i) {
-            randoms.push(Math.random());
+            seed = (seed * 16807) % 2147483647;   // el mismo pincel en cada visita: así la película repite la obra
+            randoms.push(seed / 2147483647);
         }
         this.randomsTexture = wgl.buildTexture(wgl.RGBA, FRP_GL.brushType, maxBristleCount, VERTICES_PER_BRISTLE, FRP_GL.brushData(new Float32Array(randoms)), wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, FRP_GL.brushFilter, FRP_GL.brushFilter); //contains projected positions
 
@@ -2995,7 +3207,7 @@ var Simulator = (function () {
 }());
 </script>
 <script>
-var FRP_SHADERS = {"shaders/_noise.glsl":"// Ruido del fondo (tela de lino o papel de pastel), compartido por la pintura y el pastel. p en píxeles CSS.\nfloat frpHash (vec2 p) {\n    p = fract(p * vec2(123.34, 456.21));\n    p += dot(p, p + 45.32);\n    return fract(p.x * p.y);\n}\nfloat frpNoise (vec2 p) {\n    vec2 i = floor(p);\n    vec2 f = fract(p);\n    vec2 u = f * f * (3.0 - 2.0 * f);\n    return mix(mix(frpHash(i), frpHash(i + vec2(1.0, 0.0)), u.x),\n               mix(frpHash(i + vec2(0.0, 1.0)), frpHash(i + vec2(1.0, 1.0)), u.x), u.y);\n}\nfloat frpPaper (vec2 p) {\n    return frpNoise(p * 0.32) * 0.45 + frpNoise(p * 0.85 + 3.7) * 0.33 + frpNoise(p * 2.1 + 9.2) * 0.22;\n}\nfloat frpTela (vec2 p) {\n    vec2 g = p / 3.0;\n    vec2 cell = floor(g);\n    vec2 f = fract(g);\n    float jx = frpHash(vec2(cell.x, 7.0)) * 0.3;\n    float jy = frpHash(vec2(13.0, cell.y)) * 0.3;\n    float warp = (1.0 - pow(abs(2.0 * f.x - 1.0), 2.0)) * (0.7 + jx) * (0.5 + 0.5 * sin(3.14159 * f.y));\n    float weft = (1.0 - pow(abs(2.0 * f.y - 1.0), 2.0)) * (0.7 + jy) * (0.5 + 0.5 * sin(3.14159 * f.x));\n    float over = mod(cell.x + cell.y, 2.0);\n    return mix(warp, weft, over) * 0.8 + frpNoise(p * 0.5) * 0.2;\n}\nfloat frpGround (vec2 p, float type) {\n    return type \u003c 0.5 ? frpTela(p) : frpPaper(p);\n}\n","shaders/advect.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_velocityTexture;\nuniform sampler2D u_inputTexture;\n\nuniform float u_deltaTime;\nuniform float u_dissipation;\n\nuniform vec2 u_resolution;\n\nuniform vec2 u_min;\nuniform vec2 u_max;\n\nvoid main () {\n    //RK2\n\n    vec2 coordinates = gl_FragCoord.xy;\n    vec2 velocity = texture2D(u_velocityTexture, coordinates / u_resolution).rg * 100.0;\n\n    vec2 halfCoordinates = coordinates - velocity * 0.5 * u_deltaTime;\n    vec2 halfVelocity = texture2D(u_velocityTexture, clamp(halfCoordinates, u_min, u_max) / u_resolution).rg * 100.0;\n\n    vec2 finalCoordinates = coordinates - halfVelocity * u_deltaTime;\n\n    gl_FragColor = texture2D(u_inputTexture, clamp(finalCoordinates, u_min, u_max) / u_resolution) * u_dissipation;\n}\n","shaders/bendingconstraint.frag":"precision highp float;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture;\nuniform sampler2D u_randomsTexture;\n\nuniform float u_pointCount;\nuniform int u_pass; //0, 1 or 2, 0 means we do 0-1-2, 3-4-5, 6-7-8, 1 means we do 1-2-3, 4-5-6, 7-8-9, 2 means we do 2-3-4, 5-6-7, 8-9-10\n\nuniform float u_stiffnessVariation;\n\nfloat length2(vec3 v) {\n    return v.x * v.x + v.y * v.y + v.z * v.z;\n}\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    float index = gl_FragCoord.y;\n\n    float baseIndex = floor((index - float(u_pass)) / 3.0) * 3.0 + float(u_pass); //the base index of this a, b, c pair\n\n    index = floor(index);\n\n    if (baseIndex >= 0.0 && baseIndex \u003c u_pointCount - 2.0) {\n        float aIndex = baseIndex;\n        float bIndex = baseIndex + 1.0;\n        float cIndex = baseIndex + 2.0;\n\n        vec3 aPos = texture2D(u_positionsTexture, vec2(coordinates.x, (aIndex + 0.5) / u_pointCount)).rgb;\n        float aW = 1.0;\n        if (aIndex \u003c 0.1) aW = 0.0;\n\n        vec3 bPos = texture2D(u_positionsTexture, vec2(coordinates.x, (bIndex + 0.5) / u_pointCount)).rgb;\n        float bW = 1.0;\n\n        vec3 cPos = texture2D(u_positionsTexture, vec2(coordinates.x, (cIndex + 0.5) / u_pointCount)).rgb;\n        float cW = 1.0;\n\n        vec3 r1 = (bPos - aPos) / distance(aPos, bPos);\n        vec3 r2 = (cPos - bPos) / distance(bPos, cPos);\n\n        float constraint = dot(r1, r2) - 1.0;\n\n        float random = texture2D(u_randomsTexture, vec2(coordinates.x, 0.5 / u_pointCount)).g;\n        float stiffness = random * u_stiffnessVariation;\n\n        if (constraint > -1.0) {\n            vec3 gradA = (dot(r1, r2) * r1 - r2) / max(distance(aPos, bPos), 0.0001);\n            vec3 gradC = (-dot(r1, r2) * r2 + r1) / max(distance(bPos, cPos), 0.0001);\n            vec3 gradB = -gradA - gradC;\n\n            float s = stiffness * constraint / max(aW * length2(gradA) + bW * length2(gradB) + cW * length2(gradC), 0.0001);\n            vec3 newPosition;\n            if (index == aIndex) {\n                vec3 currentPosition = aPos;\n                newPosition = currentPosition - s * gradA * aW;\n            } else if (index == bIndex) {\n                vec3 currentPosition = bPos;\n                newPosition = currentPosition - s * gradB * bW;\n            } else if (index == cIndex) {\n                vec3 currentPosition = cPos;\n                newPosition = currentPosition - s * gradC * cW;\n            }\n\n            gl_FragColor = vec4(newPosition, 0.0);\n        } else {\n            gl_FragColor = texture2D(u_positionsTexture, coordinates).rgba;\n        }\n    } else {\n        gl_FragColor = texture2D(u_positionsTexture, coordinates).rgba;\n    }\n}\n","shaders/brush.frag":"precision highp float;\n\nuniform vec4 u_color;\n\nvoid main () {\n    gl_FragColor = u_color;\n}\n","shaders/brush.vert":"precision highp float;\n\nuniform vec2 u_canvasDimensions;\n\nuniform mat4 u_projectionViewMatrix;\n\nattribute vec2 a_textureCoordinates; //coordinates of this vertex into the brush texture\n\nuniform sampler2D u_positionsTexture;\n\nvoid main () {\n    vec3 position = texture2D(u_positionsTexture, a_textureCoordinates).rgb;\n\n    vec4 outPos = u_projectionViewMatrix * vec4(position, 1.0);\n    outPos.z = 0.0;\n\n    gl_Position = outPos;\n}\n","shaders/distanceconstraint.frag":"precision highp float;\n\nuniform int u_pass; //0 or 1, in pass 0 we do 0-1, 2-3, 4-5..., in pass 1 we do 1-2, 3-4, 5-6...\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture;\nuniform float u_pointCount;\n\nuniform float u_targetDistance;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    float index = floor(gl_FragCoord.y); //which vertex on the bristle\n\n    float myWeight = 1.0;\n    if (index \u003c 0.1) myWeight = 0.0;\n\n    vec3 myPosition = texture2D(u_positionsTexture, vec2(coordinates.x, (index + 0.5) / u_pointCount)).rgb;\n\n    float otherIndex = 0.0;\n\n    if (mod(index, 2.0) \u003c 0.01) {\n        if (u_pass == 0) {\n            otherIndex = index + 1.0;\n        } else {\n            otherIndex = index - 1.0;\n        }\n    } else {\n        if (u_pass == 0) {\n            otherIndex = index - 1.0;\n        } else {\n            otherIndex = index + 1.0;\n        }\n    }\n\n    float otherWeight = 1.0;\n    if (otherIndex \u003c 0.1) otherWeight = 0.0;\n\n    vec3 newPosition = myPosition;\n\n    if (otherIndex >= 0.0 && otherIndex \u003c u_pointCount) {\n        vec3 otherPosition = texture2D(u_positionsTexture, vec2(coordinates.x, (otherIndex + 0.5) / u_pointCount)).rgb;\n\n        float currentDistance = distance(myPosition, otherPosition);\n        vec3 towards = (otherPosition - myPosition) / max(currentDistance, 0.01);\n\n        newPosition = myPosition + (myWeight / (myWeight + otherWeight)) * (currentDistance - u_targetDistance) * towards;\n    } \n\n    gl_FragColor = vec4(newPosition, 1.0);\n\n}\n","shaders/divergence.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_velocityTexture;\n\nuniform vec2 u_resolution;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n    vec2 delta = 1.0 / u_resolution;\n\n    vec2 left = texture2D(u_velocityTexture, coordinates + vec2(-delta.x, 0.0)).rg;\n    vec2 right = texture2D(u_velocityTexture, coordinates + vec2(delta.x, 0.0)).rg;\n    vec2 bottom = texture2D(u_velocityTexture, coordinates + vec2(0.0, -delta.y)).rg;\n    vec2 top = texture2D(u_velocityTexture, coordinates + vec2(0.0, delta.y)).rg;\n\n    float divergence = ((right.x - left.x) + (top.y - bottom.y)) / 2.0;\n\n    gl_FragColor = vec4(divergence, 0.0, 0.0, 0.0);\n}\n","shaders/fullscreen.vert":"precision highp float;\n\nattribute vec2 a_position;\n\nvarying vec2 v_coordinates;\n\nvoid main () {\n    v_coordinates = a_position * 0.5 + 0.5;\n\n    gl_Position = vec4(a_position, 0.0, 1.0);\n}\n","shaders/jacobi.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_pressureTexture;\nuniform sampler2D u_divergenceTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n    vec2 delta = 1.0 / u_resolution;\n\n    float divergenceCenter = texture2D(u_divergenceTexture, coordinates).r;\n\n    float center = texture2D(u_pressureTexture, coordinates).r;\n    float left = texture2D(u_pressureTexture, coordinates + vec2(-delta.x, 0.0)).r;\n    float right = texture2D(u_pressureTexture, coordinates + vec2(delta.x, 0.0)).r;\n    float bottom = texture2D(u_pressureTexture, coordinates + vec2(0.0, -delta.y)).r;\n    float top = texture2D(u_pressureTexture, coordinates + vec2(0.0, delta.y)).r;\n\n    float newPressure = (left + right + bottom + top - divergenceCenter) / 4.0;\n\n    gl_FragColor = vec4(newPressure, 0.0, 0.0, 0.0);\n}\n","shaders/output.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_input;\n\nvoid main () {\n    gl_FragColor = texture2D(u_input, v_coordinates);\n}\n","shaders/painting.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_paintTexture;\n\nuniform vec2 u_paintingSize;\nuniform vec2 u_paintingPosition;\nuniform vec2 u_paintingResolution;\n\nuniform float u_normalScale;\nuniform vec3 u_lightDirection;\nuniform float u_roughness;\nuniform float u_F0;\nuniform float u_diffuseScale;\nuniform float u_specularScale;\n\nuniform float u_groundType;\nuniform float u_groundAmount;\nuniform float u_groundScale;\nuniform vec3 u_groundTint;\n\n// luz de galería sobre la tela (solo en pantalla; la obra guardada sale pareja)\nuniform vec4 u_spot;   // centro x, centro y, radio x, radio y, en píxeles del lienzo\n\n//NOISE//\n\nvec3 trilinearInterpolate(vec3 p, vec3 v000, vec3 v100, vec3 v010, vec3 v001, vec3 v101, vec3 v011, vec3 v110, vec3 v111) {\n    return v000 * (1.0 - p.x) * (1.0 - p.y) * (1.0 - p.z) +\n           v100 * p.x * (1.0 - p.y) * (1.0 - p.z) +\n           v010 * (1.0 - p.x) * p.y * (1.0 - p.z) +\n           v001 * (1.0 - p.x) * (1.0 - p.y) * p.z +\n           v101 * p.x * (1.0 - p.y) * p.z +\n           v011 * (1.0 - p.x) * p.y * p.z +\n           v110 * p.x * p.y * (1.0 - p.z) +\n           v111 * p.x * p.y * p.z;\n}\n\nvec3 rybToRgb (vec3 ryb) {\n    return trilinearInterpolate(ryb,\n        vec3(1.0, 1.0, 1.0),\n        vec3(1.0, 0.0, 0.0),\n        vec3(0.163, 0.373, 0.6),\n        vec3(1.0, 1.0, 0.0),\n        vec3(1.0, 0.5, 0.0),\n        vec3(0.0, 0.66, 0.2),\n        vec3(0.5, 0.0, 0.5),\n        vec3(0.09, 0.075, 0.07));\n}\n\nvec4 samplePaint (vec2 c) {\n    return texture2D(u_paintTexture, c);\n}\n\nfloat paintHeight (vec2 c) {\n    return samplePaint(c).a;\n}\n\nfloat getHeight (vec2 c) {\n    float h = paintHeight(c);\n    float g = frpGround(c * u_paintingResolution / u_groundScale, u_groundType);\n    return h + g * u_groundAmount * (1.0 - smoothstep(0.0, 0.35, h));\n}\n\nvec2 computeGradient (vec2 c) {\n    vec2 d = 1.0 / u_paintingResolution;\n    float tl = getHeight(c + vec2(-d.x, d.y));\n    float t = getHeight(c + vec2(0.0, d.y));\n    float tr = getHeight(c + vec2(d.x, d.y));\n    float l = getHeight(c + vec2(-d.x, 0.0));\n    float r = getHeight(c + vec2(d.x, 0.0));\n    float bl = getHeight(c + vec2(-d.x, -d.y));\n    float b = getHeight(c + vec2(0.0, -d.y));\n    float br = getHeight(c + vec2(d.x, -d.y));\n    return vec2(\n         tl - tr + 2.0 * l - 2.0 * r + bl - br,\n        -tl + bl - 2.0 * t + 2.0 * b - tr + br);\n}\n\nconst float PI = 3.14159265;\nfloat square (float x) { return x * x; }\nfloat saturate (float x) { return clamp(x, 0.0, 1.0); }\nfloat fresnel (float F0, float lDotH) { float f = pow(1.0 - lDotH, 5.0); return (1.0 - F0) * f + F0; }\nfloat GGX (float alpha, float nDotH) { float a2 = square(alpha); return a2 / (PI * square(square(nDotH) * (a2 - 1.0) + 1.0)); }\nfloat GGGX (float alpha, float nDotL, float nDotV) {\n    float a2 = square(alpha);\n    float gl = nDotL + sqrt(a2 + (1.0 - a2) * square(nDotL));\n    float gv = nDotV + sqrt(a2 + (1.0 - a2) * square(nDotV));\n    return 1.0 / (gl * gv);\n}\nfloat specularBRDF (vec3 l, vec3 v, vec3 n, float roughness, float F0) {\n    vec3 h = normalize(l + v);\n    float nDotH = saturate(dot(n, h));\n    float nDotL = saturate(dot(n, l));\n    float nDotV = saturate(dot(n, v));\n    float lDotH = saturate(dot(l, h));\n    return GGX(roughness, nDotH) * GGGX(roughness, nDotL, nDotV) * fresnel(F0, lDotH);\n}\n\nvoid main () {\n#ifdef SAVE\n    vec2 c = vec2(v_coordinates.x, 1.0 - v_coordinates.y);\n#else\n    vec2 c = (gl_FragCoord.xy - u_paintingPosition) / u_paintingSize;\n#endif\n    vec4 value = samplePaint(c);\n    vec2 gradient = computeGradient(c);\n    vec3 normal = normalize(vec3(gradient.x, gradient.y, u_normalScale));\n    vec3 l = normalize(u_lightDirection);\n    vec3 v = vec3(0.0, 0.0, 1.0);\n\n    float diffuse = saturate(dot(l, normal));\n    diffuse = diffuse * u_diffuseScale + (1.0 - u_diffuseScale);\n\n    // brillo de óleo solo donde hay pintura con cuerpo; la tela y el pastel quedan mate\n    float wet = smoothstep(0.02, 0.3, value.a);\n    float specular = specularBRDF(l, v, normal, u_roughness, u_F0) * wet;\n\n    vec3 color = rybToRgb(value.rgb) * u_groundTint;\n    vec3 lit = color * diffuse + specular * u_specularScale;\n#ifndef SAVE\n    vec2 sd = (gl_FragCoord.xy - u_spot.xy) / u_spot.zw;\n    lit *= mix(0.9, 1.0, exp(-dot(sd, sd) * 1.4));\n#endif\n    gl_FragColor = vec4(lit, 1.0);\n}\n","shaders/painting.vert":"precision highp float;\n\nattribute vec2 a_position;\n\nvarying vec2 v_coordinates;\n\nvoid main () {\n    v_coordinates = a_position * 0.5 + 0.5;\n\n    gl_Position = vec4(a_position, 0.0, 1.0);\n}\n","shaders/pastel.frag":"precision highp float;\n\nuniform vec2 u_p0;\nuniform vec2 u_p1;\nuniform float u_radius;\nuniform vec3 u_color;\nuniform float u_pressure;\nuniform float u_strength;\nuniform float u_groundScale;\nuniform float u_groundType;\nuniform float u_tMin;\nuniform float u_tMax;\n\nvarying vec2 v_pos;\n\n//NOISE//\n\nvoid main () {\n    vec2 ab = u_p1 - u_p0;\n    float t = dot(v_pos - u_p0, ab) / max(dot(ab, ab), 0.000001);\n    if (t \u003c u_tMin || t > u_tMax) discard; // sin tapas repetidas en las uniones: el trazo no hace cuentas\n    float d = length(v_pos - (u_p0 + ab * clamp(t, 0.0, 1.0)));\n\n    vec2 css = v_pos / u_groundScale;\n    float rough = frpNoise(css * 0.35) * 0.22 + frpNoise(css * 1.7 + 3.3) * 0.1;\n    float r = u_radius * (0.82 + rough);\n    float edge = 1.0 - smoothstep(r * 0.72, r, d);\n\n    // el pastel se agarra a los picos del grano: con poca presión solo a los más altos\n    float g = frpPaper(css);\n    float thr = 1.0 - u_pressure * 0.95;\n    float cover = smoothstep(thr - 0.22, thr + 0.18, g) * edge;\n\n    if (cover \u003c= 0.001) discard;\n    gl_FragColor = vec4(u_color, cover * u_strength);\n}\n","shaders/pastel.vert":"precision highp float;\n\nattribute vec2 a_position;\n\nuniform vec2 u_p0;\nuniform vec2 u_p1;\nuniform float u_radius;\nuniform vec2 u_resolution;\n\nvarying vec2 v_pos;\n\nvoid main () {\n    vec2 d = u_p1 - u_p0;\n    float len = length(d);\n    vec2 dir = len > 0.0001 ? d / len : vec2(1.0, 0.0);\n    vec2 tang = vec2(-dir.y, dir.x);\n    vec2 mid = (u_p0 + u_p1) * 0.5;\n    float pad = u_radius * 1.3;\n    vec2 pos = mid + a_position.x * dir * (len * 0.5 + pad) + a_position.y * tang * pad;\n    v_pos = pos;\n    gl_Position = vec4(pos / u_resolution * 2.0 - 1.0, 0.0, 1.0);\n}\n","shaders/planeconstraint.frag":"precision highp float;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec3 position = texture2D(u_positionsTexture, coordinates).rgb;\n\n    if (position.z \u003c 0.0) position.z *= 0.5;\n\n    gl_FragColor = vec4(position, 1.0);\n\n}\n","shaders/project.frag":"//advects brush positions forward in time\n\nprecision highp float;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture; \nuniform sampler2D u_velocitiesTexture;\nuniform sampler2D u_randomsTexture;\n\nuniform float u_damping;\nuniform float u_gravity;\n\nuniform float u_verticesPerBristle;\n\nfloat random (float n) {\n    return fract(0.5 + n * (0.6180339887498949));\n}\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec3 position = texture2D(u_positionsTexture, coordinates).rgb;\n    vec3 velocity = texture2D(u_velocitiesTexture, coordinates).rgb;\n\n    velocity *= u_damping;\n\n    velocity += vec3(0.0, 0.0, -u_gravity);\n\n    gl_FragColor = vec4(position + velocity, 1.0);\n}\n","shaders/resize.frag":"precision highp float;\n\nuniform sampler2D u_paintTexture;\n\nuniform vec2 u_oldResolution;\nuniform vec2 u_offset; //in texels\n\nuniform float u_featherSize;\n\nvoid main () {\n    vec2 coordinates = (gl_FragCoord.xy - u_offset) / u_oldResolution;\n\n    vec4 value = texture2D(u_paintTexture, coordinates);\n\n    vec2 featherSize = u_featherSize / u_oldResolution;\n    float scale = smoothstep(-featherSize.x, 0.0, coordinates.x) * smoothstep(-featherSize.y, 0.0, coordinates.y)\n                  * smoothstep(1.0 + featherSize.x, 1.0, coordinates.x) * smoothstep(1.0 + featherSize.y, 1.0, coordinates.y);\n\n    gl_FragColor = value * scale;\n}\n","shaders/room.frag":"precision highp float;\n\n// La pared del taller: oscura, con una luz de galería que baja sobre la tela y la sombra de la tela colgada.\nuniform vec4 u_rect;   // izquierda, abajo, ancho, alto de la tela, en píxeles del lienzo\nuniform float u_dpr;\n\n//NOISE//\n\nfloat sdBox (vec2 p, vec2 b) {\n    vec2 d = abs(p) - b;\n    return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);\n}\n\nvoid main () {\n    vec2 frag = gl_FragCoord.xy;\n    vec2 center = u_rect.xy + u_rect.zw * 0.5;\n    float span = max(u_rect.z, u_rect.w);\n\n    vec3 wall = vec3(0.040, 0.036, 0.032);\n\n    // luz cálida que viene de arriba de la tela\n    vec2 lc = vec2(center.x, u_rect.y + u_rect.w * 0.78);\n    vec2 d = (frag - lc) / vec2(span * 0.82, span * 0.95);\n    float light = exp(-dot(d, d) * 1.5);\n    vec3 col = wall + vec3(0.085, 0.070, 0.050) * light;\n\n    // la tela proyecta sombra hacia abajo\n    float blur = 30.0 * u_dpr;\n    vec2 sc = center + vec2(0.0, -10.0 * u_dpr);\n    float sd = sdBox(frag - sc, u_rect.zw * 0.5);\n    float shade = 1.0 - smoothstep(-blur * 0.25, blur, sd);\n    col *= 1.0 - 0.72 * shade;\n\n    // grano fino para que el degradé no haga escalones\n    col += (frpHash(frag + 17.0) - 0.5) * (1.6 / 255.0);\n    gl_FragColor = vec4(col, 1.0);\n}\n","shaders/setbristles.frag":"precision highp float;\n\nuniform vec3 u_brushPosition;\nuniform float u_brushScale;\nuniform float u_bristleCount;\n\nuniform float u_bristleLength; //length of total bristle\nuniform float u_verticesPerBristle;\n\nuniform sampler2D u_randomsTexture;\nuniform vec2 u_resolution;\n\nuniform float u_jitter;\n\nconst float PHI = 1.618033988749895;\nconst float PI = 3.14159265;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec4 randoms = texture2D(u_randomsTexture, coordinates);\n\n    float bristleIndex = floor(gl_FragCoord.x); //which bristle\n    float vertexIndex = floor(gl_FragCoord.y);\n\n    //jittered sunflower distribution\n\n    float theta = (bristleIndex + (randoms.z - 0.5) * u_jitter) * 2.0 * PI / (PHI * PHI);\n    float r = sqrt(bristleIndex + (randoms.w - 0.5) * u_jitter) / sqrt(u_bristleCount);\n\n    float spacing = u_bristleLength / (u_verticesPerBristle - 1.0);\n    vec3 brushSpaceBristlePosition = vec3(r * cos(theta), r * sin(theta), -vertexIndex * spacing);\n\n    vec3 bristlePosition = u_brushPosition + brushSpaceBristlePosition * u_brushScale;\n\n    gl_FragColor = vec4(bristlePosition, 1.0);\n}\n","shaders/smudge.frag":"precision highp float;\n\n// Difuminar: arrastra el color que estaba detrás del dedo y lo funde un poco, como un difumino sobre pastel u óleo fresco.\nuniform sampler2D u_src;\nuniform vec2 u_res;\nuniform vec2 u_p0;\nuniform vec2 u_p1;\nuniform float u_radius;\nuniform float u_strength;\n\nvoid main () {\n    vec2 p = gl_FragCoord.xy;\n    vec2 ab = u_p1 - u_p0;\n    float t = clamp(dot(p - u_p0, ab) / max(dot(ab, ab), 0.000001), 0.0, 1.0);\n    float d = length(p - (u_p0 + ab * t));\n    float mask = (1.0 - smoothstep(u_radius * 0.35, u_radius, d)) * u_strength;\n    vec4 here = texture2D(u_src, p / u_res);\n    if (mask \u003c= 0.0005) {\n        gl_FragColor = here;\n        return;\n    }\n    vec2 q = p - ab;\n    float o = max(1.0, u_radius * 0.12);\n    vec4 b = texture2D(u_src, q / u_res) * 0.4\n           + texture2D(u_src, (q + vec2(o, 0.0)) / u_res) * 0.15\n           + texture2D(u_src, (q - vec2(o, 0.0)) / u_res) * 0.15\n           + texture2D(u_src, (q + vec2(0.0, o)) / u_res) * 0.15\n           + texture2D(u_src, (q - vec2(0.0, o)) / u_res) * 0.15;\n    gl_FragColor = vec4(mix(here.rgb, b.rgb, mask), mix(here.a, b.a, mask));\n}\n","shaders/splat.frag":"precision highp float;\n\n#ifdef VELOCITY\nvarying vec2 v_previousVelocity;\nvarying vec2 v_velocity;\nuniform float u_velocityScale;\n#else\nuniform vec4 u_splatColor;\n#endif\n\nuniform float u_splatRadius;\n\nvarying vec2 v_previousPosition;\nvarying vec2 v_position;\n\nvarying vec2 v_quadPosition;\n\nvarying vec2 v_coordinates;\n\nfloat distanceToLine(vec2 a, vec2 b, vec2 p) {\n    float dist = distance(a, b);\n    vec2 direction = (b - a) / dist;\n\n    float projectedDistance = dot(p - a, direction);\n    projectedDistance = clamp(projectedDistance, 0.0, dist);\n\n    vec2 projectedPosition = a + projectedDistance * direction;\n\n    return distance(p, projectedPosition);\n}\n\nvec2 clampVelocity (vec2 vel) {\n    float MAX_SPEED = 2.0;\n\n    float speed = length(vel);\n\n    if (speed > MAX_SPEED) {\n        vel *= MAX_SPEED / speed;\n    }\n    \n    return vel;\n}\n\nvoid main () {\n    float splatDistance = distanceToLine(v_previousPosition, v_position, v_quadPosition);\n\n    float multiplier = max(1.0 - splatDistance / u_splatRadius, 0.0);\n\n\n#ifdef VELOCITY\n    vec2 velocity = mix(v_previousVelocity, v_velocity, v_coordinates.x * 0.5 + 0.5);\n    gl_FragColor = vec4(clampVelocity(velocity * u_velocityScale), 0.0, multiplier);\n#else\n    gl_FragColor = vec4(u_splatColor.rgb, u_splatColor.a * multiplier);\n#endif\n}\n","shaders/splat.vert":"precision highp float;\n\nattribute vec4 a_splatCoordinates; //(texCoord.x, texCoord.y, quad x (-1 or 1), quad y (-1 or 1))\n\nuniform vec2 u_paintingDimensions;\nuniform vec2 u_paintingPosition;\nuniform float u_splatRadius;\nuniform float u_zThreshold;\n\nuniform sampler2D u_positionsTexture;\nuniform sampler2D u_previousPositionsTexture;\n\nvarying vec2 v_coordinates; //in [-1, 1]\n\nvarying vec2 v_previousPosition;\nvarying vec2 v_position;\n\nvarying vec2 v_quadPosition;\n\n#ifdef VELOCITY\n    uniform sampler2D u_velocitiesTexture;\n    uniform sampler2D u_previousVelocitiesTexture;\n\n    varying vec2 v_velocity;\n    varying vec2 v_previousVelocity;\n#endif\n\n\n#define VERTEX_COUNT 10.0\nvec4 sampleBristle (sampler2D tex, vec2 tc) {\n    float fy = tc.y * VERTEX_COUNT - 0.5;\n    float i0 = floor(fy);\n    float f = fy - i0;\n    vec4 a = texture2D(tex, vec2(tc.x, (i0 + 0.5) / VERTEX_COUNT));\n    vec4 b = texture2D(tex, vec2(tc.x, (min(i0 + 1.0, VERTEX_COUNT - 1.0) + 0.5) / VERTEX_COUNT));\n    return mix(a, b, f);\n}\n\nvoid main () {\n    vec2 coordinates = a_splatCoordinates.zw; //in [-1, 1]\n\n    vec3 position = sampleBristle(u_positionsTexture, a_splatCoordinates.xy).rgb;\n    vec3 previousPosition = sampleBristle(u_previousPositionsTexture, a_splatCoordinates.xy).rgb;\n\n    if (position.z > u_zThreshold) {\n        position = vec3(100000000.0, 1000000.0, 100000000.0);\n        previousPosition = vec3(100000000.0, 1000000.0, 100000000.0);\n    }\n\n    vec2 planarPosition = position.xy;\n    vec2 previousPlanarPosition = previousPosition.xy;\n\n    vec2 mid = (planarPosition + previousPlanarPosition) * 0.5;\n    \n\n    float dist = distance(previousPlanarPosition.xy, planarPosition.xy);\n    vec2 direction = (planarPosition - previousPlanarPosition) / dist;\n    vec2 tangent = vec2(-direction.y, direction.x);\n\n\n    vec2 finalPosition = mid + coordinates.x * direction * (dist * 0.5 + u_splatRadius) + coordinates.y * tangent * u_splatRadius;\n\n    //finalPosition = mid + coordinates * u_splatRadius;\n   \n\n    v_previousPosition = previousPlanarPosition;\n    v_position = planarPosition;\n    v_quadPosition = finalPosition;\n\n\n    v_coordinates = a_splatCoordinates.zw;\n\n    gl_Position = vec4(-1.0 + 2.0 * (finalPosition - u_paintingPosition) / u_paintingDimensions, 0.0, 1.0);\n    \n#ifdef VELOCITY\n    vec3 velocity = sampleBristle(u_velocitiesTexture, a_splatCoordinates.xy).rgb;\n    vec3 previousVelocity = sampleBristle(u_previousVelocitiesTexture, a_splatCoordinates.xy).rgb;\n\n    v_velocity = velocity.xy;\n    v_previousVelocity = previousVelocity.xy;\n#endif\n\n}\n","shaders/subtract.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_pressureTexture;\nuniform sampler2D u_velocityTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n    vec2 delta = 1.0 / u_resolution;\n\n    float center = texture2D(u_pressureTexture, coordinates).r;\n    float left = texture2D(u_pressureTexture, coordinates + vec2(-delta.x, 0.0)).r;\n    float right = texture2D(u_pressureTexture, coordinates + vec2(delta.x, 0.0)).r;\n    float bottom = texture2D(u_pressureTexture, coordinates + vec2(0.0, -delta.y)).r;\n    float top = texture2D(u_pressureTexture, coordinates + vec2(0.0, delta.y)).r;\n\n    //compute gradient of pressure\n    vec2 gradient = vec2(right - left, top - bottom) / 2.0;\n\n    vec2 currentVelocity = texture2D(u_velocityTexture, coordinates).rg;\n\n    vec2 newVelocity = currentVelocity - gradient;\n\n    gl_FragColor = vec4(newVelocity, 0.0, 0.0);\n}\n","shaders/updatevelocity.frag":"//updates velocity with projectedPosition - position\n\nprecision highp float;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture; \nuniform sampler2D u_projectedPositionsTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec3 velocity = texture2D(u_projectedPositionsTexture, coordinates).rgb - texture2D(u_positionsTexture, coordinates).rgb;\n\n    gl_FragColor = vec4(velocity, 1.0);\n}\n"};
+var FRP_SHADERS = {"shaders/_noise.glsl":"// Ruido del fondo (tela de lino o papel de pastel), compartido por la pintura y el pastel. p en píxeles CSS.\nfloat frpHash (vec2 p) {\n    p = fract(p * vec2(123.34, 456.21));\n    p += dot(p, p + 45.32);\n    return fract(p.x * p.y);\n}\nfloat frpNoise (vec2 p) {\n    vec2 i = floor(p);\n    vec2 f = fract(p);\n    vec2 u = f * f * (3.0 - 2.0 * f);\n    return mix(mix(frpHash(i), frpHash(i + vec2(1.0, 0.0)), u.x),\n               mix(frpHash(i + vec2(0.0, 1.0)), frpHash(i + vec2(1.0, 1.0)), u.x), u.y);\n}\nfloat frpPaper (vec2 p) {\n    return frpNoise(p * 0.32) * 0.45 + frpNoise(p * 0.85 + 3.7) * 0.33 + frpNoise(p * 2.1 + 9.2) * 0.22;\n}\nfloat frpTela (vec2 p) {\n    vec2 g = p / 3.0;\n    vec2 cell = floor(g);\n    vec2 f = fract(g);\n    float jx = frpHash(vec2(cell.x, 7.0)) * 0.3;\n    float jy = frpHash(vec2(13.0, cell.y)) * 0.3;\n    float warp = (1.0 - pow(abs(2.0 * f.x - 1.0), 2.0)) * (0.7 + jx) * (0.5 + 0.5 * sin(3.14159 * f.y));\n    float weft = (1.0 - pow(abs(2.0 * f.y - 1.0), 2.0)) * (0.7 + jy) * (0.5 + 0.5 * sin(3.14159 * f.x));\n    float over = mod(cell.x + cell.y, 2.0);\n    return mix(warp, weft, over) * 0.8 + frpNoise(p * 0.5) * 0.2;\n}\nfloat frpGround (vec2 p, float type) {\n    return type \u003c 0.5 ? frpTela(p) : frpPaper(p);\n}\n","shaders/advect.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_velocityTexture;\nuniform sampler2D u_inputTexture;\n\nuniform float u_deltaTime;\nuniform float u_dissipation;\n\nuniform vec2 u_resolution;\n\nuniform vec2 u_min;\nuniform vec2 u_max;\n\nvoid main () {\n    //RK2\n\n    vec2 coordinates = gl_FragCoord.xy;\n    vec2 velocity = texture2D(u_velocityTexture, coordinates / u_resolution).rg * 100.0;\n\n    vec2 halfCoordinates = coordinates - velocity * 0.5 * u_deltaTime;\n    vec2 halfVelocity = texture2D(u_velocityTexture, clamp(halfCoordinates, u_min, u_max) / u_resolution).rg * 100.0;\n\n    vec2 finalCoordinates = coordinates - halfVelocity * u_deltaTime;\n\n    gl_FragColor = texture2D(u_inputTexture, clamp(finalCoordinates, u_min, u_max) / u_resolution) * u_dissipation;\n}\n","shaders/bendingconstraint.frag":"precision highp float;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture;\nuniform sampler2D u_randomsTexture;\n\nuniform float u_pointCount;\nuniform int u_pass; //0, 1 or 2, 0 means we do 0-1-2, 3-4-5, 6-7-8, 1 means we do 1-2-3, 4-5-6, 7-8-9, 2 means we do 2-3-4, 5-6-7, 8-9-10\n\nuniform float u_stiffnessVariation;\n\nfloat length2(vec3 v) {\n    return v.x * v.x + v.y * v.y + v.z * v.z;\n}\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    float index = gl_FragCoord.y;\n\n    float baseIndex = floor((index - float(u_pass)) / 3.0) * 3.0 + float(u_pass); //the base index of this a, b, c pair\n\n    index = floor(index);\n\n    if (baseIndex >= 0.0 && baseIndex \u003c u_pointCount - 2.0) {\n        float aIndex = baseIndex;\n        float bIndex = baseIndex + 1.0;\n        float cIndex = baseIndex + 2.0;\n\n        vec3 aPos = texture2D(u_positionsTexture, vec2(coordinates.x, (aIndex + 0.5) / u_pointCount)).rgb;\n        float aW = 1.0;\n        if (aIndex \u003c 0.1) aW = 0.0;\n\n        vec3 bPos = texture2D(u_positionsTexture, vec2(coordinates.x, (bIndex + 0.5) / u_pointCount)).rgb;\n        float bW = 1.0;\n\n        vec3 cPos = texture2D(u_positionsTexture, vec2(coordinates.x, (cIndex + 0.5) / u_pointCount)).rgb;\n        float cW = 1.0;\n\n        vec3 r1 = (bPos - aPos) / distance(aPos, bPos);\n        vec3 r2 = (cPos - bPos) / distance(bPos, cPos);\n\n        float constraint = dot(r1, r2) - 1.0;\n\n        float random = texture2D(u_randomsTexture, vec2(coordinates.x, 0.5 / u_pointCount)).g;\n        float stiffness = random * u_stiffnessVariation;\n\n        if (constraint > -1.0) {\n            vec3 gradA = (dot(r1, r2) * r1 - r2) / max(distance(aPos, bPos), 0.0001);\n            vec3 gradC = (-dot(r1, r2) * r2 + r1) / max(distance(bPos, cPos), 0.0001);\n            vec3 gradB = -gradA - gradC;\n\n            float s = stiffness * constraint / max(aW * length2(gradA) + bW * length2(gradB) + cW * length2(gradC), 0.0001);\n            vec3 newPosition;\n            if (index == aIndex) {\n                vec3 currentPosition = aPos;\n                newPosition = currentPosition - s * gradA * aW;\n            } else if (index == bIndex) {\n                vec3 currentPosition = bPos;\n                newPosition = currentPosition - s * gradB * bW;\n            } else if (index == cIndex) {\n                vec3 currentPosition = cPos;\n                newPosition = currentPosition - s * gradC * cW;\n            }\n\n            gl_FragColor = vec4(newPosition, 0.0);\n        } else {\n            gl_FragColor = texture2D(u_positionsTexture, coordinates).rgba;\n        }\n    } else {\n        gl_FragColor = texture2D(u_positionsTexture, coordinates).rgba;\n    }\n}\n","shaders/brush.frag":"precision highp float;\n\nuniform vec4 u_color;\n\nvoid main () {\n    gl_FragColor = u_color;\n}\n","shaders/brush.vert":"precision highp float;\n\nuniform vec2 u_canvasDimensions;\n\nuniform mat4 u_projectionViewMatrix;\n\nattribute vec2 a_textureCoordinates; //coordinates of this vertex into the brush texture\n\nuniform sampler2D u_positionsTexture;\n\nvoid main () {\n    vec3 position = texture2D(u_positionsTexture, a_textureCoordinates).rgb;\n\n    vec4 outPos = u_projectionViewMatrix * vec4(position, 1.0);\n    outPos.z = 0.0;\n\n    gl_Position = outPos;\n}\n","shaders/distanceconstraint.frag":"precision highp float;\n\nuniform int u_pass; //0 or 1, in pass 0 we do 0-1, 2-3, 4-5..., in pass 1 we do 1-2, 3-4, 5-6...\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture;\nuniform float u_pointCount;\n\nuniform float u_targetDistance;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    float index = floor(gl_FragCoord.y); //which vertex on the bristle\n\n    float myWeight = 1.0;\n    if (index \u003c 0.1) myWeight = 0.0;\n\n    vec3 myPosition = texture2D(u_positionsTexture, vec2(coordinates.x, (index + 0.5) / u_pointCount)).rgb;\n\n    float otherIndex = 0.0;\n\n    if (mod(index, 2.0) \u003c 0.01) {\n        if (u_pass == 0) {\n            otherIndex = index + 1.0;\n        } else {\n            otherIndex = index - 1.0;\n        }\n    } else {\n        if (u_pass == 0) {\n            otherIndex = index - 1.0;\n        } else {\n            otherIndex = index + 1.0;\n        }\n    }\n\n    float otherWeight = 1.0;\n    if (otherIndex \u003c 0.1) otherWeight = 0.0;\n\n    vec3 newPosition = myPosition;\n\n    if (otherIndex >= 0.0 && otherIndex \u003c u_pointCount) {\n        vec3 otherPosition = texture2D(u_positionsTexture, vec2(coordinates.x, (otherIndex + 0.5) / u_pointCount)).rgb;\n\n        float currentDistance = distance(myPosition, otherPosition);\n        vec3 towards = (otherPosition - myPosition) / max(currentDistance, 0.01);\n\n        newPosition = myPosition + (myWeight / (myWeight + otherWeight)) * (currentDistance - u_targetDistance) * towards;\n    } \n\n    gl_FragColor = vec4(newPosition, 1.0);\n\n}\n","shaders/divergence.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_velocityTexture;\n\nuniform vec2 u_resolution;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n    vec2 delta = 1.0 / u_resolution;\n\n    vec2 left = texture2D(u_velocityTexture, coordinates + vec2(-delta.x, 0.0)).rg;\n    vec2 right = texture2D(u_velocityTexture, coordinates + vec2(delta.x, 0.0)).rg;\n    vec2 bottom = texture2D(u_velocityTexture, coordinates + vec2(0.0, -delta.y)).rg;\n    vec2 top = texture2D(u_velocityTexture, coordinates + vec2(0.0, delta.y)).rg;\n\n    float divergence = ((right.x - left.x) + (top.y - bottom.y)) / 2.0;\n\n    gl_FragColor = vec4(divergence, 0.0, 0.0, 0.0);\n}\n","shaders/fullscreen.vert":"precision highp float;\n\nattribute vec2 a_position;\n\nvarying vec2 v_coordinates;\n\nvoid main () {\n    v_coordinates = a_position * 0.5 + 0.5;\n\n    gl_Position = vec4(a_position, 0.0, 1.0);\n}\n","shaders/jacobi.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_pressureTexture;\nuniform sampler2D u_divergenceTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n    vec2 delta = 1.0 / u_resolution;\n\n    float divergenceCenter = texture2D(u_divergenceTexture, coordinates).r;\n\n    float center = texture2D(u_pressureTexture, coordinates).r;\n    float left = texture2D(u_pressureTexture, coordinates + vec2(-delta.x, 0.0)).r;\n    float right = texture2D(u_pressureTexture, coordinates + vec2(delta.x, 0.0)).r;\n    float bottom = texture2D(u_pressureTexture, coordinates + vec2(0.0, -delta.y)).r;\n    float top = texture2D(u_pressureTexture, coordinates + vec2(0.0, delta.y)).r;\n\n    float newPressure = (left + right + bottom + top - divergenceCenter) / 4.0;\n\n    gl_FragColor = vec4(newPressure, 0.0, 0.0, 0.0);\n}\n","shaders/output.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_input;\n\nvoid main () {\n    gl_FragColor = texture2D(u_input, v_coordinates);\n}\n","shaders/pack.frag":"precision highp float;\n\n// Guarda la pintura en imágenes comunes: 16 bits por canal repartidos en dos (byte alto y byte bajo).\nvarying vec2 v_coordinates;\nuniform sampler2D u_input;\nuniform float u_part;\nuniform float u_heightMax;\n\nvoid main () {\n    vec4 v = clamp(texture2D(u_input, v_coordinates) / vec4(1.0, 1.0, 1.0, u_heightMax), 0.0, 1.0);\n    vec4 n = floor(v * 65535.0 + 0.5);\n    vec4 hi = floor(n / 256.0);\n    gl_FragColor = (u_part \u003c 0.5 ? hi : n - hi * 256.0) / 255.0;\n}\n","shaders/unpack.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\nuniform sampler2D u_hi;\nuniform sampler2D u_lo;\nuniform float u_heightMax;\n\nvoid main () {\n    vec4 hi = floor(texture2D(u_hi, v_coordinates) * 255.0 + 0.5);\n    vec4 lo = floor(texture2D(u_lo, v_coordinates) * 255.0 + 0.5);\n    gl_FragColor = (hi * 256.0 + lo) / 65535.0 * vec4(1.0, 1.0, 1.0, u_heightMax);\n}\n","shaders/painting.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_paintTexture;\n\nuniform vec2 u_paintingSize;\nuniform vec2 u_paintingPosition;\nuniform vec2 u_paintingResolution;\n\nuniform float u_normalScale;\nuniform vec3 u_lightDirection;\nuniform float u_roughness;\nuniform float u_F0;\nuniform float u_diffuseScale;\nuniform float u_specularScale;\n\nuniform float u_groundType;\nuniform float u_groundAmount;\nuniform float u_groundScale;\nuniform vec3 u_groundTint;\n\n// luz de galería sobre la tela (solo en pantalla; la obra guardada sale pareja)\nuniform vec4 u_spot;   // centro x, centro y, radio x, radio y, en píxeles del lienzo\n\n//NOISE//\n\nvec3 trilinearInterpolate(vec3 p, vec3 v000, vec3 v100, vec3 v010, vec3 v001, vec3 v101, vec3 v011, vec3 v110, vec3 v111) {\n    return v000 * (1.0 - p.x) * (1.0 - p.y) * (1.0 - p.z) +\n           v100 * p.x * (1.0 - p.y) * (1.0 - p.z) +\n           v010 * (1.0 - p.x) * p.y * (1.0 - p.z) +\n           v001 * (1.0 - p.x) * (1.0 - p.y) * p.z +\n           v101 * p.x * (1.0 - p.y) * p.z +\n           v011 * (1.0 - p.x) * p.y * p.z +\n           v110 * p.x * p.y * (1.0 - p.z) +\n           v111 * p.x * p.y * p.z;\n}\n\nvec3 rybToRgb (vec3 ryb) {\n    return trilinearInterpolate(ryb,\n        vec3(1.0, 1.0, 1.0),\n        vec3(1.0, 0.0, 0.0),\n        vec3(0.163, 0.373, 0.6),\n        vec3(1.0, 1.0, 0.0),\n        vec3(1.0, 0.5, 0.0),\n        vec3(0.0, 0.66, 0.2),\n        vec3(0.5, 0.0, 0.5),\n        vec3(0.09, 0.075, 0.07));\n}\n\nvec4 samplePaint (vec2 c) {\n    return texture2D(u_paintTexture, c);\n}\n\nfloat paintHeight (vec2 c) {\n    return samplePaint(c).a;\n}\n\nfloat getHeight (vec2 c) {\n    float h = paintHeight(c);\n    float g = frpGround(c * u_paintingResolution / u_groundScale, u_groundType);\n    return h + g * u_groundAmount * (1.0 - smoothstep(0.0, 0.35, h));\n}\n\nvec2 computeGradient (vec2 c) {\n    vec2 d = 1.0 / u_paintingResolution;\n    float tl = getHeight(c + vec2(-d.x, d.y));\n    float t = getHeight(c + vec2(0.0, d.y));\n    float tr = getHeight(c + vec2(d.x, d.y));\n    float l = getHeight(c + vec2(-d.x, 0.0));\n    float r = getHeight(c + vec2(d.x, 0.0));\n    float bl = getHeight(c + vec2(-d.x, -d.y));\n    float b = getHeight(c + vec2(0.0, -d.y));\n    float br = getHeight(c + vec2(d.x, -d.y));\n    return vec2(\n         tl - tr + 2.0 * l - 2.0 * r + bl - br,\n        -tl + bl - 2.0 * t + 2.0 * b - tr + br);\n}\n\nconst float PI = 3.14159265;\nfloat square (float x) { return x * x; }\nfloat saturate (float x) { return clamp(x, 0.0, 1.0); }\nfloat fresnel (float F0, float lDotH) { float f = pow(1.0 - lDotH, 5.0); return (1.0 - F0) * f + F0; }\nfloat GGX (float alpha, float nDotH) { float a2 = square(alpha); return a2 / (PI * square(square(nDotH) * (a2 - 1.0) + 1.0)); }\nfloat GGGX (float alpha, float nDotL, float nDotV) {\n    float a2 = square(alpha);\n    float gl = nDotL + sqrt(a2 + (1.0 - a2) * square(nDotL));\n    float gv = nDotV + sqrt(a2 + (1.0 - a2) * square(nDotV));\n    return 1.0 / (gl * gv);\n}\nfloat specularBRDF (vec3 l, vec3 v, vec3 n, float roughness, float F0) {\n    vec3 h = normalize(l + v);\n    float nDotH = saturate(dot(n, h));\n    float nDotL = saturate(dot(n, l));\n    float nDotV = saturate(dot(n, v));\n    float lDotH = saturate(dot(l, h));\n    return GGX(roughness, nDotH) * GGGX(roughness, nDotL, nDotV) * fresnel(F0, lDotH);\n}\n\nvoid main () {\n#ifdef SAVE\n    vec2 c = vec2(v_coordinates.x, 1.0 - v_coordinates.y);\n#else\n    vec2 c = (gl_FragCoord.xy - u_paintingPosition) / u_paintingSize;\n#endif\n    vec4 value = samplePaint(c);\n    vec2 gradient = computeGradient(c);\n    vec3 normal = normalize(vec3(gradient.x, gradient.y, u_normalScale));\n    vec3 l = normalize(u_lightDirection);\n    vec3 v = vec3(0.0, 0.0, 1.0);\n\n    float diffuse = saturate(dot(l, normal));\n    diffuse = diffuse * u_diffuseScale + (1.0 - u_diffuseScale);\n\n    // brillo de óleo solo donde hay pintura con cuerpo; la tela y el pastel quedan mate\n    float wet = smoothstep(0.02, 0.3, value.a);\n    float specular = specularBRDF(l, v, normal, u_roughness, u_F0) * wet;\n\n    vec3 color = rybToRgb(value.rgb) * u_groundTint;\n    vec3 lit = color * diffuse + specular * u_specularScale;\n#ifndef SAVE\n    vec2 sd = (gl_FragCoord.xy - u_spot.xy) / u_spot.zw;\n    lit *= mix(0.9, 1.0, exp(-dot(sd, sd) * 1.4));\n#endif\n    gl_FragColor = vec4(lit, 1.0);\n}\n","shaders/painting.vert":"precision highp float;\n\nattribute vec2 a_position;\n\nvarying vec2 v_coordinates;\n\nvoid main () {\n    v_coordinates = a_position * 0.5 + 0.5;\n\n    gl_Position = vec4(a_position, 0.0, 1.0);\n}\n","shaders/pastel.frag":"precision highp float;\n\nuniform vec2 u_p0;\nuniform vec2 u_p1;\nuniform float u_radius;\nuniform vec3 u_color;\nuniform float u_pressure;\nuniform float u_strength;\nuniform float u_groundScale;\nuniform float u_groundType;\nuniform float u_tMin;\nuniform float u_tMax;\n\nvarying vec2 v_pos;\n\n//NOISE//\n\nvoid main () {\n    vec2 ab = u_p1 - u_p0;\n    float t = dot(v_pos - u_p0, ab) / max(dot(ab, ab), 0.000001);\n    if (t \u003c u_tMin || t > u_tMax) discard; // sin tapas repetidas en las uniones: el trazo no hace cuentas\n    float d = length(v_pos - (u_p0 + ab * clamp(t, 0.0, 1.0)));\n\n    vec2 css = v_pos / u_groundScale;\n    float rough = frpNoise(css * 0.35) * 0.22 + frpNoise(css * 1.7 + 3.3) * 0.1;\n    float r = u_radius * (0.82 + rough);\n    float edge = 1.0 - smoothstep(r * 0.72, r, d);\n\n    // el pastel se agarra a los picos del grano: con poca presión solo a los más altos\n    float g = frpPaper(css);\n    float thr = 1.0 - u_pressure * 0.95;\n    float cover = smoothstep(thr - 0.22, thr + 0.18, g) * edge;\n\n    if (cover \u003c= 0.001) discard;\n    gl_FragColor = vec4(u_color, cover * u_strength);\n}\n","shaders/pastel.vert":"precision highp float;\n\nattribute vec2 a_position;\n\nuniform vec2 u_p0;\nuniform vec2 u_p1;\nuniform float u_radius;\nuniform vec2 u_resolution;\n\nvarying vec2 v_pos;\n\nvoid main () {\n    vec2 d = u_p1 - u_p0;\n    float len = length(d);\n    vec2 dir = len > 0.0001 ? d / len : vec2(1.0, 0.0);\n    vec2 tang = vec2(-dir.y, dir.x);\n    vec2 mid = (u_p0 + u_p1) * 0.5;\n    float pad = u_radius * 1.3;\n    vec2 pos = mid + a_position.x * dir * (len * 0.5 + pad) + a_position.y * tang * pad;\n    v_pos = pos;\n    gl_Position = vec4(pos / u_resolution * 2.0 - 1.0, 0.0, 1.0);\n}\n","shaders/planeconstraint.frag":"precision highp float;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec3 position = texture2D(u_positionsTexture, coordinates).rgb;\n\n    if (position.z \u003c 0.0) position.z *= 0.5;\n\n    gl_FragColor = vec4(position, 1.0);\n\n}\n","shaders/project.frag":"//advects brush positions forward in time\n\nprecision highp float;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture; \nuniform sampler2D u_velocitiesTexture;\nuniform sampler2D u_randomsTexture;\n\nuniform float u_damping;\nuniform float u_gravity;\n\nuniform float u_verticesPerBristle;\n\nfloat random (float n) {\n    return fract(0.5 + n * (0.6180339887498949));\n}\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec3 position = texture2D(u_positionsTexture, coordinates).rgb;\n    vec3 velocity = texture2D(u_velocitiesTexture, coordinates).rgb;\n\n    velocity *= u_damping;\n\n    velocity += vec3(0.0, 0.0, -u_gravity);\n\n    gl_FragColor = vec4(position + velocity, 1.0);\n}\n","shaders/resize.frag":"precision highp float;\n\nuniform sampler2D u_paintTexture;\n\nuniform vec2 u_oldResolution;\nuniform vec2 u_offset; //in texels\n\nuniform float u_featherSize;\n\nvoid main () {\n    vec2 coordinates = (gl_FragCoord.xy - u_offset) / u_oldResolution;\n\n    vec4 value = texture2D(u_paintTexture, coordinates);\n\n    vec2 featherSize = u_featherSize / u_oldResolution;\n    float scale = smoothstep(-featherSize.x, 0.0, coordinates.x) * smoothstep(-featherSize.y, 0.0, coordinates.y)\n                  * smoothstep(1.0 + featherSize.x, 1.0, coordinates.x) * smoothstep(1.0 + featherSize.y, 1.0, coordinates.y);\n\n    gl_FragColor = value * scale;\n}\n","shaders/room.frag":"precision highp float;\n\n// La pared del taller: oscura, con una luz de galería que baja sobre la tela y la sombra de la tela colgada.\nuniform vec4 u_rect;   // izquierda, abajo, ancho, alto de la tela, en píxeles del lienzo\nuniform float u_dpr;\n\n//NOISE//\n\nfloat sdBox (vec2 p, vec2 b) {\n    vec2 d = abs(p) - b;\n    return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);\n}\n\nvoid main () {\n    vec2 frag = gl_FragCoord.xy;\n    vec2 center = u_rect.xy + u_rect.zw * 0.5;\n    float span = max(u_rect.z, u_rect.w);\n\n    vec3 wall = vec3(0.040, 0.036, 0.032);\n\n    // luz cálida que viene de arriba de la tela\n    vec2 lc = vec2(center.x, u_rect.y + u_rect.w * 0.78);\n    vec2 d = (frag - lc) / vec2(span * 0.82, span * 0.95);\n    float light = exp(-dot(d, d) * 1.5);\n    vec3 col = wall + vec3(0.085, 0.070, 0.050) * light;\n\n    // la tela proyecta sombra hacia abajo\n    float blur = 30.0 * u_dpr;\n    vec2 sc = center + vec2(0.0, -10.0 * u_dpr);\n    float sd = sdBox(frag - sc, u_rect.zw * 0.5);\n    float shade = 1.0 - smoothstep(-blur * 0.25, blur, sd);\n    col *= 1.0 - 0.72 * shade;\n\n    // grano fino para que el degradé no haga escalones\n    col += (frpHash(frag + 17.0) - 0.5) * (1.6 / 255.0);\n    gl_FragColor = vec4(col, 1.0);\n}\n","shaders/setbristles.frag":"precision highp float;\n\nuniform vec3 u_brushPosition;\nuniform float u_brushScale;\nuniform float u_bristleCount;\n\nuniform float u_bristleLength; //length of total bristle\nuniform float u_verticesPerBristle;\n\nuniform sampler2D u_randomsTexture;\nuniform vec2 u_resolution;\n\nuniform float u_jitter;\n\nconst float PHI = 1.618033988749895;\nconst float PI = 3.14159265;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec4 randoms = texture2D(u_randomsTexture, coordinates);\n\n    float bristleIndex = floor(gl_FragCoord.x); //which bristle\n    float vertexIndex = floor(gl_FragCoord.y);\n\n    //jittered sunflower distribution\n\n    float theta = (bristleIndex + (randoms.z - 0.5) * u_jitter) * 2.0 * PI / (PHI * PHI);\n    float r = sqrt(bristleIndex + (randoms.w - 0.5) * u_jitter) / sqrt(u_bristleCount);\n\n    float spacing = u_bristleLength / (u_verticesPerBristle - 1.0);\n    vec3 brushSpaceBristlePosition = vec3(r * cos(theta), r * sin(theta), -vertexIndex * spacing);\n\n    vec3 bristlePosition = u_brushPosition + brushSpaceBristlePosition * u_brushScale;\n\n    gl_FragColor = vec4(bristlePosition, 1.0);\n}\n","shaders/smudge.frag":"precision highp float;\n\n// Difuminar: arrastra el color que estaba detrás del dedo y lo funde un poco, como un difumino sobre pastel u óleo fresco.\nuniform sampler2D u_src;\nuniform vec2 u_res;\nuniform vec2 u_p0;\nuniform vec2 u_p1;\nuniform float u_radius;\nuniform float u_strength;\n\nvoid main () {\n    vec2 p = gl_FragCoord.xy;\n    vec2 ab = u_p1 - u_p0;\n    float t = clamp(dot(p - u_p0, ab) / max(dot(ab, ab), 0.000001), 0.0, 1.0);\n    float d = length(p - (u_p0 + ab * t));\n    float mask = (1.0 - smoothstep(u_radius * 0.35, u_radius, d)) * u_strength;\n    vec4 here = texture2D(u_src, p / u_res);\n    if (mask \u003c= 0.0005) {\n        gl_FragColor = here;\n        return;\n    }\n    vec2 q = p - ab;\n    float o = max(1.0, u_radius * 0.12);\n    vec4 b = texture2D(u_src, q / u_res) * 0.4\n           + texture2D(u_src, (q + vec2(o, 0.0)) / u_res) * 0.15\n           + texture2D(u_src, (q - vec2(o, 0.0)) / u_res) * 0.15\n           + texture2D(u_src, (q + vec2(0.0, o)) / u_res) * 0.15\n           + texture2D(u_src, (q - vec2(0.0, o)) / u_res) * 0.15;\n    gl_FragColor = vec4(mix(here.rgb, b.rgb, mask), mix(here.a, b.a, mask));\n}\n","shaders/splat.frag":"precision highp float;\n\n#ifdef VELOCITY\nvarying vec2 v_previousVelocity;\nvarying vec2 v_velocity;\nuniform float u_velocityScale;\n#else\nuniform vec4 u_splatColor;\n#endif\n\nuniform float u_splatRadius;\n\nvarying vec2 v_previousPosition;\nvarying vec2 v_position;\n\nvarying vec2 v_quadPosition;\n\nvarying vec2 v_coordinates;\n\nfloat distanceToLine(vec2 a, vec2 b, vec2 p) {\n    float dist = distance(a, b);\n    vec2 direction = (b - a) / dist;\n\n    float projectedDistance = dot(p - a, direction);\n    projectedDistance = clamp(projectedDistance, 0.0, dist);\n\n    vec2 projectedPosition = a + projectedDistance * direction;\n\n    return distance(p, projectedPosition);\n}\n\nvec2 clampVelocity (vec2 vel) {\n    float MAX_SPEED = 2.0;\n\n    float speed = length(vel);\n\n    if (speed > MAX_SPEED) {\n        vel *= MAX_SPEED / speed;\n    }\n    \n    return vel;\n}\n\nvoid main () {\n    float splatDistance = distanceToLine(v_previousPosition, v_position, v_quadPosition);\n\n    float multiplier = max(1.0 - splatDistance / u_splatRadius, 0.0);\n\n\n#ifdef VELOCITY\n    vec2 velocity = mix(v_previousVelocity, v_velocity, v_coordinates.x * 0.5 + 0.5);\n    gl_FragColor = vec4(clampVelocity(velocity * u_velocityScale), 0.0, multiplier);\n#else\n    gl_FragColor = vec4(u_splatColor.rgb, u_splatColor.a * multiplier);\n#endif\n}\n","shaders/splat.vert":"precision highp float;\n\nattribute vec4 a_splatCoordinates; //(texCoord.x, texCoord.y, quad x (-1 or 1), quad y (-1 or 1))\n\nuniform vec2 u_paintingDimensions;\nuniform vec2 u_paintingPosition;\nuniform float u_splatRadius;\nuniform float u_zThreshold;\n\nuniform sampler2D u_positionsTexture;\nuniform sampler2D u_previousPositionsTexture;\n\nvarying vec2 v_coordinates; //in [-1, 1]\n\nvarying vec2 v_previousPosition;\nvarying vec2 v_position;\n\nvarying vec2 v_quadPosition;\n\n#ifdef VELOCITY\n    uniform sampler2D u_velocitiesTexture;\n    uniform sampler2D u_previousVelocitiesTexture;\n\n    varying vec2 v_velocity;\n    varying vec2 v_previousVelocity;\n#endif\n\n\n#define VERTEX_COUNT 10.0\nvec4 sampleBristle (sampler2D tex, vec2 tc) {\n    float fy = tc.y * VERTEX_COUNT - 0.5;\n    float i0 = floor(fy);\n    float f = fy - i0;\n    vec4 a = texture2D(tex, vec2(tc.x, (i0 + 0.5) / VERTEX_COUNT));\n    vec4 b = texture2D(tex, vec2(tc.x, (min(i0 + 1.0, VERTEX_COUNT - 1.0) + 0.5) / VERTEX_COUNT));\n    return mix(a, b, f);\n}\n\nvoid main () {\n    vec2 coordinates = a_splatCoordinates.zw; //in [-1, 1]\n\n    vec3 position = sampleBristle(u_positionsTexture, a_splatCoordinates.xy).rgb;\n    vec3 previousPosition = sampleBristle(u_previousPositionsTexture, a_splatCoordinates.xy).rgb;\n\n    if (position.z > u_zThreshold) {\n        position = vec3(100000000.0, 1000000.0, 100000000.0);\n        previousPosition = vec3(100000000.0, 1000000.0, 100000000.0);\n    }\n\n    vec2 planarPosition = position.xy;\n    vec2 previousPlanarPosition = previousPosition.xy;\n\n    vec2 mid = (planarPosition + previousPlanarPosition) * 0.5;\n    \n\n    float dist = distance(previousPlanarPosition.xy, planarPosition.xy);\n    vec2 direction = (planarPosition - previousPlanarPosition) / dist;\n    vec2 tangent = vec2(-direction.y, direction.x);\n\n\n    vec2 finalPosition = mid + coordinates.x * direction * (dist * 0.5 + u_splatRadius) + coordinates.y * tangent * u_splatRadius;\n\n    //finalPosition = mid + coordinates * u_splatRadius;\n   \n\n    v_previousPosition = previousPlanarPosition;\n    v_position = planarPosition;\n    v_quadPosition = finalPosition;\n\n\n    v_coordinates = a_splatCoordinates.zw;\n\n    gl_Position = vec4(-1.0 + 2.0 * (finalPosition - u_paintingPosition) / u_paintingDimensions, 0.0, 1.0);\n    \n#ifdef VELOCITY\n    vec3 velocity = sampleBristle(u_velocitiesTexture, a_splatCoordinates.xy).rgb;\n    vec3 previousVelocity = sampleBristle(u_previousVelocitiesTexture, a_splatCoordinates.xy).rgb;\n\n    v_velocity = velocity.xy;\n    v_previousVelocity = previousVelocity.xy;\n#endif\n\n}\n","shaders/subtract.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_pressureTexture;\nuniform sampler2D u_velocityTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n    vec2 delta = 1.0 / u_resolution;\n\n    float center = texture2D(u_pressureTexture, coordinates).r;\n    float left = texture2D(u_pressureTexture, coordinates + vec2(-delta.x, 0.0)).r;\n    float right = texture2D(u_pressureTexture, coordinates + vec2(delta.x, 0.0)).r;\n    float bottom = texture2D(u_pressureTexture, coordinates + vec2(0.0, -delta.y)).r;\n    float top = texture2D(u_pressureTexture, coordinates + vec2(0.0, delta.y)).r;\n\n    //compute gradient of pressure\n    vec2 gradient = vec2(right - left, top - bottom) / 2.0;\n\n    vec2 currentVelocity = texture2D(u_velocityTexture, coordinates).rg;\n\n    vec2 newVelocity = currentVelocity - gradient;\n\n    gl_FragColor = vec4(newVelocity, 0.0, 0.0);\n}\n","shaders/updatevelocity.frag":"//updates velocity with projectedPosition - position\n\nprecision highp float;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture; \nuniform sampler2D u_projectedPositionsTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec3 velocity = texture2D(u_projectedPositionsTexture, coordinates).rgb - texture2D(u_positionsTexture, coordinates).rgb;\n\n    gl_FragColor = vec4(velocity, 1.0);\n}\n"};
 </script>
 <script>
 /*
@@ -3004,7 +3216,8 @@ var FRP_SHADERS = {"shaders/_noise.glsl":"// Ruido del fondo (tela de lino o pap
  * El motor de óleo (pincel de cerdas y pintura fluida) es Fluid Paint, de David Li:
  *   Copyright (c) 2017 David Li (http://david.li) — licencia MIT (aviso completo en LICENSE).
  * Sobre ese motor se agregan: pastel seco con grano de papel, difuminado, tela de lino,
- * paleta de pigmentos, presión del lápiz, deshacer y guardado de la obra.
+ * paleta de pigmentos, presión del lápiz, deshacer, acercar, gotero, película de cada obra
+ * y guardado, con la tela que vuelve sola al abrir de nuevo.
  */
 var FRP_GL = { paintType: 0, brushType: 0, brushFilter: 0, brushData: function (a) { return a; } };
 var wgl = null;
@@ -3023,6 +3236,10 @@ var Taller = (function () {
     var NORMAL_SCALE = 7.0, ROUGHNESS = 0.075, F0 = 0.05, SPECULAR_SCALE = 0.5, DIFFUSE_SCALE = 0.15;
     var LIGHT = [0, 1, 1];
     var HISTORY = 6;
+    var SETTLE = 62;          // cuadros que la pintura sigue viva después de la última pincelada
+    var HEIGHT_MAX = 32;      // cuerpo máximo de la pintura que entra en el archivo guardado
+    var MAX_ZOOM = 6;
+    var MAX_POINTS = 400000;  // largo máximo de la película (números guardados)
 
     var GROUNDS = {
         tela: { type: 0, amount: 0.32, tint: [0.972, 0.962, 0.938] },
@@ -3141,7 +3358,8 @@ var Taller = (function () {
 
     /* ---------- el taller ---------- */
 
-    function Taller(canvas, shaders, ui) {
+    /* saved: la tela guardada de la visita anterior (o null) */
+    function Taller(canvas, shaders, ui, saved) {
         this.canvas = canvas;
         this.ui = ui;
         this.dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3159,11 +3377,16 @@ var Taller = (function () {
         this.smudgeProgram = wgl.createProgram(shaders['shaders/fullscreen.vert'], shaders['shaders/smudge.frag'], { 'a_position': 0 });
         this.roomProgram = wgl.createProgram(shaders['shaders/fullscreen.vert'], shaders['shaders/room.frag'].replace('//NOISE//', noise), { 'a_position': 0 });
 
+        this.packProgram = wgl.createProgram(shaders['shaders/fullscreen.vert'], shaders['shaders/pack.frag'], { 'a_position': 0 });
+        this.unpackProgram = wgl.createProgram(shaders['shaders/fullscreen.vert'], shaders['shaders/unpack.frag'], { 'a_position': 0 });
+
         this.quad = wgl.createBuffer();
         wgl.bufferData(this.quad, wgl.ARRAY_BUFFER, new Float32Array([-1, -1, -1, 1, 1, -1, 1, 1]), wgl.STATIC_DRAW);
         this.framebuffer = wgl.createFramebuffer();
 
-        this.layout(true);
+        this.view = { z: 1, x: 0.5, y: 0.5 };   // acercamiento y punto de la tela que queda en el centro
+        if (saved) this.aspect = saved.w / saved.h;
+        this.layout(!saved);
 
         var w = this.paintingRectangle.width, h = this.paintingRectangle.height;
         var maxTex = wgl.getParameter(wgl.MAX_TEXTURE_SIZE);
@@ -3171,7 +3394,8 @@ var Taller = (function () {
         var scale = Math.min(this.dpr > 1.2 ? 1.0 : 1.5, Math.sqrt(maxPix / (w * h)));
         this.simW = Math.max(64, Math.min(maxTex, Math.round(w * scale)));
         this.simH = Math.max(64, Math.min(maxTex, Math.round(h * scale)));
-        this.groundScale = (this.simW / w) * this.dpr; // texeles por píxel CSS, fijo para que la trama no se mueva
+        if (saved && Math.max(saved.w, saved.h) <= maxTex) { this.simW = saved.w; this.simH = saved.h; }
+        this.groundScale = saved && saved.gs ? saved.gs : (this.simW / w) * this.dpr; // texeles por píxel CSS, fijo para que la trama no se mueva
 
         this.simulator = new Simulator(wgl, shaders, this.simW, this.simH);
         this.brush = new Brush(wgl, shaders, MAX_BRISTLES);
@@ -3184,6 +3408,12 @@ var Taller = (function () {
             wgl.clear(wgl.createClearState().bindFramebuffer(this.framebuffer), wgl.COLOR_BUFFER_BIT);
             this.snapshots.push(tex);
         }
+        this.grounds = [];       // soporte de cada paso de la historia
+        this.ops = [];           // la película: cada pincelada, cuadro por cuadro
+        this.redoOps = [];
+        this.op = null;
+        this.film = null;        // reproducción en curso
+        this.idle = SETTLE;
         this.snapshotIndex = 0;
         this.undoing = false;
         this.maxRedoIndex = 0;
@@ -3216,6 +3446,7 @@ var Taller = (function () {
         this.needsRedraw = true;
         this.needsPresent = true;
 
+        if (saved) this.restore(saved);
         this.bindEvents();
 
         var self = this;
@@ -3233,8 +3464,8 @@ var Taller = (function () {
         var dpr = this.dpr;
         var cw = Math.max(1, Math.round(window.innerWidth * dpr));
         var ch = Math.max(1, Math.round(window.innerHeight * dpr));
-        this.canvas.width = cw;
-        this.canvas.height = ch;
+        var resized = this.canvas.width !== cw || this.canvas.height !== ch;
+        if (resized) { this.canvas.width = cw; this.canvas.height = ch; }
 
         var st = this.ui.stageRect();
         var m = st.width < 500 ? 10 : 22;
@@ -3244,17 +3475,51 @@ var Taller = (function () {
         var w = availW, h = w / this.aspect;
         if (h > availH) { h = availH; w = h * this.aspect; }
         w = Math.round(w); h = Math.round(h);
-        var left = Math.round(st.left * dpr + (st.width * dpr - w) / 2);
-        var topPx = Math.round(st.top * dpr + (st.height * dpr - h) / 2);
+        var v = this.view, left, topPx;
+        this.baseWidth = w;
+        if (v.z > 1) {
+            w = Math.round(w * v.z); h = Math.round(h * v.z);
+            var sw = st.width * dpr, sh = st.height * dpr, hx = Math.min(0.5, (sw - 2 * m) / 2 / w), hy = Math.min(0.5, (sh - 2 * m) / 2 / h);
+            v.x = Math.min(1 - hx, Math.max(hx, v.x));
+            v.y = Math.min(1 - hy, Math.max(hy, v.y));
+            left = Math.round(st.left * dpr + sw / 2 - v.x * w);
+            topPx = Math.round(st.top * dpr + sh / 2 - v.y * h);
+        } else {
+            v.x = v.y = 0.5;
+            left = Math.round(st.left * dpr + (st.width * dpr - w) / 2);
+            topPx = Math.round(st.top * dpr + (st.height * dpr - h) / 2);
+        }
         this.paintingRectangle = new Rectangle(left, ch - topPx - h, w, h);
 
         this.cssRect = { left: left / dpr, top: topPx / dpr, width: w / dpr, height: h / dpr };
         this.projection = ortho(0, cw, 0, ch, -5000, 5000);
-        if (this.canvasTexture) wgl.deleteTexture(this.canvasTexture);
-        this.canvasTexture = wgl.buildTexture(wgl.RGBA, wgl.UNSIGNED_BYTE, cw, ch, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.LINEAR, wgl.LINEAR);
+        if (this.canvasTexture && resized) { wgl.deleteTexture(this.canvasTexture); this.canvasTexture = null; }
+        if (!this.canvasTexture) this.canvasTexture = wgl.buildTexture(wgl.RGBA, wgl.UNSIGNED_BYTE, cw, ch, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.LINEAR, wgl.LINEAR);
         this.drawRoom();
         this.needsRedraw = true;
         if (this.ui.onLayout) this.ui.onLayout(this.cssRect);
+    };
+
+    /* Acerca la tela dejando quieto el punto (px, py) de la pantalla, en píxeles CSS; dx, dy la corren. */
+    Taller.prototype.zoomTo = function (z, px, py, dx, dy) {
+        if (this.film) return;
+        z = Math.max(1, Math.min(MAX_ZOOM, z));
+        if (z < 1.04) z = 1;
+        var st = this.ui.stageRect(), c = this.cssRect;
+        var u = (px - c.left) / c.width, v = (py - c.top) / c.height;
+        var w = this.baseWidth / this.dpr * z, h = w / this.aspect;
+        this.view.x = u - (px + (dx || 0) - (st.left + st.width / 2)) / w;
+        this.view.y = v - (py + (dy || 0) - (st.top + st.height / 2)) / h;
+        this.view.z = z;
+        this.layout(false);
+        this.needsPresent = true;
+        if (this.ui.onZoom) this.ui.onZoom(z);
+    };
+    Taller.prototype.zoomReset = function () {
+        if (this.view.z === 1) return;
+        this.view.z = 1;
+        this.layout(false);
+        if (this.ui.onZoom) this.ui.onZoom(1);
     };
 
     Taller.prototype.drawRoom = function () {
@@ -3284,34 +3549,142 @@ var Taller = (function () {
         return { x: e.clientX * this.dpr, y: this.canvas.height - e.clientY * this.dpr };
     };
 
+    /* posición sobre la tela, de 0 a 1 y desde abajo a la izquierda: sirve igual en otra pantalla o con otro acercamiento */
+    Taller.prototype.toCanvas = function (p) {
+        var r = this.paintingRectangle;
+        return [(p.x - r.left) / r.width, (p.y - r.bottom) / r.height];
+    };
+    Taller.prototype.fromCanvas = function (x, y) {
+        var r = this.paintingRectangle;
+        return { x: r.left + x * r.width, y: r.bottom + y * r.height };
+    };
+
+    /* ---------- una pincelada: la mano y la película pasan por acá ---------- */
+
+    Taller.prototype.beginStroke = function (p) {
+        this.brushX = p.x; this.brushY = p.y;
+        this.painting = true;
+        this.dirty = true;
+        this.pastelLast = this.smudgeLast = null;
+        if (this.tool === 'pastel') {
+            this.pastelLast = p;
+            this.pastelPrev = null;
+            this.pastelMoved = false;
+        } else if (this.tool === 'difuminar') {
+            this.smudgeLast = p;
+        } else {
+            this.brush.initialize(p.x, p.y, this.brushZ(), this.brushScale());
+            this.brushInitialized = true;
+        }
+    };
+
+    /* devuelve si el punto dejó marca (en óleo, lo decide el cuadro) */
+    Taller.prototype.moveStroke = function (p) {
+        var used = false, last = this.tool === 'pastel' ? this.pastelLast : this.smudgeLast;
+        if (this.tool !== 'oleo' && last && (this.film || Math.abs(p.x - last.x) + Math.abs(p.y - last.y) >= 1)) {
+            used = true;
+            if (this.tool === 'pastel') {
+                this.pastelQueue.push([last.x, last.y, p.x, p.y, this.pastelMoved ? 'mid' : 'first', this.currentPastelPressure()]);
+                this.pastelPrev = last;
+                this.pastelLast = p;
+                this.pastelMoved = true;
+            } else {
+                this.smudgeQueue.push([last.x, last.y, p.x, p.y, this.penActive ? this.pressure : 0.5]);
+                this.smudgeLast = p;
+            }
+        }
+        this.brushX = p.x; this.brushY = p.y;
+        return used;
+    };
+
+    Taller.prototype.endStroke = function () {
+        if (this.tool === 'pastel' && this.pastelLast) {
+            var l = this.pastelLast, pr = this.pastelPrev;
+            if (this.pastelMoved && pr) this.pastelQueue.push([pr.x, pr.y, l.x, l.y, 'end', this.currentPastelPressure()]);
+            else this.pastelQueue.push([l.x, l.y, l.x, l.y, 'dot', this.currentPastelPressure()]);
+        }
+        this.painting = false;
+        this.pastelLast = this.smudgeLast = null;
+        this.idle = 0;
+        this.needsPresent = true;
+    };
+
+    function r5(n) { return Math.round(n * 1e5) / 1e5; }
+    Taller.prototype.recordPoint = function () {
+        if (!this.op) return;
+        var q = this.toCanvas({ x: this.brushX, y: this.brushY });
+        if (this.op.p.length > MAX_POINTS) return;
+        this.op.p.push(r5(q[0]), r5(q[1]), this.penActive ? Math.round(this.pressure * 1000) / 1000 : 0.5);
+    };
+
+    Taller.prototype.startOp = function () {
+        this.redoOps = [];
+        this.op = {
+            t: this.tool, c: this.color.map(r5), z: r5(this.brushScale() / this.paintingRectangle.width), l: this.load, f: this.fluidity,
+            k: this.tool === 'pastel' ? this.pastelPressure : this.smudgeStrength, n: this.penActive ? 1 : 0, g: Math.min(SETTLE, this.idle), p: []
+        };
+        this.recordPoint();
+        this.ops.push(this.op);
+    };
+
+    /* la pincelada en curso se deshace entera (llegó un segundo dedo: era un gesto para acercar) */
+    Taller.prototype.cancelStroke = function () {
+        if (!this.painting) return;
+        this.painting = false;
+        this.pastelQueue.length = this.smudgeQueue.length = 0;
+        this.pastelLast = this.smudgeLast = null;
+        this.simulator.splatAreas = [];
+        this.simulator.applyPaintTexture(this.snapshots[this.snapshotIndex - 1]);
+        this.snapshotIndex -= 1;
+        this.ops.pop();
+        this.op = null;
+        this.needsRedraw = true;
+        if (this.ui.onHistory) this.ui.onHistory(this.canUndo(), this.canRedo());
+    };
+
     Taller.prototype.bindEvents = function () {
-        var self = this, c = this.canvas;
+        var self = this, c = this.canvas, touches = {}, pinch = null;
+        function pinchState() {
+            var k = Object.keys(touches), a = touches[k[0]], b = touches[k[1]];
+            return { d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        }
         c.addEventListener('pointerdown', function (e) {
+            if (self.film) { if (self.ui.onFilmTap) self.ui.onFilmTap(); return; }
+            if (e.pointerType === 'touch') {
+                touches[e.pointerId] = { x: e.clientX, y: e.clientY };
+                if (Object.keys(touches).length === 2 && (!self.painting || Date.now() - self.strokeStart < 300)) {
+                    self.cancelStroke();
+                    self.pointerId = null;
+                    pinch = pinchState();
+                    return;
+                }
+                if (Object.keys(touches).length > 2 || pinch) return;
+            }
             if (self.pointerId !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
             e.preventDefault();
-            if (self.demo) self.stopDemo();
+            var p = self.eventPos(e);
+            if (self.picking) { if (self.ui.onPick) self.ui.onPick(self.colorAt(p)); return; }
             self.pointerId = e.pointerId;
             try { c.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
             self.penActive = e.pointerType === 'pen';
             self.pressure = self.penActive ? (e.pressure || 0.5) : 0.5;
-            var p = self.eventPos(e);
-            self.brushX = p.x; self.brushY = p.y;
             self.saveSnapshot();
-            self.painting = true;
-            self.dirty = true;
-            if (self.tool === 'pastel') {
-                self.pastelLast = p;
-                self.pastelPrev = null;
-                self.pastelMoved = false;
-            } else if (self.tool === 'difuminar') {
-                self.smudgeLast = p;
-            } else {
-                self.brush.initialize(p.x, p.y, self.brushZ(), self.brushScale());
-                self.brushInitialized = true;
-            }
+            self.strokeStart = Date.now();
+            self.beginStroke(p);
+            self.startOp();
             if (self.ui.onStroke) self.ui.onStroke();
         });
         c.addEventListener('pointermove', function (e) {
+            if (touches[e.pointerId]) {
+                touches[e.pointerId] = { x: e.clientX, y: e.clientY };
+                if (pinch && Object.keys(touches).length === 2) {
+                    var n = pinchState();
+                    self.zoomTo(self.view.z * n.d / pinch.d, pinch.x, pinch.y, n.x - pinch.x, n.y - pinch.y);
+                    pinch = n;
+                    return;
+                }
+            }
+            if (self.film) return;
             if (self.pointerId === null) {
                 if (e.pointerType === 'mouse') {
                     var hp = self.eventPos(e), pr = self.paintingRectangle;
@@ -3329,45 +3702,96 @@ var Taller = (function () {
             var events = (e.getCoalescedEvents && self.tool !== 'oleo') ? e.getCoalescedEvents() : [e];
             if (!events || !events.length) events = [e];
             for (var i = 0; i < events.length; i++) {
-                var ev = events[i];
-                if (self.penActive && ev.pressure) self.pressure = ev.pressure;
-                var p = self.eventPos(ev);
-                if (self.tool === 'pastel') {
-                    var last = self.pastelLast;
-                    if (Math.abs(p.x - last.x) + Math.abs(p.y - last.y) >= 1) {
-                        self.pastelQueue.push([last.x, last.y, p.x, p.y, self.pastelMoved ? 'mid' : 'first', self.currentPastelPressure()]);
-                        self.pastelPrev = last;
-                        self.pastelLast = p;
-                        self.pastelMoved = true;
-                    }
-                }
-                if (self.tool === 'difuminar' && self.smudgeLast) {
-                    var sl = self.smudgeLast;
-                    if (Math.abs(p.x - sl.x) + Math.abs(p.y - sl.y) >= 1) {
-                        self.smudgeQueue.push([sl.x, sl.y, p.x, p.y, self.penActive ? self.pressure : 0.5]);
-                        self.smudgeLast = p;
-                    }
-                }
-                self.brushX = p.x; self.brushY = p.y;
+                if (self.penActive && events[i].pressure) self.pressure = events[i].pressure;
+                if (self.moveStroke(self.eventPos(events[i]))) self.recordPoint();
             }
         });
         var end = function (e) {
+            delete touches[e.pointerId];
+            if (pinch) { if (!Object.keys(touches).length) pinch = null; return; }
             if (e.pointerId !== self.pointerId) return;
-            if (self.tool === 'pastel' && self.pastelLast) {
-                var l = self.pastelLast, pr = self.pastelPrev;
-                if (self.pastelMoved && pr) self.pastelQueue.push([pr.x, pr.y, l.x, l.y, 'end', self.currentPastelPressure()]);
-                else self.pastelQueue.push([l.x, l.y, l.x, l.y, 'dot', self.currentPastelPressure()]);
-            }
             self.pointerId = null;
-            self.painting = false;
-            self.pastelLast = null;
-            self.smudgeLast = null;
-            self.needsPresent = true;
+            self.endStroke();
+            self.op = null;
+            if (self.ui.onChange) self.ui.onChange();
         };
         c.addEventListener('pointerup', end);
         c.addEventListener('pointercancel', end);
         c.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && self.pointerId === null) { self.hovering = false; self.needsPresent = true; } });
         c.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        c.addEventListener('wheel', function (e) {
+            e.preventDefault();
+            if (self.painting) return;
+            if (e.shiftKey || (self.view.z > 1 && !e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY))) {
+                self.zoomTo(self.view.z, e.clientX, e.clientY, -(e.deltaX || e.deltaY), 0);
+            } else {
+                self.zoomTo(self.view.z * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)), e.clientX, e.clientY);
+            }
+        }, { passive: false });
+    };
+
+    /* gotero: el pigmento que hay en ese punto de la tela */
+    Taller.prototype.colorAt = function (p) {
+        var q = this.toCanvas(p);
+        if (q[0] < 0 || q[0] > 1 || q[1] < 0 || q[1] > 1) return null;
+        var hi = this.packed(0, Math.min(this.simW - 1, Math.floor(q[0] * this.simW)), Math.min(this.simH - 1, Math.floor(q[1] * this.simH)), 1, 1);
+        return [hi[0] / 255, hi[1] / 255, hi[2] / 255];
+    };
+
+    /* ---------- guardar la tela entera, con su relieve ---------- */
+
+    /* La pintura es de punto flotante y no todos los teléfonos la dejan leer: se parte en dos imágenes
+       comunes, byte alto (part 0) y byte bajo (part 1). */
+    Taller.prototype.packed = function (part, x, y, w, h) {
+        var tex = wgl.buildTexture(wgl.RGBA, wgl.UNSIGNED_BYTE, this.simW, this.simH, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.NEAREST, wgl.NEAREST);
+        wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, tex, 0);
+        var st = wgl.createDrawState()
+            .bindFramebuffer(this.framebuffer)
+            .viewport(0, 0, this.simW, this.simH)
+            .useProgram(this.packProgram)
+            .uniformTexture('u_input', 0, wgl.TEXTURE_2D, this.simulator.paintTexture)
+            .uniform1f('u_part', part)
+            .uniform1f('u_heightMax', HEIGHT_MAX)
+            .vertexAttribPointer(this.quad, 0, 2, wgl.FLOAT, wgl.FALSE, 0, 0);
+        wgl.drawArrays(st, wgl.TRIANGLE_STRIP, 0, 4);
+        var px = new Uint8Array(w * h * 4);
+        wgl.readPixels(wgl.createReadState().bindFramebuffer(this.framebuffer), x, y, w, h, wgl.RGBA, wgl.UNSIGNED_BYTE, px);
+        wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, this.canvasTexture, 0);
+        wgl.deleteTexture(tex);
+        return px;
+    };
+
+    Taller.prototype.serialize = function () {
+        return {
+            v: 1, w: this.simW, h: this.simH, gs: this.groundScale, ground: this.groundName,
+            hi: this.packed(0, 0, 0, this.simW, this.simH), lo: this.packed(1, 0, 0, this.simW, this.simH), ops: this.ops.slice()
+        };
+    };
+
+    Taller.prototype.restore = function (d) {
+        var self = this, n = d.w * d.h * 4;
+        if (d.v !== 1 || d.w !== this.simW || d.h !== this.simH || !d.hi || d.hi.length !== n || !d.lo || d.lo.length !== n) return false;
+        var tex = [d.hi, d.lo].map(function (px) {
+            return wgl.buildTexture(wgl.RGBA, wgl.UNSIGNED_BYTE, d.w, d.h, px, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.NEAREST, wgl.NEAREST);
+        });
+        [this.simulator.paintTexture, this.simulator.paintTextureTemp].forEach(function (target) {
+            wgl.framebufferTexture2D(self.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, target, 0);
+            var st = wgl.createDrawState()
+                .bindFramebuffer(self.framebuffer)
+                .viewport(0, 0, d.w, d.h)
+                .useProgram(self.unpackProgram)
+                .uniformTexture('u_hi', 0, wgl.TEXTURE_2D, tex[0])
+                .uniformTexture('u_lo', 1, wgl.TEXTURE_2D, tex[1])
+                .uniform1f('u_heightMax', HEIGHT_MAX)
+                .vertexAttribPointer(self.quad, 0, 2, wgl.FLOAT, wgl.FALSE, 0, 0);
+            wgl.drawArrays(st, wgl.TRIANGLE_STRIP, 0, 4);
+        });
+        tex.forEach(function (x) { wgl.deleteTexture(x); });
+        this.setGround(d.ground);
+        this.ops = Array.isArray(d.ops) ? d.ops : [];
+        this.dirty = this.ops.some(function (o) { return o.p; }) || !this.ops.length;
+        this.needsRedraw = true;
+        return true;
     };
 
     Taller.prototype.currentPastelPressure = function () {
@@ -3477,26 +3901,36 @@ var Taller = (function () {
 
     /* ---------- cuadro por cuadro ---------- */
 
-    Taller.prototype.update = function () {
-        if (this.demo && this.pointerId === null) this.stepDemo();
-        var brushTool = this.tool === 'oleo';
-        var brushLive = brushTool && this.brushInitialized && (this.painting || this.hovering);
-
-        if (brushLive) {
+    /* un paso: el pincel, la mancha y la pintura que se mueve */
+    Taller.prototype.advance = function () {
+        var oil = this.tool === 'oleo';
+        if (oil && this.brushInitialized && (this.painting || this.hovering)) {
             this.brush.update(this.brushX, this.brushY, this.brushZ(), this.brushScale());
             this.needsPresent = true;
         }
-        if (this.painting && this.tool === 'oleo') this.splatOil();
+        if (this.painting && oil) {
+            this.splatOil();
+            this.recordPoint();
+        }
         this.drawPastel();
         this.drawSmudge();
-
         if (this.simulator.simulate()) this.needsRedraw = true;
+        if (!this.painting) this.idle += 1;
+    };
+
+    Taller.prototype.update = function () {
+        if (this.film) {
+            for (var n = this.film.speed; n > 0 && this.film; n--) { this.stepFilm(); this.advance(); }
+        } else {
+            this.advance();
+        }
+        var brushLive = this.tool === 'oleo' && this.brushInitialized && (this.painting || this.hovering) && !this.picking;
 
         if (this.needsRedraw) {
             this.renderPainting();
             this.needsPresent = true;
         }
-        if (!this.needsPresent) return;
+        if (!this.needsPresent && !this.film) return;
 
         var out = wgl.createDrawState()
             .viewport(0, 0, this.canvas.width, this.canvas.height)
@@ -3505,7 +3939,7 @@ var Taller = (function () {
             .vertexAttribPointer(this.quad, 0, 2, wgl.FLOAT, wgl.FALSE, 0, 0);
         wgl.drawArrays(out, wgl.TRIANGLE_STRIP, 0, 4);
 
-        if (brushLive && !this.demo) {
+        if (brushLive && !this.film) {
             var bd = wgl.createDrawState()
                 .bindFramebuffer(null)
                 .viewport(0, 0, this.canvas.width, this.canvas.height)
@@ -3521,6 +3955,7 @@ var Taller = (function () {
             wgl.drawElements(bd, wgl.LINES, this.brush.indexCount * this.brush.bristleCount / this.brush.maxBristleCount, wgl.UNSIGNED_SHORT, 0);
         }
         this.needsPresent = brushLive;
+        if (this.ui.onFrame) this.ui.onFrame();   // la película copia el cuadro acá, mientras todavía está en el lienzo
     };
 
     Taller.prototype.paintingUniforms = function (state, saving) {
@@ -3560,97 +3995,174 @@ var Taller = (function () {
 
     /* ---------- la mano invisible: pinceladas que se pintan solas ---------- */
 
-    Taller.prototype.now = function () { return (window.performance && performance.now) ? performance.now() : Date.now(); };
-
-    Taller.prototype.playDemo = function (strokes, onDone, fit) {
-        if (this.demo) this.stopDemo();
-        this.demo = {
-            strokes: strokes, i: 0, ready: false, started: false, onDone: onDone || null, fit: fit || { y0: 0, ys: 1 },
-            saved: { tool: this.tool, color: this.color.slice(), size: this.size, load: this.load, fluidity: this.fluidity }
-        };
-        this.simulator.fluidity = Math.min(this.fluidity, 0.74);   // la pintura se asienta antes: en teléfonos lentos no humea
+    /* La bienvenida y las clases se escriben como curvas; acá pasan al mismo formato que graba la mano.
+       Avanza por cuadros, no por reloj: en un teléfono lento tarda más, pero sale igual. */
+    Taller.prototype.strokesToOps = function (strokes) {
+        var self = this, r = this.paintingRectangle, STEP = 1000 / 60;
+        strokes = strokes.reduce(function (all, s) {
+            if (!s.band) return all.concat(s);
+            // de lado a lado, entrando y saliendo de la tela, en las pasadas que hagan falta para cubrir
+            var tall = s.size * Math.min(1, self.aspect), y0 = s.band[0] + tall * 0.3, y1 = Math.max(y0, s.band[1] - tall * 0.3), n = Math.max(1, Math.ceil((y1 - y0) / (tall * 0.62)) + 1);
+            for (var i = 0; i < n; i++) {
+                var y = n === 1 ? (y0 + y1) / 2 : y0 + (y1 - y0) * i / (n - 1), a = i % 2 ? 1.07 : -0.07;
+                all.push(Object.assign({}, s, { pts: [[a, y], [0.5, y - 0.004], [1 - a, y]] }));
+            }
+            return all;
+        }, []);
+        return strokes.map(function (s) {
+            var tool = s.tool || 'oleo', size = Math.max(6 * self.dpr, s.size * Math.min(r.width, r.height));
+            var L = 0, prev = self.demoPoint(s, 0), k, q;
+            for (k = 1; k <= 48; k++) { q = self.demoPoint(s, k / 48); L += Math.hypot(q[0] - prev[0], (q[1] - prev[1]) / self.aspect); prev = q; }
+            var step = Math.min(STEP / s.dur, (tool === 'oleo' ? 0.15 : 0.035) * size / r.width / Math.max(0.001, L));
+            var op = {
+                t: tool, c: s.color || [0, 0, 0], z: size / r.width, l: s.load === undefined ? 0.7 : s.load, f: 0.74,   // la pintura se asienta antes
+                k: s.force === undefined ? 0.6 : s.force, n: 0, g: Math.round((s.wait || 160) / STEP), p: []
+            };
+            for (var t = 0; ; t = Math.min(1, t + step)) {
+                q = self.demoPoint(s, t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+                op.p.push(q[0], q[1], 0.5);
+                if (t >= 1) break;
+            }
+            return op;
+        });
     };
 
-    Taller.prototype.stopDemo = function () {
-        var d = this.demo;
+    /* speed: pasos por cuadro de pantalla. Al terminar o al cortar llama a onDone(true si llegó al final). */
+    Taller.prototype.play = function (ops, speed, onDone) {
+        if (this.film) this.stopFilm();
+        this.zoomReset();
+        this.film = {
+            ops: ops, i: 0, k: 0, wait: -1, speed: speed || 1, onDone: onDone || null,
+            saved: { tool: this.tool, color: this.color.slice(), size: this.size, load: this.load, fluidity: this.fluidity, pastel: this.pastelPressure, smudge: this.smudgeStrength }
+        };
+        this.op = null;
+        this.hovering = false;
+    };
+    Taller.prototype.playDemo = function (strokes, onDone) { this.play(this.strokesToOps(strokes), 1, onDone); };
+
+    Taller.prototype.stopFilm = function (finished) {
+        var d = this.film, s;
         if (!d) return;
-        this.demo = null;
+        this.film = null;
         this.painting = false;
         this.penActive = false;
-        this.tool = d.saved.tool; this.color = d.saved.color; this.size = d.saved.size; this.load = d.saved.load;
-        this.fluidity = d.saved.fluidity; this.simulator.fluidity = d.saved.fluidity;
+        this.pastelLast = this.smudgeLast = null;
+        s = d.saved;
+        this.tool = s.tool; this.color = s.color; this.size = s.size; this.load = s.load; this.pastelPressure = s.pastel; this.smudgeStrength = s.smudge;
+        this.fluidity = s.fluidity; this.simulator.fluidity = s.fluidity;
         this.needsPresent = true;
-        if (d.onDone) d.onDone();
+        if (d.onDone) d.onDone(!!finished);
     };
 
-    /* punto de la pincelada en t (0 a 1): curva suave por los puntos, o un arco */
-    Taller.prototype.demoPoint = function (s, t) {
-        var r = this.paintingRectangle, W = r.width, H = r.height, x, y;
-        var fit = (this.demo && this.demo.fit) || { y0: 0, ys: 1 };
-        if (s.spiral) {
-            var sp = s.spiral, SR = sp[2] * Math.min(W, H), rr = SR * (0.15 + 0.85 * t), aa = sp[4] + sp[3] * 2 * Math.PI * t;
-            x = sp[0] * W + Math.cos(aa) * rr;
-            y = (fit.y0 + sp[1] * fit.ys) * H + Math.sin(aa) * rr;
-        } else if (s.arc) {
-            var R = s.arc[2] * Math.min(W, H), a = s.arc[3] + s.arc[4] * t;
-            x = s.arc[0] * W + Math.cos(a) * R;
-            y = (fit.y0 + s.arc[1] * fit.ys) * H + Math.sin(a) * R;
-        } else {
-            var P = s.pts, n = P.length - 1, f = t * n, i = Math.min(n - 1, Math.floor(f)), u = f - i;
-            var p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(n, i + 2)];
-            var u2 = u * u, u3 = u2 * u;
-            var cr = function (a0, a1, a2, a3) { return 0.5 * ((2 * a1) + (-a0 + a2) * u + (2 * a0 - 5 * a1 + 4 * a2 - a3) * u2 + (-a0 + 3 * a1 - 3 * a2 + a3) * u3); };
-            x = cr(p0[0], p1[0], p2[0], p3[0]) * W;
-            y = (fit.y0 + cr(p0[1], p1[1], p2[1], p3[1]) * fit.ys) * H;
+    Taller.prototype.stepFilm = function () {
+        var d = this.film, o = d.ops[d.i];
+        if (!o) {
+            // la última pincelada termina de asentarse antes de dar por hecha la obra
+            if (this.simulator.splatAreas.length === 0) this.stopFilm(true);
+            return;
         }
-        return { x: r.left + x, y: r.bottom + (H - y) };
-    };
-
-    /* Avanza por cuadros, no por reloj: en un teléfono lento la bienvenida tarda más, pero sale igual
-       que a sesenta cuadros por segundo (la pintura no alcanza a humear entre pasos del pincel). */
-    Taller.prototype.stepDemo = function () {
-        var d = this.demo, s = d.strokes[d.i], STEP = 1000 / 60;
-        if (!s) { this.stopDemo(); return; }
-        if (!d.ready) {
-            d.ready = true;
-            d.waitFrames = Math.round((s.wait || 160) / STEP);
-            d.prog = 0;
-            d.started = false;
-            this.tool = 'oleo';
-            this.color = s.color.slice();
-            this.load = s.load;
-            this.size = Math.max(6, Math.min(80, s.size * Math.min(this.cssRect.width, this.cssRect.height)));
-            var L = 0, prev = this.demoPoint(s, 0);
-            for (var k = 1; k <= 48; k++) { var q = this.demoPoint(s, k / 48); L += Math.hypot(q.x - prev.x, q.y - prev.y); prev = q; }
-            d.len = Math.max(1, L);
-        }
-        if (d.waitFrames > 0) { d.waitFrames -= 1; return; }
-        if (d.started) {
-            var maxProg = (0.3 * this.brushScale()) / d.len / 2;
-            d.prog = Math.min(1, d.prog + Math.min(STEP / s.dur, maxProg));
-        }
-        var t = d.prog;
-        var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-        var p = this.demoPoint(s, e);
-        this.penActive = false;   // como un dedo: altura pareja, así el pincel no se abre en flor al apoyar
-        this.brushX = p.x; this.brushY = p.y;
-        if (!d.started) {
-            this.brush.initialize(p.x, p.y, this.brushZ(), this.brushScale());
-            this.brushInitialized = true;
-            this.painting = true;
-            this.dirty = true;
-            d.started = true;
-        }
-        if (t >= 1) {
-            this.painting = false;
+        if (o.t === 'tela') {
+            this.simulator.clear();
+            this.setGround(o.ground);
+            this.needsRedraw = true;
             d.i += 1;
-            d.ready = false;
+            return;
         }
+        if (d.wait < 0) d.wait = o.g;
+        if (d.wait > 0) {
+            d.wait = this.simulator.splatAreas.length || d.i === 0 ? d.wait - 1 : 0;
+            if (d.wait > 0) return;
+        }
+        var n = o.t === 'oleo' ? 1 : 6, len = o.p.length / 3, p;
+        if (d.k === 0) {
+            this.tool = o.t; this.color = o.c; this.load = o.l; this.simulator.fluidity = o.f;
+            this.size = o.z * this.paintingRectangle.width / this.dpr;
+            if (o.t === 'pastel') this.pastelPressure = o.k; else this.smudgeStrength = o.k;
+            this.penActive = !!o.n;
+            this.pressure = o.p[2];
+            this.beginStroke(this.fromCanvas(o.p[0], o.p[1]));
+            d.k = 1;
+            if (o.t === 'oleo' && len > 1) n = 1; else if (len > 1) return;
+        }
+        while (n-- > 0 && d.k < len) {
+            this.pressure = o.p[d.k * 3 + 2];
+            p = this.fromCanvas(o.p[d.k * 3], o.p[d.k * 3 + 1]);
+            this.moveStroke(p);
+            d.k += 1;
+            if (o.t === 'oleo') return;
+        }
+        if (d.k >= len) { this.endStroke(); d.i += 1; d.k = 0; d.wait = -1; }
+    };
+
+    /* ---------- la película de la obra ---------- */
+
+    Taller.prototype.setGround = function (name) {
+        this.groundName = GROUNDS[name] ? name : 'tela';
+        this.ground = GROUNDS[this.groundName];
+    };
+
+    /* desde la última tela nueva */
+    Taller.prototype.currentOps = function () {
+        for (var i = this.ops.length - 1; i >= 0; i--) if (this.ops[i].t === 'tela') return this.ops.slice(i);
+        return this.ops.slice();
+    };
+    Taller.prototype.filmFrames = function () {
+        return this.currentOps().reduce(function (n, o) { return n + (o.p ? o.g + o.p.length / (o.t === 'oleo' ? 3 : 18) : 0); }, SETTLE);
+    };
+    Taller.prototype.canReplay = function () { return this.currentOps().some(function (o) { return o.p; }); };
+
+    /* Vuelve a pintar la obra desde la tela vacía y al final deja exactamente la que estaba. */
+    Taller.prototype.replay = function (speed, onDone) {
+        var self = this, ground = this.groundName, keep = this.keepPaint(), ops = this.currentOps();
+        if (!ops.length || ops[0].t !== 'tela') ops.unshift({ t: 'tela', ground: ground });
+        this.simulator.splatAreas = [];
+        this.play(ops, speed, function (finished) {
+            self.setGround(ground);
+            self.putPaint(keep);
+            if (onDone) onDone(finished);
+        });
+    };
+
+    /* una copia de la pintura para volver a ella */
+    Taller.prototype.keepPaint = function () {
+        var tex = wgl.buildTexture(wgl.RGBA, FRP_GL.paintType, this.simW, this.simH, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.LINEAR, wgl.LINEAR);
+        this.simulator.copyPaintTexture(tex);
+        return tex;
+    };
+    Taller.prototype.putPaint = function (tex) {
+        this.simulator.splatAreas = [];
+        this.simulator.applyPaintTexture(tex);
+        wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, this.canvasTexture, 0);
+        wgl.deleteTexture(tex);
+        this.needsRedraw = true;
+    };
+
+    /* punto de la pincelada en t (0 a 1): curva suave por los puntos, una espiral o un arco. De 0 a 1 sobre la tela, desde abajo */
+    Taller.prototype.demoPoint = function (s, t) {
+        var asp = this.aspect, sx = Math.min(1, 1 / asp), sy = Math.min(1, asp), a, R;   // radios relativos al lado corto
+        if (s.spiral) {
+            a = s.spiral[4] + s.spiral[3] * 2 * Math.PI * t; R = s.spiral[2] * (0.15 + 0.85 * t);
+            return [s.spiral[0] + Math.cos(a) * R * sx, 1 - (s.spiral[1] + Math.sin(a) * R * sy)];
+        }
+        if (s.arc) {
+            a = s.arc[3] + s.arc[4] * t; R = s.arc[2];
+            return [s.arc[0] + Math.cos(a) * R * sx, 1 - (s.arc[1] + Math.sin(a) * R * sy)];
+        }
+        if (s.ray) {   // del centro hacia afuera: centro x, centro y, desde, hasta, ángulo
+            R = s.ray[2] + (s.ray[3] - s.ray[2]) * t;
+            return [s.ray[0] + Math.cos(s.ray[4]) * R * sx, 1 - (s.ray[1] + Math.sin(s.ray[4]) * R * sy)];
+        }
+        var P = s.pts, n = P.length - 1, f = t * n, i = Math.min(n - 1, Math.floor(f)), u = f - i;
+        var p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(n, i + 2)], u2 = u * u, u3 = u2 * u;
+        var cr = function (a0, a1, a2, a3) { return 0.5 * ((2 * a1) + (-a0 + a2) * u + (2 * a0 - 5 * a1 + 4 * a2 - a3) * u2 + (-a0 + 3 * a1 - 3 * a2 + a3) * u3); };
+        return [cr(p0[0], p1[0], p2[0], p3[0]), 1 - cr(p0[1], p1[1], p2[1], p3[1])];
     };
 
     /* tela limpia y sin historia (al terminar la bienvenida) */
     Taller.prototype.clearAll = function () {
+        this.simulator.splatAreas = [];
         this.simulator.clear();
+        this.ops = []; this.redoOps = [];
         this.snapshotIndex = 0;
         this.undoing = false;
         this.maxRedoIndex = 0;
@@ -3664,16 +4176,19 @@ var Taller = (function () {
     Taller.prototype.saveSnapshot = function () {
         if (this.snapshotIndex === HISTORY) {
             this.snapshots.push(this.snapshots.shift());
+            this.grounds.shift();
             this.snapshotIndex -= 1;
         }
         this.undoing = false;
         this.simulator.copyPaintTexture(this.snapshots[this.snapshotIndex]);
+        this.grounds[this.snapshotIndex] = this.groundName;
         this.snapshotIndex += 1;
         if (this.ui.onHistory) this.ui.onHistory(this.canUndo(), this.canRedo());
     };
     Taller.prototype.canUndo = function () { return this.snapshotIndex >= 1; };
     Taller.prototype.canRedo = function () { return this.undoing && this.snapshotIndex <= this.maxRedoIndex - 1; };
     Taller.prototype.undo = function () {
+        if (this.film || this.painting || !this.canUndo()) return;
         if (!this.undoing) {
             this.saveSnapshot();
             this.undoing = true;
@@ -3681,26 +4196,40 @@ var Taller = (function () {
             this.maxRedoIndex = this.snapshotIndex;
         }
         if (this.canUndo()) {
+            this.simulator.splatAreas = [];
             this.simulator.applyPaintTexture(this.snapshots[this.snapshotIndex - 1]);
+            this.setGround(this.grounds[this.snapshotIndex - 1]);
             this.snapshotIndex -= 1;
+            if (this.ops.length) this.redoOps.push(this.ops.pop());
         }
         this.needsRedraw = true;
+        if (this.ui.onChange) this.ui.onChange();
         if (this.ui.onHistory) this.ui.onHistory(this.canUndo(), this.canRedo());
     };
     Taller.prototype.redo = function () {
+        if (this.film || this.painting) return;
         if (this.canRedo()) {
+            this.simulator.splatAreas = [];
             this.simulator.applyPaintTexture(this.snapshots[this.snapshotIndex + 1]);
+            this.setGround(this.grounds[this.snapshotIndex + 1]);
             this.snapshotIndex += 1;
+            if (this.redoOps.length) this.ops.push(this.redoOps.pop());
         }
         this.needsRedraw = true;
+        if (this.ui.onChange) this.ui.onChange();
         if (this.ui.onHistory) this.ui.onHistory(this.canUndo(), this.canRedo());
     };
 
     Taller.prototype.newCanvas = function (groundName) {
         this.saveSnapshot();
+        this.simulator.splatAreas = [];
         this.simulator.clear();
-        this.ground = GROUNDS[groundName] || GROUNDS.tela;
-        this.groundName = groundName;
+        this.setGround(groundName);
+        this.redoOps = [];
+        // la película de la obra anterior solo hace falta mientras se pueda volver a ella
+        for (var i = this.ops.length - HISTORY; i > 0; i--) if (this.ops[i].t === 'tela') { this.ops = this.ops.slice(i); break; }
+        this.ops.push({ t: 'tela', ground: this.groundName });
+        this.zoomReset();
         this.dirty = false;
         this.needsRedraw = true;
     };
@@ -3765,6 +4294,109 @@ var Taller = (function () {
 
     return Taller;
 }());
+</script>
+<script>
+/* Las clases. Cada paso dice qué hacer, deja lista la herramienta y puede mostrarlo en la tela con una mano invisible.
+   Coordenadas de 0 a 1 desde arriba a la izquierda; el tamaño del pincel es relativo al lado corto de la tela.
+   color: número en la paleta (0 blanco … 12 negro). Los textos se traducen en i18n.js. */
+var TALLER_LESSONS = (function () {
+    'use strict';
+    var WHITE = 0, LEMON = 1, CADMIUM = 2, OCHRE = 3, RED = 4, CRIMSON = 5, SIENNA = 6, UMBER = 7, ULTRA = 8, CERULEAN = 9, VIRIDIAN = 10, OLIVE = 11;
+    function line(x0, y0, x1, y1, o) { return Object.assign({ pts: [[x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2 - 0.006], [x1, y1]], dur: 1100 }, o || {}); }
+    /* una franja de lado a lado, en tantas pasadas como pida la tela; [desde, hasta] de arriba abajo */
+    function band(y0, y1, o) { return Object.assign({ band: [y0, y1], dur: 1300 }, o || {}); }
+    function petals(cx, cy, r, n, rot, o) {
+        var out = [];
+        for (var i = 0; i < n; i++) out.push(Object.assign({ ray: [cx, cy, r * 0.32, r, rot + i / n * 2 * Math.PI], dur: 420, wait: 60 }, o || {}));
+        return out;
+    }
+    /* difuminar en círculos sobre un punto */
+    function rub(cx, cy) {
+        return [0, 1.6, 3.2].map(function (a) { return { tool: 'difuminar', size: 0.17, force: 0.9, spiral: [cx, cy, 0.12, 2.5, a], dur: 1100 }; });
+    }
+    /* una nube: copetes redondos arriba y una base chata */
+    function cloud(cx, cy, w) {
+        return [[-0.32, 0, 0.2], [-0.08, -0.16, 0.26], [0.2, -0.08, 0.22], [0.4, 0.03, 0.14]].map(function (p) {
+            return { spiral: [cx + p[0] * w, cy + p[1] * w * 0.6, p[2] * w, 1.6, 2.5], size: w * 0.24, dur: 700, wait: 80 };
+        }).concat([{ pts: [[cx - w * 0.5, cy + w * 0.12], [cx, cy + w * 0.11], [cx + w * 0.52, cy + w * 0.12]], size: w * 0.16, dur: 700 }]);
+    }
+    return [
+        {
+            id: 'mezcla', ground: 'tela', title: 'El verde que no viene en el pomo', about: 'Mezclar sobre la tela, con la pintura fresca.',
+            steps: [
+                { text: 'Con azul cerúleo, una franja ancha de lado a lado. Sin levantar el dedo.', tool: 'oleo', color: CERULEAN, size: 0.2, load: 0.6,
+                    demo: [line(-0.04, 0.4, 1.04, 0.4, { dur: 1800 })] },
+                { text: 'Amarillo limón encima, con poca carga y antes de que se asiente. Donde se tocan aparece el verde.', tool: 'oleo', color: LEMON, size: 0.17, load: 0.12,
+                    demo: [line(-0.04, 0.5, 1.04, 0.48, { dur: 1800 }), line(1.04, 0.43, -0.04, 0.45, { dur: 1800 })] },
+                { text: 'Un toque de rojo cadmio en una punta, y encima Difuminar en círculos: el verde se apaga. Así se hace un verde de hoja y no uno de cartel.', tool: 'oleo', color: RED, size: 0.09, load: 0.05,
+                    demo: [line(0.7, 0.44, 0.84, 0.45, { dur: 380 })].concat(rub(0.77, 0.44)) },
+                { text: 'Lo mismo con blanco en la otra punta: el verde se aclara. Con cuatro pomos ya tenés diez colores.', tool: 'oleo', color: WHITE, size: 0.09, load: 0.2,
+                    demo: [line(0.16, 0.44, 0.3, 0.45, { dur: 420 })].concat(rub(0.23, 0.44)) }
+            ]
+        },
+        {
+            id: 'cielo', ground: 'tela', title: 'Un cielo en tres pasadas', about: 'De lo oscuro a lo claro, y las nubes al final.',
+            steps: [
+                { text: 'Arriba, azul ultramar. El cielo es más oscuro sobre tu cabeza que en el horizonte.', tool: 'oleo', color: ULTRA, size: 0.2, load: 0.6,
+                    demo: [band(0, 0.36)] },
+                { text: 'Más abajo, cerúleo, pisando apenas el borde del ultramar.', tool: 'oleo', color: CERULEAN, size: 0.2, load: 0.35,
+                    demo: [band(0.33, 0.72)] },
+                { text: 'Cerca del horizonte, blanco con poca carga sobre el celeste. Ahí hay más aire entre vos y el cielo.', tool: 'oleo', color: WHITE, size: 0.2, load: 0.2,
+                    demo: [band(0.64, 1)] },
+                { text: 'Con Difuminar, pasá de lado a lado por las uniones hasta que no se vea dónde termina un azul y empieza el otro.', tool: 'difuminar', size: 0.24, force: 0.7,
+                    demo: [band(0.24, 0.46, { dur: 900 }), band(0.58, 0.8, { dur: 900 })] },
+                { text: 'Las nubes, con blanco bien cargado y toques cortos. Redondas arriba, chatas abajo.', tool: 'oleo', color: WHITE, size: 0.07, load: 0.8,
+                    demo: cloud(0.36, 0.5, 0.34).concat(cloud(0.76, 0.28, 0.2)) }
+            ]
+        },
+        {
+            id: 'mar', ground: 'tela', title: 'Atardecer en el mar', about: 'El horizonte, el sol y su reflejo.',
+            steps: [
+                { text: 'El cielo empieza arriba, con rojo cadmio y muy poca carga: que se vea la tela.', tool: 'oleo', color: RED, size: 0.2, load: 0.1,
+                    demo: [band(0, 0.36)] },
+                { text: 'Seguí hacia abajo con amarillo cadmio, metiéndote en el rojo todavía fresco. El naranja se hace solo.', tool: 'oleo', color: CADMIUM, size: 0.2, load: 0.09,
+                    demo: [band(0.2, 0.58)] },
+                { text: 'El horizonte manda. Azul ultramar en una línea derecha, un poco más abajo de la mitad, y de ahí hasta el borde.', tool: 'oleo', color: ULTRA, size: 0.14, load: 0.6,
+                    demo: [band(0.56, 0.86)] },
+                { text: 'El sol, en espiral y desde adentro, con blanco y mucha carga. Lo más claro del cuadro.', tool: 'oleo', color: WHITE, size: 0.05, load: 0.9,
+                    demo: [{ spiral: [0.5, 0.4, 0.075, 2.3, 0], dur: 1800 }] },
+                { text: 'El reflejo son pinceladas cortas y acostadas, justo debajo del sol, cada una más angosta que la anterior.', tool: 'oleo', color: CADMIUM, size: 0.016, load: 0.9,
+                    demo: [[0.61, 0.12], [0.655, 0.085], [0.7, 0.095], [0.745, 0.05], [0.79, 0.055]].map(function (r, i) { return line(0.5 - r[1] + (i % 2) * 0.02, r[0], 0.5 + r[1] + (i % 2) * 0.02, r[0], { dur: 460 }); }) },
+                { text: 'La costa, con sombra tostada, de una sola pasada.', tool: 'oleo', color: UMBER, size: 0.17, load: 0.7,
+                    demo: [{ pts: [[-0.05, 0.93], [0.3, 0.9], [0.6, 0.95], [1.05, 0.92]], dur: 2000 }] }
+            ]
+        },
+        {
+            id: 'pera', ground: 'papel', title: 'Una pera al pastel', about: 'Luz, sombra y difumino sobre papel.',
+            steps: [
+                { text: 'El volumen antes que el borde: llená la forma con amarillo limón, en círculos. Una bola grande abajo y una chica arriba.', tool: 'pastel', color: LEMON, size: 0.13, force: 0.75,
+                    demo: [{ spiral: [0.5, 0.6, 0.18, 4, 0], dur: 3000 }, { spiral: [0.5, 0.36, 0.08, 3, 0], dur: 1500 }, { arc: [0.5, 0.48, 0.09, 0, 6.3], dur: 900 }] },
+                { text: 'La luz viene de la izquierda. Verde oliva del lado derecho, siguiendo la curva.', tool: 'pastel', color: OLIVE, size: 0.09, force: 0.65,
+                    demo: [{ arc: [0.5, 0.6, 0.2, -1.1, 2.6], dur: 1300 }, { arc: [0.5, 0.6, 0.15, -1.0, 2.4], dur: 1100 }, { arc: [0.5, 0.36, 0.1, -1.3, 2.3], dur: 700 }] },
+                { text: 'Con Difuminar, llevá el verde hacia el amarillo. Ahí se vuelve redonda.', tool: 'difuminar', size: 0.13, force: 0.6,
+                    demo: [{ tool: 'difuminar', arc: [0.5, 0.6, 0.14, -1.2, 2.9], dur: 900 }, { tool: 'difuminar', arc: [0.5, 0.6, 0.14, 1.7, -2.9], dur: 900 }, { tool: 'difuminar', arc: [0.5, 0.37, 0.07, -1.3, 2.4], dur: 600 }] },
+                { text: 'La sombra en la mesa, con ultramar y poca presión. Sin sombra, la pera flota.', tool: 'pastel', color: ULTRA, size: 0.08, force: 0.4,
+                    demo: [line(0.46, 0.83, 0.86, 0.81, { dur: 900 }), line(0.84, 0.845, 0.5, 0.86, { dur: 900 })] },
+                { text: 'El cabo con sombra tostada, y un toque de blanco donde pega la luz.', tool: 'pastel', color: UMBER, size: 0.025, force: 1,
+                    demo: [{ pts: [[0.5, 0.28], [0.51, 0.23], [0.535, 0.18]], dur: 500 }, { color: WHITE, size: 0.05, spiral: [0.44, 0.54, 0.03, 1.5, 0], dur: 500 }] }
+            ]
+        },
+        {
+            id: 'relieve', ground: 'tela', title: 'Flores con relieve', about: 'Pintura cargada, un pétalo por pincelada.',
+            steps: [
+                { text: 'Los tallos primero, con verde viridián y de abajo hacia arriba.', tool: 'oleo', color: VIRIDIAN, size: 0.028, load: 0.9,
+                    demo: [{ pts: [[0.47, 0.97], [0.41, 0.72], [0.3, 0.38]], dur: 900 }, { pts: [[0.5, 0.97], [0.52, 0.65], [0.55, 0.24]], dur: 900 }, { pts: [[0.53, 0.97], [0.62, 0.72], [0.76, 0.48]], dur: 900 }] },
+                { text: 'Carga al máximo y rojo cadmio. Cada pétalo es una pincelada corta, del centro hacia afuera.', tool: 'oleo', color: RED, size: 0.06, load: 0.85,
+                    demo: petals(0.3, 0.36, 0.15, 6, 0.2) },
+                { text: 'Las otras dos, en alizarina y en amarillo. No repases: el relieve está en la pincelada que quedó.', tool: 'oleo', color: CRIMSON, size: 0.06, load: 0.85,
+                    demo: petals(0.55, 0.22, 0.14, 6, 0.5).concat(petals(0.76, 0.46, 0.13, 6, 0, { color: CADMIUM })) },
+                { text: 'El centro, con toques de ocre. Acercá la tela con dos dedos y mirá la pintura de cerca.', tool: 'oleo', color: OCHRE, size: 0.035, load: 1,
+                    demo: [{ spiral: [0.3, 0.36, 0.018, 1.2, 0], dur: 350 }, { spiral: [0.55, 0.22, 0.018, 1.2, 0], dur: 350 }, { spiral: [0.76, 0.46, 0.018, 1.2, 0], dur: 350, color: SIENNA }] }
+            ]
+        }
+    ];
+}());
+if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = window.TALLER_CONFIG.lessons;
 </script>
 <script>
 (function () {
@@ -3847,7 +4479,7 @@ var Taller = (function () {
             '<path d="M-3 7C0 5 3.5 5 6 6.5" stroke-width=".7" opacity=".12"/></g>';
     }
 
-    var toastT = null;
+    var pickDone = null, toastT = null;
     function toast(msg) {
         var t = $('toast');
         t.textContent = msg;
@@ -3858,8 +4490,11 @@ var Taller = (function () {
     }
     function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } return null; }
 
+    var clase = $('clase');
     function placeStage() {
-        var t = top.offsetHeight, b = dock.offsetHeight;
+        clase.style.top = top.offsetHeight + 'px';
+        var t = top.offsetHeight + (clase.hidden ? 0 : clase.offsetHeight + 4), b = dock.offsetHeight;
+        document.documentElement.style.setProperty('--dockH', b + 'px');
         stage.style.top = t + 'px';
         stage.style.height = Math.max(80, window.innerHeight - t - b) + 'px';
     }
@@ -3875,11 +4510,20 @@ var Taller = (function () {
             flota.style.top = (r.top + 8) + 'px';
         },
         onHistory: function (u, r) { $('deshacer').disabled = !u; $('rehacer').disabled = !r; },
-        onStroke: function () { if (flota.classList.contains('big')) flota.classList.remove('big'); }
+        onStroke: function () { if (flota.classList.contains('big')) flota.classList.remove('big'); },
+        onChange: function () { saveSoon(); },
+        onZoom: function (z) {
+            $('lupa').hidden = z === 1;
+            $('lupa-z').textContent = z.toFixed(1).replace('.', TallerI18n.lang === 'en' ? '.' : ',') + '×';
+        },
+        onPick: function (ryb) { pickDone(ryb); },
+        onFilmTap: function () { if (!clase.hidden) taller.stopFilm(); },
+        onFrame: function () { if (filming) filming.frame(); }
     };
 
     var brand = $('brand');
-    if (CONFIG.home) brand.href = CONFIG.home;
+    if (CONFIG.home) brand.href = CONFIG.home; else brand.removeAttribute('href');
+    brand.classList.toggle('solo', !CONFIG.home);
     if (CONFIG.name) brand.querySelector('.w').textContent = CONFIG.name;
     brand.querySelector('.s').textContent = CONFIG.place || '';
 
@@ -3891,7 +4535,51 @@ var Taller = (function () {
         dock.style.display = 'none';
         return;
     }
-    var taller = new Taller(canvas, FRP_SHADERS, ui);
+
+    /* ---------- la tela queda guardada en este aparato y vuelve al abrir ---------- */
+    var DB = {
+        open: function () {
+            return new Promise(function (ok, no) {
+                var q = indexedDB.open('taller', 1);
+                q.onupgradeneeded = function () { q.result.createObjectStore('tela'); };
+                q.onsuccess = function () { ok(q.result); };
+                q.onerror = q.onblocked = function () { no(q.error); };
+            });
+        },
+        run: function (mode, fn) {
+            return DB.open().then(function (db) {
+                return new Promise(function (ok, no) {
+                    var tx = db.transaction('tela', mode), q = fn(tx.objectStore('tela'));
+                    tx.oncomplete = function () { db.close(); ok(q.result); };
+                    tx.onerror = tx.onabort = function () { db.close(); no(tx.error); };
+                });
+            });
+        },
+        load: function () { return DB.run('readonly', function (st) { return st.get('actual'); }); },
+        save: function (d) { return DB.run('readwrite', function (st) { return st.put(d, 'actual'); }); }
+    };
+    var taller = null, saveT = null, filming = null, lesson = null;
+    function saveNow() {
+        clearTimeout(saveT); saveT = null;
+        if (!taller || taller.film || taller.painting) return saveSoon();
+        try { DB.save(taller.serialize()).catch(function () { /* navegación privada: se pinta igual */ }); } catch (e) { /* sin lugar */ }
+    }
+    function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveNow, 1600); }
+    document.addEventListener('visibilitychange', function () { if (document.hidden && saveT) saveNow(); });
+
+    var first = new Promise(function (ok) {
+        setTimeout(function () { ok(null); }, 2500);
+        try { DB.load().then(ok, function () { ok(null); }); } catch (e) { ok(null); }
+    });
+    first.then(function (saved) {
+        try { taller = new Taller(canvas, FRP_SHADERS, ui, saved || null); } catch (e) {
+            if (!saved) throw e;
+            taller = new Taller(canvas, FRP_SHADERS, ui, null);
+        }
+        start(!!(saved && taller.canReplay()));
+    });
+
+    function start(returning) {
     window.__taller = taller;
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { taller.layout(false); });
 
@@ -3909,6 +4597,23 @@ var Taller = (function () {
         taller.setColor(ryb);
         showPigment(t(name), t(code), cssOf(ryb));
     }
+    /* gotero: un toque en la tela o en la foto y el pincel toma ese color */
+    var gota = $('gotero');
+    function picking(on) {
+        taller.picking = on;
+        gota.setAttribute('aria-pressed', on ? 'true' : 'false');
+        document.body.classList.toggle('gotero', on);
+        if (on) toast(t(modeloSrc ? 'Tocá un color de la tela o de la foto' : 'Tocá un color de la tela'));
+    }
+    pickDone = function (ryb) {
+        picking(false);
+        if (!ryb) return;
+        choose(null, ryb, 'Color propio', 'Mezcla');
+        if (tool === 'difuminar') showTool('oleo');
+    };
+    pal.appendChild(gota);
+    gota.addEventListener('click', function () { picking(!taller.picking); });
+    var swatches = [];
     var NS = 'http://www.w3.org/2000/svg';
     PALETA.forEach(function (p, i) {
         var ryb = p[2];
@@ -3924,6 +4629,7 @@ var Taller = (function () {
         b.appendChild(svg);
         b.addEventListener('click', function () { choose(b, ryb, p[0], p[1]); });
         pal.appendChild(b);
+        swatches.push(b);
         if (i === 8) choose(b, ryb, p[0], p[1]);
     });
     var more = document.createElement('div');
@@ -3937,6 +4643,7 @@ var Taller = (function () {
     });
 
     /* ---------- material y deslizadores ---------- */
+    function setRange(r, v) { r.value = v; r.dispatchEvent(new Event('input')); }
     var cfg = { oleo: { tam: 26 }, pastel: { tam: 24 }, difuminar: { tam: 30 } };
     var rTam = $('r-tam'), rCarga = $('r-carga'), rFluidez = $('r-fluidez'), rPresion = $('r-presion'), rFuerza = $('r-fuerza');
     function fill(r) { var a = +r.min, b = +r.max; r.style.setProperty('--p', ((r.value - a) / (b - a) * 100).toFixed(1) + '%'); }
@@ -3986,8 +4693,42 @@ var Taller = (function () {
     $('deshacer').addEventListener('click', function () { taller.undo(); });
     $('rehacer').addEventListener('click', function () { taller.redo(); });
 
-    function open(id) { $(id).hidden = false; }
-    function close(id) { $(id).hidden = true; }
+    /* ventanas: el foco entra, el resto de la página queda quieto y Escape cierra */
+    var opener = null, behind = document.querySelectorAll('.top,.dock,#clase,#gl,#flota,#lupa');
+    function open(id) {
+        var m = $(id);
+        if (!document.querySelector('.modal:not([hidden])')) opener = document.activeElement;
+        document.querySelectorAll('.modal').forEach(function (o) { o.hidden = o !== m; });
+        behind.forEach(function (e) { e.inert = true; });
+        picking(false);
+        $('toast').classList.remove('on');
+        var f = m.querySelector('button,input,video');
+        if (f) f.focus({ preventScroll: true });
+    }
+    function close(id) {
+        $(id).hidden = true;
+        if (document.querySelector('.modal:not([hidden])')) return;
+        behind.forEach(function (e) { e.inert = false; });
+        if (opener && opener.focus) opener.focus({ preventScroll: true });
+        opener = null;
+    }
+
+    /* ---------- más: clases, película, tela nueva, idioma ---------- */
+    $('abrir-mas').addEventListener('click', function () {
+        $('ver-pelicula').disabled = !taller.canReplay();
+        open('mas');
+    });
+    $('cerrar-mas').addEventListener('click', function () { close('mas'); });
+    document.querySelectorAll('.idiomas button').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.lang === TallerI18n.lang ? 'true' : 'false');
+        b.addEventListener('click', function () {
+            store('taller-lang', b.lang);
+            var go = function () { var u = new URL(location.href); u.searchParams.delete('lang'); if (u.href === location.href) location.reload(); else location.replace(u.href); };
+            var job = null;
+            try { job = taller.canReplay() ? DB.save(taller.serialize()) : null; } catch (e) { job = null; }
+            Promise.resolve(job).then(go, go);
+        });
+    });
 
     $('abrir-nueva').addEventListener('click', function () {
         document.querySelectorAll('#nueva .opt').forEach(function (o) { o.setAttribute('aria-pressed', o.dataset.ground === taller.groundName ? 'true' : 'false'); });
@@ -3999,7 +4740,8 @@ var Taller = (function () {
         o.addEventListener('click', function () {
             taller.newCanvas(o.dataset.ground);
             close('nueva');
-            if (o.dataset.ground === 'papel') showTool('pastel');
+            showTool(o.dataset.ground === 'papel' ? 'pastel' : 'oleo');
+            saveSoon();
             toast(t(o.dataset.ground === 'papel' ? 'Papel de pastel, listo' : 'Lino, listo'));
         });
     });
@@ -4034,16 +4776,26 @@ var Taller = (function () {
     $('abrir-modelo').addEventListener('click', function () { open('modelos'); });
     $('cerrar-modelos').addEventListener('click', function () { close('modelos'); });
     $('calcar').addEventListener('change', function () { calco.style.display = (this.checked && modeloSrc) ? 'block' : 'none'; });
-    flota.addEventListener('click', function (e) { if (e.target.closest('.x')) return; flota.classList.toggle('big'); });
+    /* el color de un punto de la foto, tal como se la ve en el recuadro */
+    function photoColor(e) {
+        var im = flota.querySelector('img'), b = im.getBoundingClientRect(), k = document.createElement('canvas'), x;
+        k.width = k.height = 1; x = k.getContext('2d');
+        var u = (e.clientX - b.left) / b.width, v = (e.clientY - b.top) / b.height, n = Math.max(1, im.naturalWidth / 60);
+        x.drawImage(im, Math.min(im.naturalWidth - n, u * im.naturalWidth), Math.min(im.naturalHeight - n, v * im.naturalHeight), n, n, 0, 0, 1, 1);
+        var d = x.getImageData(0, 0, 1, 1).data;
+        return Taller.rgbToRyb([d[0] / 255, d[1] / 255, d[2] / 255]);
+    }
+    flota.addEventListener('click', function (e) { if (e.target.closest('.x')) return; if (taller.picking) { try { pickDone(photoColor(e)); } catch (err) { picking(false); } return; } flota.classList.toggle('big'); });
     $('cerrar-flota').addEventListener('click', function () { flota.style.display = 'none'; calco.style.display = 'none'; modeloSrc = null; });
 
     /* ---------- guardar ---------- */
     var busy = false;
-    function fileName() {
+    function fileName(ext) {
         var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
-        return (CONFIG.filePrefix || 'taller') + '-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.png';
+        return (CONFIG.filePrefix || 'taller') + '-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.' + (ext || 'png');
     }
-    function mostrar(blob) {
+    function mostrar(blob, name) {
+        if (/^video/.test(blob.type)) { bajar(blob, name); return; }
         $('img-resultado').src = URL.createObjectURL(blob);
         open('resultado');
     }
@@ -4054,10 +4806,9 @@ var Taller = (function () {
     }
     /* En la web: en el teléfono abre el menú de compartir («Guardar imagen» la manda a Fotos);
        en la computadora se descarga directo. Todo dentro del mismo toque, como pide Safari. */
-    function guardarEnWeb(cnv, name) {
-        var blob = dataUrlBlob(cnv.toDataURL('image/png'));
+    function guardarEnWeb(blob, name) {
         var file = null;
-        try { file = new File([blob], name, { type: 'image/png' }); } catch (e) { file = null; }
+        try { file = new File([blob], name, { type: blob.type.split(';')[0] }); } catch (e) { file = null; }
         var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         if (file && touch && navigator.canShare && navigator.share) {
             var ok = false;
@@ -4065,25 +4816,28 @@ var Taller = (function () {
             if (ok) {
                 return navigator.share({ files: [file] }).catch(function (err) {
                     if (err && err.name === 'AbortError') return;
-                    mostrar(blob);
+                    mostrar(blob, name);
                 });
             }
         }
+        if (!('download' in document.createElement('a'))) { mostrar(blob, name); return Promise.resolve(); }
+        bajar(blob, name);
+        return Promise.resolve();
+    }
+    function bajar(blob, name) {
         var url = URL.createObjectURL(blob), a = document.createElement('a');
-        if (!('download' in a)) { mostrar(blob); return Promise.resolve(); }
         a.href = url; a.download = name; a.rel = 'noopener';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 8000);
         toast(t('Guardada en Descargas'));
-        return Promise.resolve();
     }
     $('guardar').addEventListener('click', function () {
-        if (busy) return;
+        if (busy || taller.film) return;
         busy = true;
         var done = function () { busy = false; };
         try {
             var cnv = taller.exportCanvas(CONFIG.signature), name = fileName();
-            var job = guardarEnWeb(cnv, name);
+            var job = guardarEnWeb(dataUrlBlob(cnv.toDataURL('image/png')), name);
             Promise.resolve(job).catch(function () { toast(t('No se pudo preparar la imagen')); }).then(done);
         } catch (e) {
             toast(t('No se pudo preparar la imagen'));
@@ -4092,20 +4846,182 @@ var Taller = (function () {
     });
     $('cerrar-resultado').addEventListener('click', function () { close('resultado'); });
 
-    /* ---------- bienvenida: la tela se pinta sola mientras se lee ---------- */
-    if (!store('taller-welcome')) {
-        open('intro');
-        taller.playDemo(DEMO);
+    /* ---------- la película: el cuadro se vuelve a pintar solo y queda en un video ---------- */
+    var clip = null;
+    function videoType() {
+        if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return '';
+        return ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].filter(function (m) { return MediaRecorder.isTypeSupported(m); })[0] || '';
     }
-    $('empezar').addEventListener('click', function () {
-        taller.stopDemo();
-        taller.clearAll();
-        close('intro');
+    function Camera(type) {
+        var c = taller.cssRect, k = Math.min(taller.dpr, 1080 / Math.max(c.width, c.height)), even = function (n) { return Math.max(2, Math.round(n / 2) * 2); };
+        var out = document.createElement('canvas'), x, rec, parts = [], self = this;
+        out.width = even(c.width * Math.max(1, k)); out.height = even(c.height * Math.max(1, k));
+        x = out.getContext('2d', { alpha: false });
+        rec = new MediaRecorder(out.captureStream(30), { mimeType: type, videoBitsPerSecond: 7e6 });
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+        this.frame = function () {
+            var r = taller.paintingRectangle;
+            x.drawImage(canvas, r.left, canvas.height - r.bottom - r.height, r.width, r.height, 0, 0, out.width, out.height);
+        };
+        this.done = new Promise(function (ok) { rec.onstop = function () { ok(new Blob(parts, { type: rec.mimeType || type })); }; });
+        this.stop = function () { if (rec.state !== 'inactive') rec.stop(); return self.done; };
+        this.frame();
+        rec.start(500);
+    }
+    function endFilm() { document.body.classList.remove('mirando'); $('cine').hidden = true; behind.forEach(function (e) { e.inert = false; }); }
+    $('ver-pelicula').addEventListener('click', function () {
+        close('mas');
+        if (clase && !clase.hidden) endLesson();
+        var type = videoType(), cam = null;
+        document.body.classList.add('mirando');
+        behind.forEach(function (e) { if (e !== canvas) e.inert = true; });
+        $('cine').hidden = false;
+        $('parar').focus({ preventScroll: true });
+        /* toda la obra en unos veinte segundos, sin saltearse ninguna pincelada */
+        taller.replay(Math.max(1, Math.min(10, Math.ceil(taller.filmFrames() / 1200))), function (finished) {
+            if (!finished) { filming = null; if (cam) cam.stop(); endFilm(); return; }
+            setTimeout(function () {
+                filming = null;
+                endFilm();
+                if (!cam) { toast(t('Así la pintaste')); return; }
+                cam.stop().then(function (blob) {
+                    if (!blob.size) return;
+                    if (clip) URL.revokeObjectURL(clip.url);
+                    clip = { blob: blob, url: URL.createObjectURL(blob), ext: /mp4/.test(blob.type) ? 'mp4' : 'webm' };
+                    $('video').src = clip.url;
+                    open('pelicula');
+                });
+            }, 1300);
+        });
+        if (type) { try { cam = filming = new Camera(type); } catch (e) { cam = filming = null; } }
+    });
+    $('parar').addEventListener('click', function () { taller.stopFilm(); });
+    $('guardar-pelicula').addEventListener('click', function () { if (clip) guardarEnWeb(clip.blob, fileName(clip.ext)); });
+    $('cerrar-pelicula').addEventListener('click', function () { $('video').pause(); close('pelicula'); });
+
+    /* ---------- clases ---------- */
+    var LESSONS = TALLER_LESSONS;
+    LESSONS.forEach(function (L) {
+        var b = document.createElement('button');
+        b.innerHTML = '<b></b><span></span>';
+        b.querySelector('b').textContent = t(L.title);
+        b.querySelector('span').textContent = t(L.about);
+        b.addEventListener('click', function () { startLesson(L); });
+        $('lista-clases').appendChild(b);
+    });
+    function shortSide() { return Math.min(taller.cssRect.width, taller.cssRect.height); }
+    function demoOf(st) {
+        return (st.demo || []).map(function (d) {
+            var c = d.color === undefined ? st.color : d.color;
+            return Object.assign({ tool: st.tool, size: st.size, load: st.load, force: st.force }, d, { color: c === undefined ? [0, 0, 0] : PALETA[c][2] });
+        });
+    }
+    function showStep() {
+        var st = lesson.L.steps[lesson.i], last = lesson.i === lesson.L.steps.length - 1;
+        $('clase-n').textContent = t('Paso') + ' ' + (lesson.i + 1) + '/' + lesson.L.steps.length;
+        $('clase-t').textContent = t(st.text);
+        $('clase-sig').textContent = t(last ? 'Terminar' : 'Siguiente');
+        $('clase-ver').hidden = !st.demo;
+        clase.hidden = false;
+        taller.zoomReset();
+        taller.layout(false);
+        if (st.color !== undefined) swatches[st.color].click();
+        cfg[st.tool].tam = Math.max(4, Math.min(80, Math.round(st.size * shortSide())));
+        showTool(st.tool);
+        if (st.load !== undefined) setRange(rCarga, st.load);
+        if (st.force !== undefined) setRange(st.tool === 'pastel' ? rPresion : rFuerza, st.force);
+        pal.scrollTo({ left: st.color === undefined ? 0 : swatches[st.color].offsetLeft - pal.offsetWidth / 2, behavior: 'smooth' });
+    }
+    function startLesson(L) {
+        closeAll();
         store('taller-welcome', '1');
+        if (taller.dirty) toast(t('Tela nueva. La anterior vuelve con Deshacer'));
+        taller.newCanvas(L.ground);
+        lesson = { L: L, i: 0 };
+        showStep();
+        saveSoon();
+    }
+    function endLesson() {
+        if (taller.film) taller.stopFilm();
+        lesson = null;
+        clase.hidden = true;
+        taller.layout(false);
+    }
+    /* La mano invisible lo hace sobre tu tela, y después la deja como estaba para que lo hagas vos. */
+    $('clase-ver').addEventListener('click', function () {
+        if (taller.film) { taller.stopFilm(); return; }
+        var b = $('clase-ver'), keep = taller.keepPaint();
+        b.textContent = t('Parar');
+        clase.classList.add('viendo');
+        taller.playDemo(demoOf(lesson.L.steps[lesson.i]), function (finished) {
+            setTimeout(function () {
+                taller.putPaint(keep);
+                clase.classList.remove('viendo');
+                b.textContent = t('Mostrame');
+                b.disabled = false;
+                if (finished) toast(t('Ahora vos'));
+            }, finished ? 900 : 0);
+            b.disabled = finished;
+        });
+    });
+    $('clase-sig').addEventListener('click', function () {
+        if (taller.film || clase.classList.contains('viendo')) return;
+        if (lesson.i < lesson.L.steps.length - 1) { lesson.i += 1; showStep(); return; }
+        endLesson();
+        toast(t('Clase terminada. El cuadro es tuyo'));
+    });
+    $('clase-x').addEventListener('click', function () { if (!clase.classList.contains('viendo') || taller.film) endLesson(); });
+    $('abrir-clases').addEventListener('click', function () { open('clases'); });
+    $('cerrar-clases').addEventListener('click', function () { close('clases'); if (!store('taller-welcome')) open('intro'); });
+
+    $('lupa').addEventListener('click', function () { taller.zoomReset(); });
+
+    /* ---------- teclado ---------- */
+    var CLOSERS = { mas: 'cerrar-mas', nueva: 'cancelar-nueva', modelos: 'cerrar-modelos', resultado: 'cerrar-resultado', pelicula: 'cerrar-pelicula', clases: 'cerrar-clases', intro: 'empezar' };
+    function closeAll() { document.querySelectorAll('.modal').forEach(function (m) { if (!m.hidden) { if (m.id === 'intro') welcomeOff(); close(m.id); } }); }
+    document.addEventListener('keydown', function (e) {
+        var m = document.querySelector('.modal:not([hidden])'), k = e.key.toLowerCase(), cmd = e.ctrlKey || e.metaKey;
+        if (k === 'escape') {
+            if (m) { if (CLOSERS[m.id]) $(CLOSERS[m.id]).click(); }
+            else if (taller.film) taller.stopFilm();
+            else if (taller.picking) picking(false);
+            else taller.zoomReset();
+            return;
+        }
+        if (m || taller.film || e.altKey) return;
+        if (cmd && k === 'z') { e.preventDefault(); if (e.shiftKey) taller.redo(); else taller.undo(); return; }
+        if (cmd && k === 'y') { e.preventDefault(); taller.redo(); return; }
+        if (cmd && k === 's') { e.preventDefault(); $('guardar').click(); return; }
+        if (cmd) return;
+        if (k === '1' || k === '2' || k === '3') showTool(['oleo', 'pastel', 'difuminar'][k - 1]);
+        else if (k === '[' || k === ']') setRange(rTam, +rTam.value + (k === ']' ? 4 : -4));
+        else if (k === 'i') picking(!taller.picking);
+        else if (k === '0') taller.zoomReset();
+        else if (k === 'n') $('abrir-nueva').click();
     });
 
-    window.__tallerUI = { DEMO: DEMO, PALETA: PALETA };
+    /* ---------- bienvenida: la tela se pinta sola mientras se lee ---------- */
+    var greeting = false;
+    function welcomeOff() {
+        if (greeting) { greeting = false; taller.stopFilm(); taller.clearAll(); }
+        store('taller-welcome', '1');
+    }
+    $('empezar').addEventListener('click', function () { welcomeOff(); close('intro'); });
+    $('intro-clases').addEventListener('click', function () { welcomeOff(); open('clases'); });
+    var wanted = new URLSearchParams(location.search).get('lesson') || new URLSearchParams(location.search).get('clase');
+    var direct = LESSONS.filter(function (L) { return L.id === wanted; })[0];
+    if (direct) {
+        startLesson(direct);
+    } else if (returning) {
+        toast(t('Tu cuadro, donde lo dejaste'));
+    } else if (!store('taller-welcome')) {
+        open('intro');
+        if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { greeting = true; taller.playDemo(DEMO); }
+    }
+
+    window.__tallerUI = { DEMO: DEMO, PALETA: PALETA, saveNow: saveNow };
     window.addEventListener('resize', placeStage);
+    }
 }());
 </script>
 </body>
