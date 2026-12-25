@@ -1,12 +1,18 @@
+<div align="center">
+
 # Taller
 
-**Óleo y pastel en el navegador.** [Pintar ahora](https://federicorodriguezpaez.com/taller/) · [English](README.md)
+**Un taller de óleo y pastel que se abre en el navegador. Gratis, para cualquiera.**
 
-![El Taller en el teléfono](docs/phone.png)
+[**Pintar ahora**](https://federicorodriguezpaez.com/taller/) · [English](README.md) · [Ponerlo en tu web](#ponerlo-en-tu-web) · [Montepilatus](#de-dónde-viene)
 
-El Taller es un estudio de pintura gratis. Abrís la página en el teléfono o en la computadora y pintás: sin cuenta, sin instalar nada y sin que nada salga de tu aparato. El pincel tiene cerdas, los colores se mezclan húmedos sobre el lino, y azul con amarillo da verde, porque trabaja con pigmentos y no con luz.
+![Un atardecer sobre el mar pintado en el Taller](docs/demo.gif)
 
-Lo hizo un escultor, Federico Rodríguez Páez, para quien nunca agarró un pincel y para quien enseña. Está en línea en [federicorodriguezpaez.com/taller](https://federicorodriguezpaez.com/taller/) desde octubre de 2026.
+</div>
+
+Abrís la página en el teléfono o en la computadora y pintás: sin cuenta, sin instalar nada y sin que nada salga de tu aparato. El pincel tiene cerdas, los colores se mezclan húmedos sobre el lino, y azul con amarillo da verde, porque trabaja con pigmentos y no con luz.
+
+Lo hizo un escultor, Federico Rodríguez Páez, para quien nunca agarró un pincel y para quien enseña. Una escuela, una biblioteca o un museo lo pueden poner en su propia web con un solo archivo. Está en línea desde octubre de 2026.
 
 ## Qué hace
 
@@ -23,6 +29,25 @@ Lo hizo un escultor, Federico Rodríguez Páez, para quien nunca agarró un pinc
 
 Entra todo en un archivo de unos 200 KB. Bajá [`docs/index.html`](docs/index.html) y subilo a tu sitio. Para cambiarle el nombre, el idioma, las imágenes o la firma, editá [`src/config.js`](src/config.js) y corré `npm run build`.
 
+## De dónde viene
+
+![El patio de Montepilatus, de noche](docs/montepilatus/courtyard.jpg)
+
+Es el taller de [Montepilatus, Paseo de Arte](https://federicorodriguezpaez.com/montepilatus/), llevado a la pantalla.
+
+Montepilatus es un paseo de arte que Federico Rodríguez Páez fundó en 2021 en Punta del Este, Uruguay, uno de los balnearios más caros de Sudamérica. La entrada fue siempre gratuita. Reúne más de 200 obras de 29 artistas de Uruguay, Argentina, Colombia y Venezuela.
+
+Durante años abrió unas doce horas por día, con té y medialunas en la mesa. Iban señoras mayores a jugar al bridge. Todos los talleres que se hicieron ahí fueron gratuitos. Su fundador prestó además sus espacios a la cultura de otros: los encuentros de lectura de Borges de 2021, y la premiación y la muestra del concurso latinoamericano de pintura Trazos Latinos, en enero de 2026.
+
+| | |
+|---|---|
+| ![Escultura entre plantas y espejos](docs/montepilatus/gallery.jpg) | ![La sala roja](docs/montepilatus/red-room.jpg) |
+| ![El Indio, escultura en hierro](docs/montepilatus/indio.jpg) | ![Ágata, tapiz y hierro en la sala de piedra](docs/montepilatus/stone-room.jpg) |
+
+Una casa recibe a quien puede llegar. Una página llega al resto. Por eso el código es abierto.
+
+[Video del recorrido](https://youtu.be/Ab6-Lx-gupc) · [Cultura en Línea, MEC](https://culturaenlinea.uy/espaco/2068/) · [IberCultura Viva](https://mapa.iberculturaviva.org/espaco/481) · [Instagram](https://www.instagram.com/montepilatus)
+
 ## Qué es propio y qué no
 
-El motor de óleo es [Fluid Paint](https://github.com/dli/paint), de David Li, con licencia MIT. Lo demás se hizo para este proyecto; el detalle está en [THIRD_PARTY.md](THIRD_PARTY.md). El código lleva [licencia MIT](LICENSE). Las esculturas, las fotos y el nombre Montepilatus no forman parte de este repositorio ni de su licencia.
+El motor de óleo es [Fluid Paint](https://github.com/dli/paint), de David Li, con licencia MIT. Lo demás se hizo para este proyecto; el detalle está en [THIRD_PARTY.md](THIRD_PARTY.md). El código lleva [licencia MIT](LICENSE). Las fotos de `docs/montepilatus/`, las obras que muestran y el nombre Montepilatus quedan fuera de esa licencia: todos los derechos reservados.

@@ -1,12 +1,18 @@
+<div align="center">
+
 # Taller
 
-**Oil and pastel in the browser.** [Paint now](https://federicorodriguezpaez.com/taller/) · [Español](README.es.md)
+**An oil and pastel studio that opens in the browser. Free, for anyone.**
 
-![A sea and a sun painted in Taller, with the pigment palette below](docs/desktop.png)
+[**Paint now**](https://federicorodriguezpaez.com/taller/) · [Español](README.es.md) · [Put it on your site](#put-it-on-your-own-site) · [Montepilatus](#where-it-comes-from)
 
-Taller is a free painting studio. Open the page on a phone or a computer and paint: no account, no install, nothing sent anywhere. The brush has bristles, wet colours mix on the linen, and blue and yellow give green, because the paint works with pigments and not with light.
+![Painting a sunset over the sea in Taller](docs/demo.gif)
 
-It was made by a sculptor, Federico Rodríguez Páez, for people who have never held a brush and for those who teach them. It has been online at [federicorodriguezpaez.com/taller](https://federicorodriguezpaez.com/taller/) since October 2026.
+</div>
+
+Open the page on a phone or a computer and paint: no account, no install, nothing sent anywhere. The brush has bristles, wet colours mix on the linen, and blue and yellow give green, because the paint works with pigments and not with light.
+
+It was made by a sculptor, Federico Rodríguez Páez, for people who have never held a brush and for those who teach them. A school, a library or a museum can put it on its own site with one file. It has been online since October 2026.
 
 ## What it does
 
@@ -52,11 +58,30 @@ Node 20 or later. There are no dependencies.
 
 It needs WebGL with floating point or half-float textures. When a browser has neither, the page says so.
 
+## Where it comes from
+
+![The courtyard of Montepilatus at night](docs/montepilatus/courtyard.jpg)
+
+Taller is the workshop of [Montepilatus, Paseo de Arte](https://federicorodriguezpaez.com/montepilatus/), taken to the screen.
+
+Montepilatus is an art walk that Federico Rodríguez Páez founded in 2021 in Punta del Este, Uruguay, one of the most expensive resorts in South America. Admission has always been free. It gathers more than 200 works by 29 artists from Uruguay, Argentina, Colombia and Venezuela.
+
+For years it was open some twelve hours a day, with tea and croissants on the table. Older neighbours came to play bridge. Every workshop held there was free. Its founder also lent his spaces to other people's culture: the Borges reading meetings of 2021, and the award ceremony and exhibition of the Latin American painting contest Trazos Latinos in January 2026.
+
+| | |
+|---|---|
+| ![A sculpture among plants and mirrors](docs/montepilatus/gallery.jpg) | ![The red room](docs/montepilatus/red-room.jpg) |
+| ![El Indio, iron sculpture](docs/montepilatus/indio.jpg) | ![Agate, tapestry and iron in the stone room](docs/montepilatus/stone-room.jpg) |
+
+A building receives whoever can reach it. A web page reaches the rest. That is why this code is open.
+
+[Video of the walk](https://youtu.be/Ab6-Lx-gupc) · [Ministry of Education and Culture of Uruguay](https://culturaenlinea.uy/espaco/2068/) · [IberCultura Viva](https://mapa.iberculturaviva.org/espaco/481) · [Instagram](https://www.instagram.com/montepilatus)
+
 ## What is ours and what is not
 
 The oil engine is [Fluid Paint](https://github.com/dli/paint), by David Li, under the MIT licence. This project adapts it to phones, which often lack full float textures, and adds everything else listed above. The exact files are in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-The code is under the [MIT licence](LICENSE). Federico Rodríguez Páez's sculptures, photographs and the Montepilatus name are not part of this repository or its licence.
+The code is under the [MIT licence](LICENSE). The photographs in `docs/montepilatus/`, the works they show and the Montepilatus name are not covered by it: all rights reserved.
 
 ## Contributing
 
