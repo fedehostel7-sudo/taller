@@ -13,7 +13,7 @@ export function build() {
     const scripts = [
         read('src/config.js'), read('src/i18n.js'), licence + engine,
         'var FRP_SHADERS = ' + JSON.stringify(shaders).replace(/</g, '\\u003c') + ';',
-        read('src/taller.js'), read('src/app.js')
+        read('src/taller.js'), read('src/lessons.js'), read('src/app.js')
     ];
     return `<!DOCTYPE html>
 <html lang="en">
