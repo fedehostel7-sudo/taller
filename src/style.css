@@ -102,7 +102,7 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
 .idiomas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .idiomas button{height:38px;border:1px solid var(--line);border-radius:2px;font-size:13px;color:var(--soft)}
 .idiomas button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
-#pelicula video{width:100%;max-height:52vh;background:#000;display:block}
+#pelicula video{max-width:100%;max-height:52vh;margin:0 auto;display:block}
 @media (hover:hover) and (pointer:fine){.lista button:not(:disabled):hover b,.ib:not(:disabled):hover,#clase .bt button:hover{color:var(--gold2)}}
 @media (pointer:coarse){.teclas{display:none}}
 @media (min-width:760px){#clase .in{grid-template-columns:1fr auto;align-items:center;column-gap:24px;padding-right:52px}#clase .bt{margin-right:4px}}
@@ -146,6 +146,7 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
 .toast{position:fixed;left:50%;transform:translateX(-50%);z-index:30;background:rgba(17,16,14,.95);border:1px solid var(--hair);color:var(--fg);padding:8px 16px;border-radius:2px;font-family:var(--display);font-style:italic;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 
-@media (max-width:420px){.brand{flex-direction:column;align-items:flex-start;gap:3px}.brand .w{font-size:25px}.brand .s{font-size:7.5px;letter-spacing:.34em}.brand .back{display:none}.ib{width:37px}.save{margin-left:4px;padding:0 12px}.sep{margin:0 2px}.mat button{width:56px}.pig b{font-size:15.5px}.sliders{gap:12px}}
+@media (max-width:560px){.brand{flex-direction:column;align-items:flex-start;gap:3px}.brand .s{font-size:7.5px;letter-spacing:.34em}.brand .back{display:none}}
+@media (max-width:420px){.brand .w{font-size:25px}.brand .s{font-size:7.5px;letter-spacing:.34em}.brand .back{display:none}.ib{width:37px}.save{margin-left:4px;padding:0 12px}.sep{margin:0 2px}.mat button{width:56px}.pig b{font-size:15.5px}.sliders{gap:12px}}
 @media (min-width:760px){.sliders{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.dock .in{grid-template-columns:minmax(0,1fr) minmax(300px,.6fr);align-items:center;column-gap:28px}.row1{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.sw svg{transition:none}}

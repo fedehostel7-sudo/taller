@@ -196,6 +196,7 @@ var Taller = (function () {
             wgl.clear(wgl.createClearState().bindFramebuffer(this.framebuffer), wgl.COLOR_BUFFER_BIT);
             this.snapshots.push(tex);
         }
+        this.idles = [];         // cuánto se había asentado la pintura en cada paso
         this.grounds = [];       // soporte de cada paso de la historia
         this.ops = [];           // la película: cada pincelada, cuadro por cuadro
         this.redoOps = [];
@@ -338,12 +339,15 @@ var Taller = (function () {
     };
 
     /* posición sobre la tela, de 0 a 1 y desde abajo a la izquierda: sirve igual en otra pantalla o con otro acercamiento */
+    /* La física del pincel depende del tamaño de la tela en pantalla. La película usa el que había en cada
+       pincelada, aunque ahora la tela se vea más grande, más chica o acercada. */
+    Taller.prototype.workRect = function () { return (this.film && this.film.rect) || this.paintingRectangle; };
     Taller.prototype.toCanvas = function (p) {
-        var r = this.paintingRectangle;
+        var r = this.workRect();
         return [(p.x - r.left) / r.width, (p.y - r.bottom) / r.height];
     };
     Taller.prototype.fromCanvas = function (x, y) {
-        var r = this.paintingRectangle;
+        var r = this.workRect();
         return { x: r.left + x * r.width, y: r.bottom + y * r.height };
     };
 
@@ -397,7 +401,7 @@ var Taller = (function () {
         this.needsPresent = true;
     };
 
-    function r5(n) { return Math.round(n * 1e5) / 1e5; }
+    function r5(n) { return Math.round(n * 1e6) / 1e6; }
     Taller.prototype.recordPoint = function () {
         if (!this.op) return;
         var q = this.toCanvas({ x: this.brushX, y: this.brushY });
@@ -406,13 +410,22 @@ var Taller = (function () {
     };
 
     Taller.prototype.startOp = function () {
+        var r = this.paintingRectangle;
         this.redoOps = [];
         this.op = {
-            t: this.tool, c: this.color.map(r5), z: r5(this.brushScale() / this.paintingRectangle.width), l: this.load, f: this.fluidity,
+            t: this.tool, c: this.color.slice(), z: this.brushScale() / r.width, r: [r.left, r.bottom, r.width, r.height], l: this.load, f: this.fluidity,
             k: this.tool === 'pastel' ? this.pastelPressure : this.smudgeStrength, n: this.penActive ? 1 : 0, g: Math.min(SETTLE, this.idle), p: []
         };
+        if (this.tool !== 'oleo') { this.op.q = []; this.moves = 0; }   // cuántos puntos entraron en cada cuadro
         this.recordPoint();
         this.ops.push(this.op);
+    };
+
+    /* Volver a un estado guardado frena la pintura que todavía se movía: la última pincelada se asentó solo hasta ahí. */
+    Taller.prototype.settledAt = function (idle) {
+        var last = this.ops[this.ops.length - 1];
+        if (last && last.p && idle < SETTLE) last.s = Math.min(idle, last.s === undefined ? SETTLE : last.s);
+        this.idle = SETTLE;
     };
 
     /* la pincelada en curso se deshace entera (llegó un segundo dedo: era un gesto para acercar) */
@@ -426,6 +439,7 @@ var Taller = (function () {
         this.snapshotIndex -= 1;
         this.ops.pop();
         this.op = null;
+        this.settledAt(this.idles[this.snapshotIndex]);
         this.needsRedraw = true;
         if (this.ui.onHistory) this.ui.onHistory(this.canUndo(), this.canRedo());
     };
@@ -491,7 +505,7 @@ var Taller = (function () {
             if (!events || !events.length) events = [e];
             for (var i = 0; i < events.length; i++) {
                 if (self.penActive && events[i].pressure) self.pressure = events[i].pressure;
-                if (self.moveStroke(self.eventPos(events[i]))) self.recordPoint();
+                if (self.moveStroke(self.eventPos(events[i]))) { self.recordPoint(); self.moves += 1; }
             }
         });
         var end = function (e) {
@@ -499,6 +513,7 @@ var Taller = (function () {
             if (pinch) { if (!Object.keys(touches).length) pinch = null; return; }
             if (e.pointerId !== self.pointerId) return;
             self.pointerId = null;
+            if (self.op && self.op.q) self.op.q.push(self.moves);
             self.endStroke();
             self.op = null;
             if (self.ui.onChange) self.ui.onChange();
@@ -597,8 +612,8 @@ var Taller = (function () {
         loadT = Math.max(0, Math.min(1, loadT));
         var alpha = mix(mix(THIN_MIN_ALPHA, THICK_MIN_ALPHA, bristleT), mix(THIN_MAX_ALPHA, THICK_MAX_ALPHA, bristleT), loadT);
         var color = [this.color[0], this.color[1], this.color[2], alpha];
-        var vel = SPLAT_VELOCITY_SCALE * alpha * this.texScale();
-        this.simulator.splat(this.brush, Z_THRESHOLD * scale, this.paintingRectangle, color, SPLAT_RADIUS * scale, vel);
+        var r = this.workRect(), vel = SPLAT_VELOCITY_SCALE * alpha * this.simW / r.width;
+        this.simulator.splat(this.brush, Z_THRESHOLD * scale, r, color, SPLAT_RADIUS * scale, vel);
     };
 
     Taller.prototype.copyRegion = function (src, dst, x, y, w, h) {
@@ -616,7 +631,7 @@ var Taller = (function () {
 
     Taller.prototype.drawSmudge = function () {
         if (!this.smudgeQueue.length) return;
-        var r = this.paintingRectangle, k = this.simW / r.width;
+        var r = this.workRect(), k = this.simW / r.width;
         var radius = Math.max(2, this.size * this.dpr * 0.5 * k);
         for (var i = 0; i < this.smudgeQueue.length; i++) {
             var s = this.smudgeQueue[i];
@@ -651,7 +666,7 @@ var Taller = (function () {
 
     Taller.prototype.drawPastel = function () {
         if (!this.pastelQueue.length) return;
-        var r = this.paintingRectangle, k = this.simW / r.width;
+        var r = this.workRect(), k = this.simW / r.width;
         var radius = Math.max(1.5, this.size * this.dpr * 0.5 * k);
         var col = this.color;
         var base = wgl.createDrawState()
@@ -700,6 +715,7 @@ var Taller = (function () {
             this.splatOil();
             this.recordPoint();
         }
+        if (this.painting && this.op && this.op.q) { this.op.q.push(this.moves); this.moves = 0; }
         this.drawPastel();
         this.drawSmudge();
         if (this.simulator.simulate()) this.needsRedraw = true;
@@ -845,6 +861,7 @@ var Taller = (function () {
     Taller.prototype.stepFilm = function () {
         var d = this.film, o = d.ops[d.i];
         if (!o) {
+            if (d.cut !== undefined && this.idle >= d.cut) this.simulator.splatAreas = [];
             // la última pincelada termina de asentarse antes de dar por hecha la obra
             if (this.simulator.splatAreas.length === 0) this.stopFilm(true);
             return;
@@ -856,21 +873,35 @@ var Taller = (function () {
             d.i += 1;
             return;
         }
-        if (d.wait < 0) d.wait = o.g;
+        if (d.wait < 0) {
+            d.wait = o.g;
+            if (d.cut !== undefined) d.wait = Math.max(d.wait, d.cut + 1);
+        }
+        if (d.cut !== undefined && this.idle >= d.cut) {
+            this.simulator.splatAreas = [];
+            this.simulator.clearTextures([this.simulator.velocityTexture, this.simulator.velocityTextureTemp]);
+            d.cut = undefined;
+        }
         if (d.wait > 0) {
             d.wait = this.simulator.splatAreas.length || d.i === 0 ? d.wait - 1 : 0;
             if (d.wait > 0) return;
         }
         var n = o.t === 'oleo' ? 1 : 6, len = o.p.length / 3, p;
         if (d.k === 0) {
+            d.rect = o.r ? new Rectangle(o.r[0], o.r[1], o.r[2], o.r[3]) : null;
             this.tool = o.t; this.color = o.c; this.load = o.l; this.simulator.fluidity = o.f;
-            this.size = o.z * this.paintingRectangle.width / this.dpr;
+            this.size = o.z * this.workRect().width / this.dpr;
             if (o.t === 'pastel') this.pastelPressure = o.k; else this.smudgeStrength = o.k;
             this.penActive = !!o.n;
             this.pressure = o.p[2];
             this.beginStroke(this.fromCanvas(o.p[0], o.p[1]));
             d.k = 1;
-            if (o.t === 'oleo' && len > 1) n = 1; else if (len > 1) return;
+            d.f = 0;
+        }
+        if (o.q) {
+            // los cuadros sin movimiento solo importan mientras haya pintura asentándose
+            while (d.f < o.q.length - 1 && o.q[d.f] === 0 && !this.simulator.splatAreas.length) d.f += 1;
+            n = d.f < o.q.length ? o.q[d.f++] : len;
         }
         while (n-- > 0 && d.k < len) {
             this.pressure = o.p[d.k * 3 + 2];
@@ -879,7 +910,7 @@ var Taller = (function () {
             d.k += 1;
             if (o.t === 'oleo') return;
         }
-        if (d.k >= len) { this.endStroke(); d.i += 1; d.k = 0; d.wait = -1; }
+        if (o.q ? d.f >= o.q.length : d.k >= len) { this.endStroke(); d.i += 1; d.k = 0; d.wait = -1; d.cut = o.s; }
     };
 
     /* ---------- la película de la obra ---------- */
@@ -895,7 +926,7 @@ var Taller = (function () {
         return this.ops.slice();
     };
     Taller.prototype.filmFrames = function () {
-        return this.currentOps().reduce(function (n, o) { return n + (o.p ? o.g + o.p.length / (o.t === 'oleo' ? 3 : 18) : 0); }, SETTLE);
+        return this.currentOps().reduce(function (n, o) { return n + (o.p ? o.g + (o.q ? o.q.length : o.p.length / (o.t === 'oleo' ? 3 : 18)) : 0); }, SETTLE);
     };
     Taller.prototype.canReplay = function () { return this.currentOps().some(function (o) { return o.p; }); };
 
@@ -915,11 +946,13 @@ var Taller = (function () {
     Taller.prototype.keepPaint = function () {
         var tex = wgl.buildTexture(wgl.RGBA, FRP_GL.paintType, this.simW, this.simH, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.LINEAR, wgl.LINEAR);
         this.simulator.copyPaintTexture(tex);
+        this.keptIdle = this.idle;
         return tex;
     };
     Taller.prototype.putPaint = function (tex) {
         this.simulator.splatAreas = [];
         this.simulator.applyPaintTexture(tex);
+        this.settledAt(this.keptIdle);
         wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, this.canvasTexture, 0);
         wgl.deleteTexture(tex);
         this.needsRedraw = true;
@@ -965,11 +998,13 @@ var Taller = (function () {
         if (this.snapshotIndex === HISTORY) {
             this.snapshots.push(this.snapshots.shift());
             this.grounds.shift();
+            this.idles.shift();
             this.snapshotIndex -= 1;
         }
         this.undoing = false;
         this.simulator.copyPaintTexture(this.snapshots[this.snapshotIndex]);
         this.grounds[this.snapshotIndex] = this.groundName;
+        this.idles[this.snapshotIndex] = this.idle;
         this.snapshotIndex += 1;
         if (this.ui.onHistory) this.ui.onHistory(this.canUndo(), this.canRedo());
     };
@@ -989,6 +1024,7 @@ var Taller = (function () {
             this.setGround(this.grounds[this.snapshotIndex - 1]);
             this.snapshotIndex -= 1;
             if (this.ops.length) this.redoOps.push(this.ops.pop());
+            this.settledAt(this.idles[this.snapshotIndex]);
         }
         this.needsRedraw = true;
         if (this.ui.onChange) this.ui.onChange();
@@ -1002,6 +1038,7 @@ var Taller = (function () {
             this.setGround(this.grounds[this.snapshotIndex + 1]);
             this.snapshotIndex += 1;
             if (this.redoOps.length) this.ops.push(this.redoOps.pop());
+            this.settledAt(this.idles[this.snapshotIndex]);
         }
         this.needsRedraw = true;
         if (this.ui.onChange) this.ui.onChange();
@@ -1034,6 +1071,26 @@ var Taller = (function () {
 
     /* ---------- la obra en un archivo ---------- */
 
+    /* la firma: una franja negra con hilo de oro, debajo de la obra; igual en la imagen y en el video */
+    function bandHeight(w) { return Math.max(44, Math.round(w * 0.075)); }
+    function drawBand(ctx, w, y, bandH, band) {
+        ctx.fillStyle = '#0A0A0A';
+        ctx.fillRect(0, y, w, bandH);
+        ctx.fillStyle = '#C4A24A';
+        ctx.fillRect(0, y, w, Math.max(1, Math.round(bandH * 0.03)));
+        var fs = Math.round(bandH * 0.36);
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#E2C57E';
+        ctx.font = 'italic 400 ' + fs + 'px Fraunces, Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(band.left || '', Math.round(bandH * 0.45), y + bandH * 0.53);
+        ctx.font = '300 ' + Math.round(fs * 0.78) + 'px Poppins, system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(band.right || '', w - Math.round(bandH * 0.45), y + bandH * 0.53);
+    }
+    Taller.bandHeight = bandHeight;
+    Taller.drawBand = drawBand;
+
     Taller.prototype.exportCanvas = function (band) {
         var w = this.simW, h = this.simH;
         var tex = wgl.buildTexture(wgl.RGBA, wgl.UNSIGNED_BYTE, w, h, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.NEAREST, wgl.NEAREST);
@@ -1053,30 +1110,14 @@ var Taller = (function () {
         wgl.deleteTexture(tex);
         wgl.deleteFramebuffer(fb);
 
-        var bandH = band ? Math.max(44, Math.round(w * 0.075)) : 0;
+        var bandH = band ? bandHeight(w) : 0;
         var out = document.createElement('canvas');
         out.width = w; out.height = h + bandH;
         var ctx = out.getContext('2d');
         var img = ctx.createImageData(w, h);
         img.data.set(px);
         ctx.putImageData(img, 0, 0);
-        if (band) {
-            ctx.fillStyle = '#0A0A0A';
-            ctx.fillRect(0, h, w, bandH);
-            ctx.fillStyle = '#C4A24A';
-            ctx.fillRect(0, h, w, Math.max(1, Math.round(bandH * 0.03)));
-            var fs = Math.round(bandH * 0.36);
-            ctx.textBaseline = 'middle';
-            ctx.font = 'italic 400 ' + fs + 'px Fraunces, Georgia, serif';
-            ctx.fillStyle = '#E2C57E';
-            ctx.textAlign = 'left';
-            ctx.fillText(band.left || '', Math.round(bandH * 0.45), h + bandH * 0.53);
-            ctx.font = '300 ' + Math.round(fs * 0.78) + 'px Poppins, system-ui, sans-serif';
-            ctx.fillStyle = '#A59C8C';
-            ctx.textAlign = 'right';
-            ctx.fillStyle = '#E2C57E';
-            ctx.fillText(band.right || '', w - Math.round(bandH * 0.45), h + bandH * 0.53);
-        }
+        if (band) drawBand(ctx, w, h, bandH, band);
         return out;
     };
 

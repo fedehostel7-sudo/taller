@@ -453,14 +453,17 @@
     }
     function Camera(type) {
         var c = taller.cssRect, k = Math.min(taller.dpr, 1080 / Math.max(c.width, c.height)), even = function (n) { return Math.max(2, Math.round(n / 2) * 2); };
-        var out = document.createElement('canvas'), x, rec, parts = [], self = this;
-        out.width = even(c.width * Math.max(1, k)); out.height = even(c.height * Math.max(1, k));
+        var out = document.createElement('canvas'), x, rec, parts = [], self = this, sig = CONFIG.signature, ph, bh;
+        out.width = even(c.width * Math.max(1, k)); ph = even(c.height * Math.max(1, k));
+        bh = sig ? even(Taller.bandHeight(out.width)) : 0;
+        out.height = ph + bh;
         x = out.getContext('2d', { alpha: false });
         rec = new MediaRecorder(out.captureStream(30), { mimeType: type, videoBitsPerSecond: 7e6 });
         rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
         this.frame = function () {
             var r = taller.paintingRectangle;
-            x.drawImage(canvas, r.left, canvas.height - r.bottom - r.height, r.width, r.height, 0, 0, out.width, out.height);
+            x.drawImage(canvas, r.left, canvas.height - r.bottom - r.height, r.width, r.height, 0, 0, out.width, ph);
+            if (sig) Taller.drawBand(x, out.width, ph, bh, sig);
         };
         this.done = new Promise(function (ok) { rec.onstop = function () { ok(new Blob(parts, { type: rec.mimeType || type })); }; });
         this.stop = function () { if (rec.state !== 'inactive') rec.stop(); return self.done; };
