@@ -299,6 +299,36 @@ void main () {
 }
 `;
 
+shaders['shaders/pack.frag'] = raw`precision highp float;
+
+// Guarda la pintura en imágenes comunes: 16 bits por canal repartidos en dos (byte alto y byte bajo).
+varying vec2 v_coordinates;
+uniform sampler2D u_input;
+uniform float u_part;
+uniform float u_heightMax;
+
+void main () {
+    vec4 v = clamp(texture2D(u_input, v_coordinates) / vec4(1.0, 1.0, 1.0, u_heightMax), 0.0, 1.0);
+    vec4 n = floor(v * 65535.0 + 0.5);
+    vec4 hi = floor(n / 256.0);
+    gl_FragColor = (u_part < 0.5 ? hi : n - hi * 256.0) / 255.0;
+}
+`;
+
+shaders['shaders/unpack.frag'] = raw`precision highp float;
+
+varying vec2 v_coordinates;
+uniform sampler2D u_hi;
+uniform sampler2D u_lo;
+uniform float u_heightMax;
+
+void main () {
+    vec4 hi = floor(texture2D(u_hi, v_coordinates) * 255.0 + 0.5);
+    vec4 lo = floor(texture2D(u_lo, v_coordinates) * 255.0 + 0.5);
+    gl_FragColor = (hi * 256.0 + lo) / 65535.0 * vec4(1.0, 1.0, 1.0, u_heightMax);
+}
+`;
+
 shaders['shaders/painting.frag'] = raw`precision highp float;
 
 varying vec2 v_coordinates;

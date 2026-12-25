@@ -12,15 +12,24 @@
     <button class="ib" id="rehacer" aria-label="Rehacer" disabled><svg viewBox="0 0 24 24"><path d="M15.5 13.5 20 9l-4.5-4.5"/><path d="M20 9H10a5.5 5.5 0 0 0 0 11h3"/></svg></button>
     <span class="sep" aria-hidden="true"></span>
     <button class="ib" id="abrir-modelo" aria-label="Pintar a partir de una foto"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17"/><rect x="6.5" y="6.5" width="11" height="11"/><path d="M6.5 15.5l3.2-3.4 2.3 2.3 2-2 3.5 3.6"/></svg></button>
-    <button class="ib" id="abrir-nueva" aria-label="Tela nueva"><svg viewBox="0 0 24 24"><path d="M7 3.5h10v11H7z"/><path d="M12 2v1.5M9 14.5 5.5 21.5M15 14.5l3.5 7M12 14.5v7"/></svg></button>
+    <button class="ib" id="abrir-mas" aria-label="Clases, película, tela nueva e idioma"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
     <button class="save" id="guardar">Guardar</button>
   </div>
 </div></header>
+
+<section id="clase" aria-label="Clase" hidden><div class="in">
+  <div class="tx" aria-live="polite"><span class="eyebrow" id="clase-n"></span><p id="clase-t"></p></div>
+  <div class="bt"><button id="clase-ver">Mostrame</button><button id="clase-sig" class="oro">Siguiente</button></div>
+  <button class="ib" id="clase-x" aria-label="Dejar la clase"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+</div></section>
 
 <div id="stage"></div>
 <img id="calco" alt="">
 <div id="ring" aria-hidden="true"></div>
 <div id="flota"><img alt="Modelo"><button class="x" id="cerrar-flota" aria-label="Quitar el modelo"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
+
+<button id="lupa" aria-label="Ver la tela entera" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="lupa-z"></span></button>
+<div id="cine" role="status" hidden><span>Así la pintaste</span><button id="parar">Parar</button></div>
 
 <section class="dock" aria-label="Herramientas"><div class="in">
   <div class="row1">
@@ -31,7 +40,7 @@
     </div>
     <div class="pig" aria-live="polite"><div class="t"><b id="pig-name">Azul ultramar</b><small id="pig-code">PB29</small></div><svg id="cur" viewBox="-20 -20 40 40" aria-hidden="true"></svg></div>
   </div>
-  <div class="pal" id="pal" role="group" aria-label="Colores"></div>
+  <div class="pal" id="pal" role="group" aria-label="Colores"><button class="sw gota" id="gotero" aria-label="Gotero: tomar un color de la tela o de la foto" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 7.5l3 3M12.2 8.8 5 16v3h3l7.2-7.2M12 6l6 6M15 9l2.6-2.6a2 2 0 0 1 2.8 0 2 2 0 0 1 0 2.8L18 11.6" transform="translate(-.6 -.4)"/></svg></button></div>
   <div class="sliders">
     <div class="sl" id="sl-tam"><label for="r-tam">Tamaño <span id="v-tam"></span></label><input type="range" id="r-tam" min="4" max="80" step="1"></div>
     <div class="sl" id="sl-carga"><label for="r-carga">Carga</label><input type="range" id="r-carga" min="0" max="1" step="0.01"></div>
@@ -41,44 +50,73 @@
   </div>
 </div></section>
 
-<div class="modal" id="intro" hidden><div class="card">
+<div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="h-intro" hidden><div class="card">
   <div class="eyebrow">Óleo y pastel en el navegador</div>
-  <h2>Taller de pintura</h2>
+  <h2 id="h-intro">Taller de pintura</h2>
   <p><b>Óleo con cuerpo y pastel seco.</b> El pincel tiene cerdas y los colores se mezclan húmedos sobre el lino, como en la paleta. Pintá con el dedo, el lápiz o el mouse; lo que pintes, te lo llevás.</p>
   <button class="btn" id="empezar">Empezar a pintar</button>
-  <p class="small">Motor de óleo: Fluid Paint, de David Li (licencia MIT).</p>
+  <button class="btn ghost" id="intro-clases">Aprender con una clase</button>
 </div></div>
 
-<div class="modal" id="nueva" hidden><div class="card">
+<div class="modal" id="mas" role="dialog" aria-modal="true" aria-labelledby="h-mas" hidden><div class="card">
+  <h2 id="h-mas">Taller</h2>
+  <div class="lista">
+    <button id="abrir-clases"><b>Clases</b><span>Cinco cuadros, paso a paso. La mano invisible te muestra cada uno.</span></button>
+    <button id="ver-pelicula"><b>Ver cómo la pintaste</b><span>Tu cuadro se vuelve a pintar solo y te queda en un video.</span></button>
+    <button id="abrir-nueva"><b>Tela nueva</b><span>Lino para óleo o papel para pastel.</span></button>
+  </div>
+  <div class="idiomas" role="group" aria-label="Idioma"><button lang="es">Español</button><button lang="en">English</button><button lang="pt">Português</button></div>
+  <p class="small">Tu cuadro queda guardado en este aparato. Ni la pintura ni las fotos se suben a ningún lado.</p>
+  <p class="small teclas">Teclado: 1, 2 y 3 cambian el material; [ y ] el tamaño; I el gotero; 0 muestra la tela entera. La rueda acerca.</p>
+  <p class="small">Motor de óleo: Fluid Paint, de David Li (licencia MIT).</p>
+  <button class="btn ghost" id="cerrar-mas">Seguir pintando</button>
+</div></div>
+
+<div class="modal" id="clases" role="dialog" aria-modal="true" aria-labelledby="h-clases" hidden><div class="card">
+  <div class="eyebrow">Clases</div>
+  <h2 id="h-clases">¿Qué pintamos?</h2>
+  <div class="lista" id="lista-clases"></div>
+  <button class="btn ghost" id="cerrar-clases">Volver</button>
+</div></div>
+
+<div class="modal" id="pelicula" role="dialog" aria-modal="true" aria-labelledby="h-pelicula" hidden><div class="card">
+  <div class="eyebrow">La película</div>
+  <h2 id="h-pelicula">Así la pintaste</h2>
+  <video id="video" controls loop muted autoplay playsinline></video>
+  <button class="btn" id="guardar-pelicula">Guardar el video</button>
+  <button class="btn ghost" id="cerrar-pelicula">Seguir pintando</button>
+</div></div>
+
+<div class="modal" id="nueva" role="dialog" aria-modal="true" aria-labelledby="h-nueva" hidden><div class="card">
   <div class="eyebrow">Tela nueva</div>
-  <h2>¿Sobre qué pintás?</h2>
+  <h2 id="h-nueva">¿Sobre qué pintás?</h2>
   <div class="two">
     <button class="opt" data-ground="tela"><i class="lino" aria-hidden="true"></i><b>Lino</b><span>Para óleo: la trama se siente bajo la pintura.</span></button>
     <button class="opt" data-ground="papel"><i class="papel" aria-hidden="true"></i><b>Papel</b><span>Para pastel: el color se agarra al grano.</span></button>
   </div>
-  <p class="small" id="aviso-borrar">La pintura actual se borra. Si la querés, guardala antes.</p>
+  <p class="small" id="aviso-borrar">La pintura actual sale de la tela. Si te arrepentís, vuelve con Deshacer.</p>
   <button class="btn ghost" id="cancelar-nueva">Seguir con esta</button>
 </div></div>
 
-<div class="modal" id="modelos" hidden><div class="card">
+<div class="modal" id="modelos" role="dialog" aria-modal="true" aria-labelledby="h-modelos" hidden><div class="card">
   <div class="eyebrow">Pintar a partir de</div>
-  <h2>Una foto o una imagen</h2>
+  <h2 id="h-modelos">Una foto o una imagen</h2>
   <div class="grid" id="grid-modelos"></div>
   <label class="check"><input type="checkbox" id="calcar"> Verla transparente sobre la tela, para calcar</label>
   <button class="btn ghost" id="cerrar-modelos">Listo</button>
 </div></div>
 
-<div class="modal" id="resultado" hidden><div class="card">
+<div class="modal" id="resultado" role="dialog" aria-modal="true" aria-labelledby="h-resultado" hidden><div class="card">
   <div class="eyebrow">Tu obra</div>
-  <h2>Guardala</h2>
+  <h2 id="h-resultado">Guardala</h2>
   <img id="img-resultado" alt="Tu pintura">
   <p id="txt-resultado">Mantené apretada la imagen y elegí «Guardar en Fotos». En la computadora: botón derecho, «Guardar imagen».</p>
   <button class="btn ghost" id="cerrar-resultado">Seguir pintando</button>
 </div></div>
 
-<div class="modal" id="sinsoporte" hidden><div class="card">
+<div class="modal" id="sinsoporte" role="dialog" aria-modal="true" aria-labelledby="h-sinsoporte" hidden><div class="card">
   <div class="eyebrow">Taller</div>
-  <h2>Este navegador no puede mover la pintura</h2>
+  <h2 id="h-sinsoporte">Este navegador no puede mover la pintura</h2>
   <p>El taller necesita gráficos de punto flotante (WebGL). Probá con Safari o Chrome actualizados, en el teléfono o en la computadora.</p>
 </div></div>
 
