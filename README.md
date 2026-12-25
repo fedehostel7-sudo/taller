@@ -32,23 +32,27 @@ It was made by a sculptor, Federico Rodríguez Páez, for people who have never 
 |---|---|---|
 | ![A lesson: the sky in three passes](docs/lesson.jpg) | ![Zoomed in on wet oil](docs/zoom.jpg) | ![The painting paints itself again](docs/film.jpg) |
 
+**Into iron.** The painting turns to metal: red rusts, yellow is brass, blue is blued steel, white is polished.
+
+![Three paintings turned to iron](docs/iron.jpg)
+
 ## For teachers
 
 Send a link and the class starts there, on a fresh canvas:
 
 | Lesson | Link |
 |---|---|
-| The green that is not in the tube | `?lesson=mezcla` |
-| A sky in three passes | `?lesson=cielo` |
-| Sunset over the sea | `?lesson=mar` |
+| Against the light | `?lesson=contraluz` |
+| Three greens | `?lesson=verdes` |
+| Afternoon sea | `?lesson=mar` |
 | A pear in pastel | `?lesson=pera` |
-| Flowers in relief | `?lesson=relieve` |
+| Iron grass | `?lesson=varillas` |
 
 Add `&lang=en`, `es` or `pt` to choose the language. A lesson is a short list of strokes in [`src/lessons.js`](src/lessons.js): you can write your own, or [propose one](https://github.com/fedehostel7-sudo/taller/issues/new?template=lesson.yml) without touching code.
 
 ## Put it on your own site
 
-Everything fits in one file of about 270 KB with no external requests.
+Everything fits in one file of about 330 KB with no external requests.
 
 1. Download [`docs/index.html`](docs/index.html).
 2. Upload it to your site.
@@ -67,6 +71,23 @@ npm test
 ```
 
 Node 20 or later. There are no dependencies.
+
+### Your own sculpture on the canvas
+
+`work` puts a drawn piece in front of the linen. The drawing is 1000 units tall and `x = 0` is its axis:
+
+```js
+work: {
+    title: 'Name of the piece', author: 'Your name', link: 'https://example.org', width: 410,
+    bars: [{ width: 13, twin: true, pts: [[0, 0], [128, 290], [161, 540], [102, 994]] }],  // a smooth bar; twin mirrors it
+    plates: [[[-15, 225], [15, 225], [15, 994], [-15, 994]]],                              // flat pieces
+    mirrors: [[0, 460, 46]]                                                                // x, y, radius
+}
+```
+
+The mirrors are convex and live: [`src/work.js`](src/work.js) redraws them from the painting on every frame.
+
+`room` takes a photo of your wall, lamp at the top centre, for the last shot of the film. Without it the wall is drawn.
 
 ## How it is built
 

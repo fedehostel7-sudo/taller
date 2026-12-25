@@ -152,6 +152,7 @@ void main () {
 shaders['shaders/brush.vert'] = raw`precision highp float;
 
 uniform vec2 u_canvasDimensions;
+uniform vec3 u_reach; // centro del pincel y hasta dónde se ven las cerdas
 
 uniform mat4 u_projectionViewMatrix;
 
@@ -161,6 +162,9 @@ uniform sampler2D u_positionsTexture;
 
 void main () {
     vec3 position = texture2D(u_positionsTexture, a_textureCoordinates).rgb;
+    // una cerda que quedó atrás no se dibuja como un alambre suelto
+    vec2 away = position.xy - u_reach.xy;
+    position.xy = u_reach.xy + away * min(1.0, u_reach.z / max(length(away), 0.001));
 
     vec4 outPos = u_projectionViewMatrix * vec4(position, 1.0);
     outPos.z = 0.0;
@@ -683,6 +687,127 @@ void main () {
 }
 `;
 
+shaders['shaders/iron.frag'] = raw`precision highp float;
+
+// Al hierro: la tela es chapa negra; el surco, cordón de soldadura; el borde junta óxido; lo más cargado se pule hasta espejo.
+// Cada color elige su metal: el rojo se oxida, el amarillo es latón, el azul es acero pavonado, el blanco se pule.
+varying vec2 v_coordinates;
+
+uniform sampler2D u_paintTexture;
+uniform vec2 u_paintingSize;
+uniform vec2 u_paintingPosition;
+uniform vec2 u_paintingResolution;
+uniform float u_groundScale;
+uniform float u_iron;   // cuánto avanzó, de 0 a 1
+uniform vec2 u_seed;    // cada obra se oxida distinto
+uniform vec2 u_tilt;    // la inclinación del teléfono: mueve el reflejo, no la imagen
+
+//NOISE//
+
+vec2 px;
+// el pastel no tiene cuerpo: pesa por el pigmento que agarró el grano
+float body (vec2 c) {
+    vec4 v = texture2D(u_paintTexture, c);
+    float ink = max(v.r, max(v.g, v.b)), chalk = smoothstep(0.0004, 0.0014, v.a) * (1.0 - smoothstep(0.02, 0.12, v.a)) * (1.0 - smoothstep(0.35, 0.85, ink));
+    return max(max(v.a / (v.a + 7.0), 0.70 * chalk), 0.40 * smoothstep(0.03, 0.75, max(v.r, max(v.g, v.b))) + 0.10 * v.r * v.b);
+}
+float around (vec2 c, float r) {
+    vec2 d = px * r;
+    return (body(c + vec2(d.x, 0.0)) + body(c - vec2(d.x, 0.0)) + body(c + vec2(0.0, d.y)) + body(c - vec2(0.0, d.y))
+          + body(c + d * 0.7) + body(c - d * 0.7) + body(c + vec2(d.x, -d.y) * 0.7) + body(c + vec2(-d.x, d.y) * 0.7)) / 8.0;
+}
+float fbm (vec2 p) { return frpNoise(p) * 0.5 + frpNoise(p * 2.1 + 5.3) * 0.27 + frpNoise(p * 4.3 + 1.7) * 0.15 + frpNoise(p * 9.1 + 8.2) * 0.08; }
+
+// la sala que se ve en el metal pulido: piso de madera, pared, dos ventanas y una hilera de luces
+vec3 room (vec3 r) {
+    vec2 a = r.xy / (0.45 + abs(r.z)) + u_tilt * 3.4;
+    vec3 c = mix(vec3(0.20, 0.13, 0.08), vec3(0.50, 0.47, 0.43), smoothstep(-0.32, -0.26, a.y));
+    c *= 0.75 + 0.35 * smoothstep(-0.8, 0.9, a.y);
+    float w = smoothstep(0.03, 0.0, abs(a.x + 0.62) - 0.2) + smoothstep(0.03, 0.0, abs(a.x - 0.5) - 0.16);
+    w *= smoothstep(-0.18, -0.13, a.y) * smoothstep(0.52, 0.47, a.y);
+    c = mix(c, vec3(0.80, 0.90, 1.0) * 1.25, w);
+    c += vec3(1.5, 1.25, 0.9) * exp(-60.0 * pow(a.y - 0.86, 2.0)) * (0.35 + 0.65 * step(0.5, fract(a.x * 2.4)));
+    return c;
+}
+
+void main () {
+#ifdef SAVE
+    vec2 c = vec2(v_coordinates.x, 1.0 - v_coordinates.y);
+#else
+    vec2 c = (gl_FragCoord.xy - u_paintingPosition) / u_paintingSize;
+#endif
+    px = 1.0 / u_paintingResolution;
+    vec2 p = c * u_paintingResolution / u_groundScale;     // píxeles CSS
+    float s = u_groundScale;
+    vec4 paint = texture2D(u_paintTexture, c);
+    float h = body(c), near = around(c, 2.5 * s), wide = around(c, 9.0 * s);
+    vec2 q = p + u_seed;
+    float n1 = fbm(q * 0.035), n2 = fbm(q * 0.13 + 3.0), n3 = fbm(q * 0.6 + 9.0), fine = frpNoise(q * 2.6);
+    float azul = paint.g, amarillo = paint.b;   // la pintura mezcla en rojo, azul y amarillo
+    float red = paint.r * (1.0 - 0.75 * azul), brass = amarillo * (1.0 - azul) * (1.0 - 0.6 * paint.r), blue = azul * (1.0 - 0.45 * paint.r);
+    float dark = clamp(paint.r * 0.42 + amarillo * 0.08 + azul * 0.62, 0.0, 1.0), full = smoothstep(0.20, 0.50, wide);
+
+    // el relieve, más marcado que en la pintura
+    vec2 g = vec2(body(c - vec2(px.x, 0.0) * s) - body(c + vec2(px.x, 0.0) * s), body(c - vec2(0.0, px.y) * s) - body(c + vec2(0.0, px.y) * s));
+    g += 0.6 * vec2(around(c - vec2(px.x * 3.0 * s, 0.0), 2.0 * s) - around(c + vec2(px.x * 3.0 * s, 0.0), 2.0 * s),
+                    around(c - vec2(0.0, px.y * 3.0 * s), 2.0 * s) - around(c + vec2(0.0, px.y * 3.0 * s), 2.0 * s));
+    float cover = smoothstep(0.02, 0.10, h);
+    // el cordón: escamas de soldadura encima del surco
+    float ridge = clamp((h - near) * 9.0 + 0.25, 0.0, 1.0) * cover;
+    float scales = frpNoise(vec2(p.x * 0.55, p.y * 0.16)) * 0.6 + frpNoise(p * 0.42 + 4.0) * 0.4;
+    vec3 n = normalize(vec3(g * mix(6.5, 3.6, full) + (vec2(n3, fine) - 0.5) * mix(0.10, 0.20, cover) + (scales - 0.5) * 0.3 * ridge, 1.0));
+
+    // chapa negra de laminación, con rayas
+    float scratch = smoothstep(0.80, 0.97, frpNoise(vec2(p.x * 0.05 + p.y * 0.02, p.y * 1.5 - p.x * 0.35))) * 0.5
+                  + smoothstep(0.86, 0.99, frpNoise(vec2(p.x * 1.3 + p.y * 0.9, p.y * 0.04 + 7.0))) * 0.35;
+    vec3 plate = mix(vec3(0.055, 0.060, 0.068), vec3(0.125, 0.130, 0.140), n1) + scratch * 0.13 + (fine - 0.5) * 0.02;
+
+    // acero trabajado, con los colores del calor a los lados del cordón
+    vec3 steel = mix(vec3(0.20, 0.195, 0.19), vec3(0.42, 0.41, 0.40), clamp(h * 1.1 + (scales - 0.5) * 0.35, 0.0, 1.0));
+    steel *= mix(1.55, 0.40, dark);
+    steel *= mix(vec3(1.0), vec3(1.60, 0.66, 0.46), 0.8 * red) * mix(vec3(1.0), vec3(1.42, 1.02, 0.34), 0.9 * brass) * mix(vec3(1.0), vec3(0.62, 0.90, 1.55), 0.85 * blue);
+    float heat = clamp(1.0 - abs(h - wide) * 7.0 + (n2 - 0.5) * 0.5, 0.0, 1.0) * (1.0 - ridge);
+    vec3 temper = mix(vec3(0.52, 0.37, 0.16), vec3(0.33, 0.17, 0.33), smoothstep(0.25, 0.60, heat));
+    temper = mix(temper, vec3(0.13, 0.23, 0.44), smoothstep(0.55, 0.9, heat));
+    steel = mix(steel, temper, (0.38 - 0.24 * full) * smoothstep(0.15, 0.6, heat) * smoothstep(0.15, 0.45, h));
+
+    // óxido: nace en el borde y en lo flaco, se mete en lo hondo y chorrea hacia abajo
+    float edge = clamp(wide * 1.7, 0.0, 1.0) * (1.0 - smoothstep(0.16, 0.50, h));
+    float above = max(body(c + vec2(0.0, px.y * 16.0 * s)), body(c + vec2(0.0, px.y * 34.0 * s)) * 0.7);
+    float drip = above * (1.0 - cover) * smoothstep(0.56, 0.80, frpNoise(vec2(p.x * 0.32, p.y * 0.018)));
+    float deep = clamp((near - h) * 5.0, 0.0, 1.0);
+    float rust = clamp(edge * (0.55 + n2 * 1.1) + drip * 1.1 + deep * 0.8 + smoothstep(0.66 - 0.34 * red - 0.08 * brass, 0.86 - 0.26 * red, n1 * 0.8 + n2 * 0.25 + 0.10 * (1.0 - h)) * (0.30 + 0.75 * red) * cover * (1.0 - 0.8 * blue) - 0.08 - 0.10 * (1.0 - dark) * full, 0.0, 1.0);
+    rust = smoothstep(0.22, 0.62, rust + (n3 - 0.5) * 0.5);
+    float age = clamp(n2 * 0.75 + n3 * 0.5 + h * 0.35 - 0.12, 0.0, 1.0);
+    vec3 oxide = mix(vec3(0.80, 0.37, 0.10), vec3(0.50, 0.19, 0.075), smoothstep(0.22, 0.52, age));
+    oxide = mix(oxide, vec3(0.13, 0.065, 0.045), smoothstep(0.52, 0.86, age));
+    oxide *= 0.72 + 0.55 * fine;
+
+    vec3 metal = mix(plate, steel, cover);
+    // lo más alto, pulido
+    float polish = smoothstep(0.62, 0.76, near * 0.6 + wide * 0.4 + (n1 - 0.5) * 0.12 + 0.17 * (1.0 - dark) * full) * smoothstep(0.46, 0.62, h);
+    float chalk = smoothstep(0.0002, 0.0010, paint.a) * (1.0 - smoothstep(0.02, 0.12, paint.a));
+    rust *= (1.0 - polish) * (1.0 - chalk);
+
+    vec3 l = normalize(vec3(-0.45 + u_tilt.x * 3.2, 0.85 + u_tilt.y * 3.2, 0.75)), v = vec3(0.0, 0.0, 1.0), hv = normalize(l + v);
+    float diff = max(dot(n, l), 0.0), nh = max(dot(n, hv), 0.0);
+    vec3 lit = metal * (0.34 + 1.05 * diff) + mix(vec3(0.16), vec3(0.85), cover) * pow(nh, mix(18.0, 46.0, cover)) * 0.55;
+    lit += room(reflect(-v, normalize(vec3(n.xy * 1.2, 1.0)))) * 0.10 * cover;
+    lit = mix(lit, oxide * (0.42 + 0.85 * diff), rust * 0.94);
+    vec3 mirror = room(reflect(-v, normalize(vec3(n.xy * 0.55 + (c - 0.5) * 0.7, 1.0))));
+    lit = mix(lit, mirror * mix(vec3(0.95, 0.98, 1.0), clamp(steel * 2.2, 0.0, 1.0), clamp(0.15 + dark * 1.1 + brass * 0.5, 0.0, 0.92)) + pow(nh, 160.0) * 0.8, polish);
+
+    lit = pow(max(lit, 0.0), vec3(0.86)) * 1.12;
+
+    // avanza por la obra como el calor: primero los bordes cargados, al final la tela
+    float when = clamp((1.0 - wide) * 0.50 + (n1 - 0.25) * 0.72 + n3 * 0.07, 0.0, 1.0);
+    float done = smoothstep(when - 0.035, when + 0.035, u_iron * 1.08);
+    float ember = (1.0 - abs(done * 2.0 - 1.0)) * step(0.001, u_iron);
+    gl_FragColor = vec4(lit, done);
+    gl_FragColor.rgb += vec3(1.5, 0.55, 0.12) * ember * (0.35 + 0.65 * cover);
+}
+`;
+
 shaders['shaders/smudge.frag'] = raw`precision highp float;
 
 // Difuminar: arrastra el color que estaba detrás del dedo y lo funde un poco, como un difumino sobre pastel u óleo fresco.
@@ -704,14 +829,23 @@ void main () {
         gl_FragColor = here;
         return;
     }
-    vec2 q = p - ab;
-    float o = max(1.0, u_radius * 0.12);
+    // las hebras del difumino: unas arrastran más que otras, y así quedan surcos y no una mancha lisa
+    float len = length(ab);
+    vec2 dir = len > 0.001 ? ab / len : vec2(1.0, 0.0);
+    float side = dot(p - u_p0, vec2(-dir.y, dir.x)) / u_radius;
+    float hair = 0.5 + 0.5 * sin(side * 23.0 + sin(side * 9.0) * 2.0);
+    float thick = smoothstep(0.4, 4.0, here.a);
+    mask *= mix(1.0, 0.45 + 0.55 * hair, thick);
+    vec2 q = p - ab * mix(1.0, 0.7 + 0.6 * hair, thick);
+    float o = max(1.0, u_radius * mix(0.12, 0.035, thick));
     vec4 b = texture2D(u_src, q / u_res) * 0.4
            + texture2D(u_src, (q + vec2(o, 0.0)) / u_res) * 0.15
            + texture2D(u_src, (q - vec2(o, 0.0)) / u_res) * 0.15
            + texture2D(u_src, (q + vec2(0.0, o)) / u_res) * 0.15
            + texture2D(u_src, (q - vec2(0.0, o)) / u_res) * 0.15;
-    gl_FragColor = vec4(mix(here.rgb, b.rgb, mask), mix(here.a, b.a, mask));
+    // el óleo fresco lleva el color de lo que tiene más cuerpo
+    float pull = clamp(mask * mix(1.0, 0.6 + 0.8 * b.a / max(0.01, b.a + here.a), thick), 0.0, 1.0);
+    gl_FragColor = vec4(mix(here.rgb, b.rgb, pull), mix(here.a, b.a, mask));
 }
 `;
 
@@ -781,6 +915,8 @@ uniform vec2 u_paintingDimensions;
 uniform vec2 u_paintingPosition;
 uniform float u_splatRadius;
 uniform float u_zThreshold;
+uniform vec4 u_reach;   //brush x, y; how far a bristle may stray sideways or ahead; how far it may trail
+uniform vec2 u_heading; //direction of the stroke
 
 uniform sampler2D u_positionsTexture;
 uniform sampler2D u_previousPositionsTexture;
@@ -817,7 +953,11 @@ void main () {
     vec3 position = sampleBristle(u_positionsTexture, a_splatCoordinates.xy).rgb;
     vec3 previousPosition = sampleBristle(u_previousPositionsTexture, a_splatCoordinates.xy).rgb;
 
-    if (position.z > u_zThreshold) {
+    vec2 stray = position.xy - u_reach.xy;
+    float along = dot(stray, u_heading);
+    if (along < 0.0) stray -= u_heading * max(along, -u_reach.w);
+
+    if (position.z > u_zThreshold || length(stray) > u_reach.z) {
         position = vec3(100000000.0, 1000000.0, 100000000.0);
         previousPosition = vec3(100000000.0, 1000000.0, 100000000.0);
     }

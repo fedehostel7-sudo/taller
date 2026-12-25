@@ -304,6 +304,8 @@ var Simulator = (function () {
             .uniform4f('u_splatColor', splatColor[0], splatColor[1], splatColor[2], splatColor[3])
             .uniformTexture('u_positionsTexture', 0, wgl.TEXTURE_2D, brush.positionsTexture)
             .uniformTexture('u_previousPositionsTexture', 1, wgl.TEXTURE_2D, brush.previousPositionsTexture)
+            .uniform4f('u_reach', brush.positionX, brush.positionY, brush.reach || 1e9, brush.trail || 0)
+            .uniform2f('u_heading', brush.headingX || 0, brush.headingY || 0)
             .uniform1f('u_zThreshold', zThreshold);
 
         wgl.framebufferTexture2D(this.simulationFramebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, this.paintTexture, 0);
@@ -336,6 +338,8 @@ var Simulator = (function () {
             .uniformTexture('u_previousPositionsTexture', 1, wgl.TEXTURE_2D, brush.previousPositionsTexture)
             .uniformTexture('u_velocitiesTexture', 2, wgl.TEXTURE_2D, brush.velocitiesTexture)
             .uniformTexture('u_previousVelocitiesTexture', 3, wgl.TEXTURE_2D, brush.previousVelocitiesTexture)
+            .uniform4f('u_reach', brush.positionX, brush.positionY, brush.reach || 1e9, brush.trail || 0)
+            .uniform2f('u_heading', brush.headingX || 0, brush.headingY || 0)
             .uniform1f('u_zThreshold', zThreshold)
             .uniform1f('u_velocityScale', velocityScale);
 
@@ -489,7 +493,7 @@ var Simulator = (function () {
 
 
         if (this.splatAreas.length === 0) { //if we finished simulating on this step
-            this.clearTextures(this.velocityTexture, this.velocityTextureTemp); //clear all velocity textures
+            this.clearTextures([this.velocityTexture, this.velocityTextureTemp]); //clear all velocity textures
         }
 
 

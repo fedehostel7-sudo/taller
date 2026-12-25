@@ -25,10 +25,14 @@
 
 <div id="stage"></div>
 <img id="calco" alt="">
+<canvas id="hierro" aria-hidden="true" hidden></canvas>
+<canvas id="espejos" aria-hidden="true" hidden></canvas>
+<a id="rotulo" target="_blank" rel="noopener" hidden><b></b><span></span></a>
 <div id="ring" aria-hidden="true"></div>
 <div id="flota"><img alt="Modelo"><button class="x" id="cerrar-flota" aria-label="Quitar el modelo"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
 
 <button id="lupa" aria-label="Ver la tela entera" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="lupa-z"></span></button>
+<div id="forja" role="group" aria-label="Al hierro" hidden><button id="forja-volver">Volver a la pintura</button><button id="forja-guardar" class="oro">Guardar</button></div>
 <div id="cine" role="status" hidden><span>Así la pintaste</span><button id="parar">Parar</button></div>
 
 <section class="dock" aria-label="Herramientas"><div class="in">
@@ -62,7 +66,9 @@
   <h2 id="h-mas">Taller</h2>
   <div class="lista">
     <button id="abrir-clases"><b>Clases</b><span>Cinco cuadros, paso a paso. La mano invisible te muestra cada uno.</span></button>
-    <button id="ver-pelicula"><b>Ver cómo la pintaste</b><span>Tu cuadro se vuelve a pintar solo y te queda en un video.</span></button>
+    <div class="cinta"><button id="ver-pelicula"><b>Ver cómo la pintaste</b><span>Tu cuadro se vuelve a pintar solo y te queda en un video.</span></button>
+      <label><span>Tu nombre va en la chapita del último plano.</span><input id="autor" type="text" maxlength="40" autocomplete="name" placeholder="Tu nombre"></label></div>
+    <button id="al-hierro"><b>Al hierro</b><span>Tu pintura se vuelve hierro: soldadura, óxido y espejo. Inclinalo y se mueve la luz.</span></button>
     <button id="abrir-nueva"><b>Tela nueva</b><span>Lino para óleo o papel para pastel.</span></button>
   </div>
   <div class="idiomas" role="group" aria-label="Idioma"><button lang="es">Español</button><button lang="en">English</button><button lang="pt">Português</button></div>
@@ -94,6 +100,7 @@
     <button class="opt" data-ground="tela"><i class="lino" aria-hidden="true"></i><b>Lino</b><span>Para óleo: la trama se siente bajo la pintura.</span></button>
     <button class="opt" data-ground="papel"><i class="papel" aria-hidden="true"></i><b>Papel</b><span>Para pastel: el color se agarra al grano.</span></button>
   </div>
+  <button class="opt ancha" id="opt-obra" data-ground="obra" hidden><b></b><span>La escultura sobre el lino. La pintura pasa por detrás.</span></button>
   <p class="small" id="aviso-borrar">La pintura actual sale de la tela. Si te arrepentís, vuelve con Deshacer.</p>
   <button class="btn ghost" id="cancelar-nueva">Seguir con esta</button>
 </div></div>

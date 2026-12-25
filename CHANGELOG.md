@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.1.0
+
+- **A sculpture on the canvas.** Set `work` in the configuration and the first screen is your piece, standing on blank linen, with no instructions. The paint goes behind it and its mirrors reflect what you paint. It is also in the saved picture and in the film.
+- **Into iron.** The painting turns to metal: grooves become weld, thin edges rust, the thickest paint polishes to a mirror, bare canvas is black plate. Each colour picks its metal: red rusts, yellow is brass, blue is blued steel, white is polished. No two paintings rust alike. Tilt the phone and the light moves.
+- Five new lessons, on contrast, mixed greens, reflections, edges and gesture. Old lesson links open the studio.
+- The film ends with the painting hanging in the gallery, on a photo of your own wall if you set `room`, with the painter's name on the plaque.
+- Smudge drags wet oil in strands and keeps its grooves.
+- The brush lands clean. Stray bristles no longer leave smoke around the start of a stroke.
+- The painting survives when the phone takes the graphics memory away from the page.
+- A lesson never ends on an empty canvas: the invisible hand paints the steps you skip.
+- The paint moves at the same speed on 30, 60 and 120 Hz screens.
+- A pencil always wins over the palm resting on the screen.
+- A layout for phones held sideways.
+
 ## 2.0.1
 
 - The film now repeats the painting exactly. Before, it drifted when the canvas had changed size on screen between strokes, as when a lesson is closed.

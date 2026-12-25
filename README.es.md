@@ -16,7 +16,7 @@ Lo hizo un escultor, Federico Rodríguez Páez, para quien nunca agarró un pinc
 
 ## Qué hace
 
-- **Cinco clases**, desde mezclar un verde hasta un atardecer. Una mano invisible muestra cada pincelada en tu tela y después te la deja a vos.
+- **Cinco clases**, de un cielo a contraluz a un pasto de hierro. Una mano invisible muestra cada pincelada en tu tela y después te la deja a vos.
 - **La película de tu cuadro:** cada pincelada queda anotada, así que el cuadro se vuelve a pintar solo y te queda en un video.
 - **Óleo** con pincel de cerdas: carga, fluidez y tamaño.
 - **Pastel seco** que se agarra al grano del papel.
@@ -32,13 +32,17 @@ Lo hizo un escultor, Federico Rodríguez Páez, para quien nunca agarró un pinc
 |---|---|---|
 | ![Una clase: el cielo en tres pasadas](docs/lesson.jpg) | ![El óleo de cerca](docs/zoom.jpg) | ![El cuadro se vuelve a pintar solo](docs/film.jpg) |
 
+**Al hierro.** El cuadro se vuelve metal: el rojo se oxida, el amarillo es latón, el azul es acero pavonado y el blanco se pule.
+
+![Tres cuadros vueltos hierro](docs/iron.jpg)
+
 ## Para quien enseña
 
-Mandás un enlace y la clase empieza ahí, con la tela limpia: `?lesson=mezcla` (el verde que no viene en el pomo), `?lesson=cielo`, `?lesson=mar`, `?lesson=pera` o `?lesson=relieve`. Con `&lang=es`, `en` o `pt` elegís el idioma. Podés escribir tus propias clases en [`src/lessons.js`](src/lessons.js) o [proponer una](https://github.com/fedehostel7-sudo/taller/issues/new?template=lesson.yml) sin programar.
+Mandás un enlace y la clase empieza ahí, con la tela limpia: `?lesson=contraluz`, `?lesson=verdes`, `?lesson=mar`, `?lesson=pera` o `?lesson=varillas`. Con `&lang=es`, `en` o `pt` elegís el idioma. Podés escribir tus propias clases en [`src/lessons.js`](src/lessons.js) o [proponer una](https://github.com/fedehostel7-sudo/taller/issues/new?template=lesson.yml) sin programar.
 
 ## Ponerlo en tu web
 
-Entra todo en un archivo de unos 270 KB. Bajá [`docs/index.html`](docs/index.html) y subilo a tu sitio. Para cambiarle el nombre, el idioma, las imágenes o la firma, editá [`src/config.js`](src/config.js) y corré `npm run build`.
+Entra todo en un archivo de unos 330 KB. Bajá [`docs/index.html`](docs/index.html) y subilo a tu sitio. Para cambiarle el nombre, el idioma, las imágenes o la firma, editá [`src/config.js`](src/config.js) y corré `npm run build`.
 
 ## De dónde viene
 
