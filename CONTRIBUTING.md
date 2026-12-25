@@ -2,7 +2,8 @@
 
 Thank you. Small, focused changes are the easiest to review.
 
-- **A language:** copy the `EN` table in `src/i18n.js` and translate the values. The keys are the Spanish originals.
+- **A language:** copy the `EN` table in `src/i18n.js`, translate the values and list it in `TABLES`. The keys are the Spanish originals. `npm test` tells you if a text is missing.
+- **Portuguese:** it needs a native reader; corrections are welcome.
 - **A bug:** say which device and browser, and what you did just before.
 - **Code:** no dependencies and no build step beyond `npm run build`. Run `npm test`, then paint with oil, pastel and smudge on a phone and a computer before you open the pull request.
 
