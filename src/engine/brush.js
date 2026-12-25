@@ -72,9 +72,10 @@ var Brush = (function () {
         this.brushTextureCoordinatesBuffer = wgl.createBuffer();
         wgl.bufferData(this.brushTextureCoordinatesBuffer, wgl.ARRAY_BUFFER, new Float32Array(brushTextureCoordinates), wgl.STATIC_DRAW);
 
-        var randoms = [];
+        var randoms = [], seed = 20261225;
         for (var i = 0; i < maxBristleCount * VERTICES_PER_BRISTLE * 4; ++i) {
-            randoms.push(Math.random());
+            seed = (seed * 16807) % 2147483647;   // el mismo pincel en cada visita: así la película repite la obra
+            randoms.push(seed / 2147483647);
         }
         this.randomsTexture = wgl.buildTexture(wgl.RGBA, FRP_GL.brushType, maxBristleCount, VERTICES_PER_BRISTLE, FRP_GL.brushData(new Float32Array(randoms)), wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, FRP_GL.brushFilter, FRP_GL.brushFilter); //contains projected positions
 
