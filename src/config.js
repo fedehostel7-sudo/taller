@@ -7,6 +7,7 @@ window.TALLER_CONFIG = window.TALLER_CONFIG || {
     home: '',                // link of the name / a dónde lleva el nombre
     filePrefix: 'taller',    // saved file name / nombre del archivo guardado
     signature: null,         // { left: 'My school', right: 'example.org' } adds a band under the saved painting
+    intro: true,             // false opens straight on the blank canvas / false abre directo en la tela blanca
     work: null,              // a sculpture standing on the first canvas, see README / una escultura parada sobre la primera tela
     room: '',                // a photo of your wall, lamp at the top centre, for the last shot / una foto de tu pared, con la lámpara arriba al medio
     models: []               // [{ src: 'photo.jpg', alt: 'What it shows' }] reference images, same domain
