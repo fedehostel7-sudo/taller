@@ -36,8 +36,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,.sw.more:focus-within{o
 .ib:disabled{opacity:.25;cursor:default}
 .ib:not(:disabled):active{color:var(--gold2)}
 .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
-.save{margin-left:8px;height:34px;padding:0 15px;border:1px solid var(--gold);border-radius:2px;color:var(--gold2);font-family:var(--display);font-style:italic;font-size:16.5px;font-weight:400;letter-spacing:.01em;line-height:1}
-.save:active{background:var(--gold);color:var(--ink)}
 
 #stage{position:fixed;left:0;right:0;pointer-events:none;z-index:1}
 #hierro,#espejos{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:2;pointer-events:none}
@@ -45,11 +43,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,.sw.more:focus-within{o
 #rotulo{position:fixed;left:0;right:0;z-index:3;display:flex;justify-content:center;align-items:baseline;gap:9px;padding:0 14px 9px;color:var(--fg);text-decoration:none;white-space:nowrap}
 #rotulo b{font-family:var(--display);font-style:italic;font-weight:400;font-size:15.5px}
 #rotulo span{font-size:12px;color:var(--muted)}
-.cinta{border-bottom:1px solid var(--line)}
-.lista .cinta button{border-bottom:0;width:100%}
-.cinta label{display:flex;align-items:baseline;gap:12px;padding:0 0 14px;margin-top:-4px;font-size:12px;color:var(--muted)}
-.cinta label span{flex:1 1 55%}
-#autor{flex:1 1 45%;min-width:0;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);color:inherit;font:italic 400 16px var(--display);padding:7px 10px;border-radius:0}
+#autor{flex:1 1 60%;min-width:0;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);color:inherit;font:italic 400 16px var(--display);padding:7px 10px;border-radius:0}
 #autor::placeholder{color:var(--muted)}
 .opt.ancha{width:100%;margin-top:10px}
 #calco{position:fixed;z-index:2;pointer-events:none;object-fit:cover;opacity:.32;display:none;mix-blend-mode:multiply}
@@ -64,7 +58,33 @@ button:focus-visible,a:focus-visible,input:focus-visible,.sw.more:focus-within{o
 /* ---------- abajo: materiales, pigmentos, pincel ---------- */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .dock::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--hair) 18%,var(--hair) 82%,transparent)}
-.dock .in{max-width:1040px;margin:0 auto;padding:10px 14px 10px;display:grid;gap:8px}
+.dock .in{grid-template-columns:minmax(0,1fr);max-width:1040px;margin:0 auto;padding:10px 14px 10px;display:grid;gap:8px}
+.barra{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;gap:4px;min-width:0;margin-top:2px;padding-top:8px;border-top:1px solid var(--line)}
+.barra button{min-width:0;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:3px;color:var(--fg);font-size:12px;font-weight:400;line-height:1;white-space:nowrap}
+.barra svg{width:23px;height:23px;stroke:var(--gold2);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.barra button:active{color:var(--gold2)}
+.barra button.vacia{opacity:.4}
+.barra #guardar{background:var(--gold);color:var(--ink);font-weight:500;font-size:13px}
+.barra #guardar svg{stroke:var(--ink);stroke-width:1.7}
+.barra #guardar:active{background:var(--gold2)}
+.barra #firmar.puesta{background:rgba(196,162,74,.2)}
+@media (max-width:759px) and (orientation:portrait){.modal:not(#intro){place-items:end center;padding:0}.modal:not(#intro) .card{max-width:none;border-width:1px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));max-height:92vh;max-height:92dvh}.top .ib{width:48px;height:48px}.top .ib svg{width:24px;height:24px}}
+@media (orientation:landscape) and (max-height:520px){.barra #guardar{font-size:10.5px}#firma h2{display:none}#firma .card{gap:9px;padding:14px 18px;max-width:520px}#firma .pad{height:96px}#firma .btn{height:38px}.barra{padding-top:4px}.barra button{height:42px;gap:3px;font-size:10px}.barra svg{width:17px;height:17px}}
+#firma-capa{position:fixed;z-index:3;pointer-events:none}
+#firma-capa[hidden]{display:none}
+.pad{position:relative;height:150px;background:#ece6d9;border:1px solid var(--hair);touch-action:none}
+.pad.oscuro{background:#4a4038}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pad>span{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-family:var(--display);font-style:italic;font-size:17px;color:#6d6353}
+.pad.oscuro>span{color:#cfc4b4}
+.pad>span[hidden],.pad button[hidden]{display:none}
+.pad button{position:absolute;right:0;top:0;height:36px;padding:0 12px;font-size:12px;color:#4b4236;text-decoration:underline;text-underline-offset:3px}
+.pad.oscuro button{color:#efeae0}
+.nombre{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+.tintas{display:flex;align-items:center;gap:10px}
+.tintas [data-tinta]{width:34px;height:34px;border-radius:50%;border:1px solid rgba(239,234,224,.3)}
+.tintas [aria-pressed="true"]{outline:1px solid var(--gold2);outline-offset:3px}
+.tintas .lado{margin-left:auto;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:2px;font-size:12.5px;color:var(--soft)}
 .row1{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .mat{display:flex;gap:4px}
 .mat button{width:62px;display:grid;justify-items:center;gap:3px;padding:2px 0 4px;color:var(--muted);position:relative}
@@ -171,8 +191,8 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
 .toast.on{opacity:1}
 
 @media (max-width:560px){.brand{flex-direction:column;align-items:flex-start;gap:3px}.brand .s{font-size:9px;letter-spacing:.24em}.brand .back{display:none}}
-@media (max-width:420px){.brand .w{font-size:25px}.brand .s{font-size:9px;letter-spacing:.24em}.brand .back{display:none}.ib{width:37px}.save{margin-left:4px;padding:0 12px}.sep{margin:0 2px}.mat button{width:56px}.pig b{font-size:15.5px}.sliders{gap:12px}}
-@media (min-width:760px){.sliders{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.dock .in{grid-template-columns:minmax(0,1fr) minmax(300px,.6fr);align-items:center;column-gap:28px}.row1{grid-column:1/-1}}
+@media (max-width:420px){.brand .w{font-size:25px}.brand .s{font-size:9px;letter-spacing:.24em}.brand .back{display:none}.mat button{width:56px}.pig b{font-size:15.5px}.sliders{gap:12px}}
+@media (min-width:760px){.sliders{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.dock .in{grid-template-columns:minmax(0,1fr) minmax(300px,.6fr);align-items:center;column-gap:28px}.row1{grid-column:1/-1}.barra{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.sw svg{transition:none}}
 
 /* teléfono acostado: las herramientas al costado, la tela a lo alto */
@@ -208,10 +228,6 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
   <div class="acts">
     <button class="ib" id="deshacer" aria-label="Deshacer" disabled><svg viewBox="0 0 24 24"><path d="M8.5 13.5 4 9l4.5-4.5"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
     <button class="ib" id="rehacer" aria-label="Rehacer" disabled><svg viewBox="0 0 24 24"><path d="M15.5 13.5 20 9l-4.5-4.5"/><path d="M20 9H10a5.5 5.5 0 0 0 0 11h3"/></svg></button>
-    <span class="sep" aria-hidden="true"></span>
-    <button class="ib" id="abrir-modelo" aria-label="Pintar a partir de una foto"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17"/><rect x="6.5" y="6.5" width="11" height="11"/><path d="M6.5 15.5l3.2-3.4 2.3 2.3 2-2 3.5 3.6"/></svg></button>
-    <button class="ib" id="abrir-mas" aria-label="Clases, película, tela nueva e idioma"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
-    <button class="save" id="guardar">Guardar</button>
   </div>
 </div></header>
 
@@ -225,6 +241,7 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
 <img id="calco" alt="">
 <canvas id="hierro" aria-hidden="true" hidden></canvas>
 <canvas id="espejos" aria-hidden="true" hidden></canvas>
+<canvas id="firma-capa" aria-hidden="true" hidden></canvas>
 <a id="rotulo" target="_blank" rel="noopener" hidden><b></b><span></span></a>
 <div id="ring" aria-hidden="true"></div>
 <div id="flota"><img alt="Modelo"><button class="x" id="cerrar-flota" aria-label="Quitar el modelo"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
@@ -250,6 +267,13 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
     <div class="sl" id="sl-presion" hidden><label for="r-presion">Presión</label><input type="range" id="r-presion" min="0.15" max="1" step="0.01"></div>
     <div class="sl" id="sl-fuerza" hidden><label for="r-fuerza">Fuerza</label><input type="range" id="r-fuerza" min="0" max="1" step="0.01"></div>
   </div>
+  <div class="barra" role="group" aria-label="Tu obra">
+    <button id="firmar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.5h18"/><path d="M4 15.5c2.2-6 5-10.8 6.6-10 1.7.9-3.8 9.7-1.7 10 1.6.2 2.4-3.4 3.6-3.2 1 .2 0 2.8 1.3 3 1.1.2 1.6-1.6 2.6-1.5.900.1.8 1.3 3.6 1.2"/></svg><span>Firmar</span></button>
+    <button id="al-hierro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 7v10l-8 4.500L4 17V7z"/><path d="M4 7l8 4.500L20 7M12 11.500v10"/></svg><span>Al hierro</span></button>
+    <button id="guardar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.500M4.500 16v4h15v-4"/></svg><span>Guardar</span></button>
+    <button id="ver-pelicula"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.7 15 12l-4.8 3.300z"/></svg><span>Video</span></button>
+    <button id="abrir-mas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menú</span></button>
+  </div>
 </div></section>
 
 <div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="h-intro" hidden><div class="card">
@@ -261,19 +285,28 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
 </div></div>
 
 <div class="modal" id="mas" role="dialog" aria-modal="true" aria-labelledby="h-mas" hidden><div class="card">
-  <h2 id="h-mas">Taller</h2>
+  <h2 id="h-mas">Menú</h2>
   <div class="lista">
-    <button id="abrir-clases"><b>Clases</b><span>Cinco cuadros, paso a paso. La mano invisible te muestra cada uno.</span></button>
-    <div class="cinta"><button id="ver-pelicula"><b>Ver cómo la pintaste</b><span>Tu cuadro se vuelve a pintar solo y te queda en un video.</span></button>
-      <label><span>Tu nombre va en la chapita del último plano.</span><input id="autor" type="text" maxlength="40" autocomplete="name" placeholder="Tu nombre"></label></div>
-    <button id="al-hierro"><b>Al hierro</b><span>Tu pintura se vuelve hierro: soldadura, óxido y espejo. Inclinalo y se mueve la luz.</span></button>
     <button id="abrir-nueva"><b>Tela nueva</b><span>Lino para óleo o papel para pastel.</span></button>
+    <button id="abrir-modelo"><b>Pintar a partir de una foto</b><span>Una tuya o una de las que hay.</span></button>
+    <button id="abrir-clases"><b>Clases</b><span>Cinco cuadros, paso a paso. La mano invisible te muestra cada uno.</span></button>
   </div>
   <div class="idiomas" role="group" aria-label="Idioma"><button lang="es">Español</button><button lang="en">English</button><button lang="pt">Português</button></div>
   <p class="small">Tu cuadro queda guardado en este aparato. Ni la pintura ni las fotos se suben a ningún lado.</p>
   <p class="small teclas">Teclado: 1, 2 y 3 cambian el material; [ y ] el tamaño; I el gotero; 0 muestra la tela entera. La rueda acerca.</p>
   <p class="small">Motor de óleo: Fluid Paint, de David Li (licencia MIT).</p>
   <button class="btn ghost" id="cerrar-mas">Seguir pintando</button>
+</div></div>
+
+<div class="modal" id="firma" role="dialog" aria-modal="true" aria-labelledby="h-firma" hidden><div class="card">
+  <div class="eyebrow">Tu firma</div>
+  <h2 id="h-firma">Firmá tu obra</h2>
+  <div class="pad"><canvas id="firma-pad" aria-label="Firmá acá con el dedo"></canvas><span id="firma-hint">Firmá acá con el dedo</span><button id="firma-borrar">Borrar</button></div>
+  <label class="nombre"><span>O escribila</span><input id="autor" type="text" maxlength="40" autocomplete="name" placeholder="Tu nombre"></label>
+  <div class="tintas" role="group" aria-label="Color de la firma"><button data-tinta="#14110f" aria-label="Negro"></button><button data-tinta="#f4efe4" aria-label="Blanco"></button><button data-tinta="#b3231d" aria-label="Rojo"></button><button data-tinta="#c4a24a" aria-label="Oro"></button>
+    <button class="lado" id="firma-lado"><span id="firma-lado-t">A la derecha</span></button></div>
+  <button class="btn" id="firma-ok">Firmar</button>
+  <button class="btn ghost" id="firma-no">Seguir pintando</button>
 </div></div>
 
 <div class="modal" id="clases" role="dialog" aria-modal="true" aria-labelledby="h-clases" hidden><div class="card">
@@ -337,6 +370,7 @@ window.TALLER_CONFIG = window.TALLER_CONFIG || {
     home: '',                // link of the name / a dónde lleva el nombre
     filePrefix: 'taller',    // saved file name / nombre del archivo guardado
     signature: null,         // { left: 'My school', right: 'example.org' } adds a band under the saved painting
+    intro: true,             // false opens straight on the blank canvas / false abre directo en la tela blanca
     work: null,              // a sculpture standing on the first canvas, see README / una escultura parada sobre la primera tela
     room: '',                // a photo of your wall, lamp at the top centre, for the last shot / una foto de tu pared, con la lámpara arriba al medio
     models: []               // [{ src: 'photo.jpg', alt: 'What it shows' }] reference images, same domain
@@ -348,6 +382,25 @@ window.TALLER_CONFIG = window.TALLER_CONFIG || {
 var TallerI18n = (function () {
     'use strict';
     var EN = {
+        'Firmar': 'Sign',
+        'Video': 'Film', 'Menú': 'Menu', 'Una tuya o una de las que hay.': 'One of yours or one of ours.',
+        'Tu firma': 'Your signature',
+        'Firmá tu obra': 'Sign your work',
+        'Firmá acá con el dedo': 'Sign here with your finger',
+        'O escribila': 'Or type it',
+        'Borrar': 'Clear',
+        'Color de la firma': 'Signature colour',
+        'Negro': 'Black',
+        'Blanco': 'White',
+        'Rojo': 'Red',
+        'Oro': 'Gold',
+        'A la derecha': 'On the right',
+        'A la izquierda': 'On the left',
+        'Firmar y guardar': 'Sign and save',
+        'Guardar sin firma': 'Save unsigned',
+        'Sacar la firma': 'Remove signature',
+        'Firmada': 'Signed',
+        'Primero pintá algo': 'Paint something first',
         'Tela para pintar': 'Canvas to paint on',
         'Deshacer': 'Undo', 'Rehacer': 'Redo', 'Guardar': 'Save',
         'Pintar a partir de una foto': 'Paint from a photo', 'Tela nueva': 'New canvas',
@@ -389,7 +442,6 @@ var TallerI18n = (function () {
         'Ocre amarillo': 'Yellow ochre', 'Rojo cadmio': 'Cadmium red', 'Alizarina': 'Alizarin crimson',
         'Siena tostada': 'Burnt sienna', 'Sombra tostada': 'Burnt umber', 'Azul ultramar': 'Ultramarine blue',
         'Azul cerúleo': 'Cerulean blue', 'Verde viridián': 'Viridian', 'Verde oliva': 'Olive green', 'Negro marfil': 'Ivory black',
-        'Clases, película, tela nueva e idioma': 'Lessons, film, new canvas and language',
         'Clase': 'Lesson',
         'Clases': 'Lessons',
         'Paso': 'Step',
@@ -405,8 +457,6 @@ var TallerI18n = (function () {
         'Aprender con una clase': 'Learn with a lesson',
         'Cinco cuadros, paso a paso. La mano invisible te muestra cada uno.': 'Five paintings, step by step. An invisible hand shows you each one.',
         'Tu nombre': 'Your name',
-        'Tu nombre va en la chapita del último plano.': 'Your name goes on the plaque in the last shot.',
-        'Ver cómo la pintaste': 'Watch how you painted it',
         'Tu cuadro se vuelve a pintar solo y te queda en un video.': 'Your painting paints itself again, and you keep it as a video.',
         'Lino para óleo o papel para pastel.': 'Linen for oil or paper for pastel.',
         'Idioma': 'Language',
@@ -457,9 +507,28 @@ var TallerI18n = (function () {
         "Un fondo de ocre con poca carga, y blanco encima, arriba, para que tenga aire. Difuminalo acostado.": "A ground of ochre with little paint, and white over it at the top, to give it air. Smudge it flat.",
         "Sombra tostada bien cargada. Varillas largas, de abajo hacia arriba, y levantá al final: la punta se afina sola.": "Burnt umber, well loaded. Long rods, from the bottom up, and lift at the end: the tip thins by itself.",
         "Más finas, con ultramar y con siena, cruzando las otras. La pintura se levanta donde se pisan.": "Finer ones, in ultramarine and sienna, crossing the others. The paint rises where they cross.",
-        "Tres filos de blanco, finos, donde pega la luz. Después probá «Al hierro», en el menú.": "Three thin edges of white where the light hits. Then try “Into iron”, in the menu.",
+        "Tres filos de blanco, finos, donde pega la luz. Después tocá «Al hierro».": "Three thin edges of white where the light hits. Then tap “Into iron”.",
     };
     var PT = {
+        'Firmar': 'Assinar',
+        'Video': 'Vídeo', 'Menú': 'Menu', 'Una tuya o una de las que hay.': 'Uma sua ou uma das que há aqui.',
+        'Tu firma': 'Sua assinatura',
+        'Firmá tu obra': 'Assine sua obra',
+        'Firmá acá con el dedo': 'Assine aqui com o dedo',
+        'O escribila': 'Ou escreva',
+        'Borrar': 'Apagar',
+        'Color de la firma': 'Cor da assinatura',
+        'Negro': 'Preto',
+        'Blanco': 'Branco',
+        'Rojo': 'Vermelho',
+        'Oro': 'Ouro',
+        'A la derecha': 'À direita',
+        'A la izquierda': 'À esquerda',
+        'Firmar y guardar': 'Assinar e salvar',
+        'Guardar sin firma': 'Salvar sem assinatura',
+        'Sacar la firma': 'Tirar a assinatura',
+        'Firmada': 'Assinada',
+        'Primero pintá algo': 'Primeiro pinte algo',
         'Tela para pintar': 'Tela para pintar',
         'Deshacer': 'Desfazer',
         'Rehacer': 'Refazer',
@@ -529,7 +598,6 @@ var TallerI18n = (function () {
         'Verde viridián': 'Verde viridian',
         'Verde oliva': 'Verde oliva',
         'Negro marfil': 'Preto marfim',
-        'Clases, película, tela nueva e idioma': 'Aulas, filme, tela nova e idioma',
         'Clase': 'Aula',
         'Clases': 'Aulas',
         'Paso': 'Passo',
@@ -545,8 +613,6 @@ var TallerI18n = (function () {
         'Aprender con una clase': 'Aprender com uma aula',
         'Cinco cuadros, paso a paso. La mano invisible te muestra cada uno.': 'Cinco quadros, passo a passo. A mão invisível mostra cada um.',
         'Tu nombre': 'Seu nome',
-        'Tu nombre va en la chapita del último plano.': 'Seu nome vai na plaquinha da última cena.',
-        'Ver cómo la pintaste': 'Ver como você pintou',
         'Tu cuadro se vuelve a pintar solo y te queda en un video.': 'Seu quadro se pinta de novo sozinho e vira um vídeo para você.',
         'Lino para óleo o papel para pastel.': 'Linho para óleo ou papel para pastel.',
         'Idioma': 'Idioma',
@@ -597,7 +663,7 @@ var TallerI18n = (function () {
         "Un fondo de ocre con poca carga, y blanco encima, arriba, para que tenga aire. Difuminalo acostado.": "Um fundo de ocre com pouca carga, e branco por cima, no alto, para ter ar. Esfume deitado.",
         "Sombra tostada bien cargada. Varillas largas, de abajo hacia arriba, y levantá al final: la punta se afina sola.": "Sombra queimada bem carregada. Varetas longas, de baixo para cima, e levante no fim: a ponta afina sozinha.",
         "Más finas, con ultramar y con siena, cruzando las otras. La pintura se levanta donde se pisan.": "Mais finas, com ultramar e siena, cruzando as outras. A tinta se levanta onde se pisam.",
-        "Tres filos de blanco, finos, donde pega la luz. Después probá «Al hierro», en el menú.": "Três fios de branco, finos, onde a luz bate. Depois experimente «Em ferro», no menu.",
+        "Tres filos de blanco, finos, donde pega la luz. Después tocá «Al hierro».": "Três fios de branco, finos, onde a luz bate. Depois toque em «Em ferro».",
     };
     var TABLES = { en: EN, pt: PT };
     /* ?lang=es en la dirección; después lo que la persona eligió; después config.js; después el navegador */
@@ -4872,7 +4938,7 @@ var TALLER_LESSONS = (function () {
                     demo: rods([[0.36, 1.03, 0.12, 0.30, -0.04], [0.44, 1.03, 0.25, 0.15, -0.02], [0.47, 1.03, 0.41, 0.05, 0.01], [0.53, 1.03, 0.56, 0.09, -0.01], [0.55, 1.03, 0.72, 0.17, 0.02], [0.63, 1.03, 0.92, 0.34, 0.05], [0.39, 1.03, 0.02, 0.56, -0.06], [0.64, 1.03, 1.0, 0.60, 0.05], [0.50, 1.03, 0.33, 0.34, 0.03], [0.51, 1.03, 0.65, 0.31, -0.03]], { taper: true }) },
                 { text: 'Más finas, con ultramar y con siena, cruzando las otras. La pintura se levanta donde se pisan.', tool: 'oleo', color: SIENNA, size: 0.013, load: 1,
                     demo: rods([[0.66, 1.03, 0.22, 0.36, 0.05], [0.34, 1.03, 0.62, 0.20, -0.04], [0.30, 1.03, 0.50, 0.26, -0.03], [0.70, 1.03, 0.36, 0.18, 0.05], [0.42, 1.03, 0.86, 0.46, -0.02], [0.58, 1.03, 0.08, 0.68, -0.02]], { taper: true }).concat(rods([[0.74, 1.03, 0.30, 0.44, 0.04], [0.26, 1.03, 0.70, 0.40, -0.04], [0.46, 1.03, 0.94, 0.70, 0.02], [0.56, 1.03, 0.17, 0.50, 0.01], [0.48, 1.03, 0.79, 0.28, -0.02]], { taper: true, color: ULTRA, size: 0.011 })) },
-                { text: 'Tres filos de blanco, finos, donde pega la luz. Después probá «Al hierro», en el menú.', tool: 'oleo', color: WHITE, size: 0.007, load: 1,
+                { text: 'Tres filos de blanco, finos, donde pega la luz. Después tocá «Al hierro».', tool: 'oleo', color: WHITE, size: 0.007, load: 1,
                     demo: rods([[0.452, 0.72, 0.414, 0.12, 0.004], [0.612, 0.72, 0.716, 0.23, 0.006], [0.300, 0.70, 0.150, 0.39, -0.010]], { taper: true }) }
             ]
         }
@@ -4999,7 +5065,65 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     var pared = null, forge = null;
     if (CONFIG.room) { pared = new Image(); pared.src = CONFIG.room; pared.onload = function () { if (taller) taller.needsPresent = true; }; }
     $('autor').value = store('taller-autor') || '';
-    $('autor').addEventListener('input', function () { store('taller-autor', this.value.trim()); });
+
+    /* ---------- la firma: la persona la dibuja con el dedo o la escribe; va sobre la obra, abajo ---------- */
+    var firma = { trazos: [], tinta: '#14110f', lado: 'der' }, firmada = store('taller-firmada') === '1', capa = $('firma-capa');
+    try { firma = Object.assign(firma, JSON.parse(store('taller-firma') || '{}')); } catch (e) { /* firma nueva */ }
+    function hayFirma() { return !!(firma.trazos.length || $('autor').value.trim()); }
+    function ink(c, trazos, k, dx, dy, grosor, tinta) {
+        c.strokeStyle = c.fillStyle = tinta; c.lineCap = c.lineJoin = 'round';
+        trazos.forEach(function (s) {
+            if (s.length < 2) { c.beginPath(); c.arc(s[0][0] * k + dx, s[0][1] * k + dy, grosor * 0.7, 0, 7); c.fill(); return; }
+            var fino = 1, a = s[0];
+            for (var i = 1; i < s.length; i++) {
+                var b = s[i], paso = Math.hypot(b[0] - a[0], b[1] - a[1]), m = s[i + 1] ? [(b[0] + s[i + 1][0]) / 2, (b[1] + s[i + 1][1]) / 2] : b;
+                var de = i === 1 ? a : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+                fino += (Math.max(0.55, 1.25 - paso * 14) - fino) * 0.35;   // rápido, fino; despacio, cargado
+                c.lineWidth = grosor * fino;
+                c.beginPath(); c.moveTo(de[0] * k + dx, de[1] * k + dy); c.quadraticCurveTo(b[0] * k + dx, b[1] * k + dy, m[0] * k + dx, m[1] * k + dy); c.stroke();
+                a = b;
+            }
+        });
+    }
+    function drawFirma(c, w, h) {
+        if (!firmada || !hayFirma()) return;
+        var lado = Math.min(w, h), mx = w * 0.045, my = h * 0.04, maxW = w * 0.34, maxH = lado * 0.11, der = firma.lado !== 'izq';
+        var tinta = taller && taller.iron && firma.tinta === '#14110f' ? '#ddd3c2' : firma.tinta;
+        c.save();
+        if (firma.trazos.length) {
+            var x0 = 9, y0 = 9, x1 = -9, y1 = -9;
+            firma.trazos.forEach(function (s) { s.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); });
+            var k = Math.min(maxW / Math.max(0.05, x1 - x0), maxH / Math.max(0.05, y1 - y0));
+            ink(c, firma.trazos, k, (der ? w - mx - (x1 - x0) * k : mx) - x0 * k, h - my - y1 * k, Math.max(1.2, lado * 0.0052), tinta);
+        } else {
+            var n = $('autor').value.trim(), px = lado * 0.06;
+            c.font = 'italic 400 ' + px + 'px Fraunces, Georgia, serif';
+            px *= Math.min(1, w * 0.5 / c.measureText(n).width);
+            c.font = 'italic 400 ' + px.toFixed(1) + 'px Fraunces, Georgia, serif';
+            c.fillStyle = tinta; c.textBaseline = 'alphabetic'; c.textAlign = der ? 'right' : 'left';
+            c.fillText(n, der ? w - mx : mx, h - my);
+        }
+        c.restore();
+    }
+    function showFirma() {
+        var on = firmada && hayFirma() && !!taller;
+        capa.hidden = !on;
+        $('firmar').classList.toggle('puesta', on);
+        if (!on) return;
+        var r = taller.cssRect, st = stage.getBoundingClientRect(), k = Math.min(2, window.devicePixelRatio || 1);
+        // de cerca se dibuja solo lo que entra en pantalla
+        capa.style.left = st.left + 'px'; capa.style.top = st.top + 'px'; capa.style.width = st.width + 'px'; capa.style.height = st.height + 'px';
+        capa.width = Math.round(st.width * k); capa.height = Math.round(st.height * k);
+        var c = capa.getContext('2d');
+        c.setTransform(k, 0, 0, k, (r.left - st.left) * k, (r.top - st.top) * k);
+        drawFirma(c, r.width, r.height);
+    }
+    function sign(on) { firmada = on; store('taller-firmada', on ? '1' : ''); showFirma(); }
+    /* la franja de abajo lleva el nombre de quien pintó */
+    function band() {
+        var s = CONFIG.signature, n = $('autor').value.trim();
+        return s && firmada && n ? { left: n + ' · ' + s.left, right: s.right } : s;
+    }
     /* mientras la tela está vacía, los espejos ven la sala; trazo a trazo, ven la pintura */
     var mira = { x: 0, y: 0 };
     function bare() { return taller.iron ? 0 : Math.max(0, 1 - taller.currentOps().filter(function (o) { return o.p; }).length / 4); }
@@ -5038,6 +5162,8 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         if (taller) taller.layout(false);
     }
 
+    function barra() { var no = !taller || !taller.canReplay(); ['ver-pelicula', 'al-hierro'].forEach(function (id) { $(id).classList.toggle('vacia', no); }); }
+    function vacia() { if (taller.canReplay()) return false; toast(t('Primero pintá algo')); return true; }
     var calco = $('calco'), flota = $('flota'), ring = $('ring'), rect = null;
     var ui = {
         stageRect: function () { placeStage(); var r = stage.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; },
@@ -5047,11 +5173,12 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
             calco.style.width = r.width + 'px'; calco.style.height = r.height + 'px';
             flota.style.top = (r.top + 8) + 'px';
             drawIron();
+            showFirma();
         },
         onGround: function (g) { showWork(!!(g.work && WORK)); },
-        onHistory: function (u, r) { $('deshacer').disabled = !u; $('rehacer').disabled = !r; },
+        onHistory: function (u, r) { $('deshacer').disabled = !u; $('rehacer').disabled = !r; barra(); },
         onStroke: function () { if (flota.classList.contains('big')) flota.classList.remove('big'); },
-        onChange: function () { saveSoon(); },
+        onChange: function () { saveSoon(); barra(); },
         onZoom: function (z) {
             $('lupa').hidden = z === 1;
             $('lupa-z').textContent = z.toFixed(1).replace('.', TallerI18n.lang === 'en' ? '.' : ',') + '×';
@@ -5139,6 +5266,8 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     function start(returning) {
     window.__taller = taller;
     showWork(!!(taller.ground.work && WORK));
+    if (!returning) sign(false); else showFirma();
+    barra();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { taller.layout(false); });
 
     /* ---------- paleta ---------- */
@@ -5273,7 +5402,6 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
 
     /* ---------- más: clases, película, tela nueva, idioma ---------- */
     $('abrir-mas').addEventListener('click', function () {
-        $('ver-pelicula').disabled = $('al-hierro').disabled = !taller.canReplay();
         open('mas');
     });
     $('cerrar-mas').addEventListener('click', function () { close('mas'); });
@@ -5297,6 +5425,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     document.querySelectorAll('#nueva .opt').forEach(function (o) {
         o.addEventListener('click', function () {
             taller.newCanvas(o.dataset.ground);
+            sign(false); sinFirma = false;
             close('nueva');
             showTool(o.dataset.ground === 'papel' ? 'pastel' : 'oleo');
             saveSoon();
@@ -5389,16 +5518,20 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         setTimeout(function () { URL.revokeObjectURL(url); }, 8000);
         toast(t('Guardada en Descargas'));
     }
+    var sinFirma = false, alFirmar = null;
     $('guardar').addEventListener('click', function () {
         if (busy || taller.film) return;
+        if (!firmada && !sinFirma && !forge && taller.canReplay()) { openFirma(true); return; }
         busy = true;
         var done = function () { busy = false; };
         try {
-            var cnv = taller.exportCanvas(CONFIG.signature, working ? function (c, w, h) {
+            var cnv = taller.exportCanvas(band(), function (c, w, h) {
+                if (!working) { drawFirma(c, w, h); return; }
                 var from = document.createElement('canvas'), all = { x: 0, y: 0, w: w, h: h };
                 from.width = w; from.height = h; from.getContext('2d').drawImage(c.canvas, 0, 0);
                 TallerWork.draw(c, WORK, all, from, all, litNow());
-            } : null), name = fileName();
+                drawFirma(c, w, h);
+            }), name = fileName();
             var job = guardarEnWeb(dataUrlBlob(cnv.toDataURL('image/png')), name);
             Promise.resolve(job).catch(function () { toast(t('No se pudo preparar la imagen')); }).then(done);
         } catch (e) {
@@ -5406,6 +5539,63 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
             done();
         }
     });
+    /* ---------- firmar ---------- */
+    var pad = $('firma-pad'), draft = null, trazo = null;
+    function paintPad() {
+        var r = pad.getBoundingClientRect(), k = Math.min(2, window.devicePixelRatio || 1), c = pad.getContext('2d'), n = $('autor').value.trim();
+        pad.width = Math.round(r.width * k); pad.height = Math.round(r.height * k);
+        ink(c, draft.trazos, pad.width, 0, 0, 2.6 * k, draft.tinta);
+        if (!draft.trazos.length && n) {
+            var px = 44 * k;
+            c.font = 'italic 400 ' + px + 'px Fraunces, Georgia, serif'; px *= Math.min(1, pad.width * 0.84 / c.measureText(n).width);
+            c.font = 'italic 400 ' + px + 'px Fraunces, Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = draft.tinta;
+            c.fillText(n, pad.width / 2, pad.height / 2);
+        }
+        var clara = draft.tinta === '#f4efe4' || draft.tinta === '#c4a24a';
+        pad.parentNode.classList.toggle('oscuro', clara);
+        $('firma-hint').hidden = !!(draft.trazos.length || n);
+        $('firma-borrar').hidden = !draft.trazos.length;
+        $('firma-ok').disabled = !draft.trazos.length && !n;
+        $('firma-ok').style.opacity = $('firma-ok').disabled ? '.4' : '1';
+        document.querySelectorAll('[data-tinta]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tinta === draft.tinta ? 'true' : 'false'); });
+        $('firma-lado-t').textContent = t(draft.lado === 'izq' ? 'A la izquierda' : 'A la derecha');
+    }
+    document.querySelectorAll('[data-tinta]').forEach(function (b) { b.style.background = b.dataset.tinta; b.addEventListener('click', function () { draft.tinta = b.dataset.tinta; paintPad(); }); });
+    function openFirma(paraGuardar) {
+        alFirmar = paraGuardar;
+        draft = { trazos: firma.trazos.slice(), tinta: firma.tinta, lado: firma.lado };
+        $('firma-ok').textContent = t(paraGuardar ? 'Firmar y guardar' : 'Firmar');
+        $('firma-no').textContent = t(paraGuardar ? 'Guardar sin firma' : firmada ? 'Sacar la firma' : 'Seguir pintando');
+        open('firma');
+        paintPad();
+    }
+    $('firmar').addEventListener('click', function () { openFirma(false); });
+    function padPoint(e) { var r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width]; }
+    pad.addEventListener('pointerdown', function (e) { e.preventDefault(); document.activeElement.blur(); try { pad.setPointerCapture(e.pointerId); } catch (err) { /* sigue igual */ } trazo = [padPoint(e)]; draft.trazos.push(trazo); paintPad(); });
+    pad.addEventListener('pointermove', function (e) {
+        if (!trazo) return;
+        (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(function (q) {
+            var p = padPoint(q), l = trazo[trazo.length - 1];
+            if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.004) trazo.push(p.map(function (v) { return Math.round(v * 1e4) / 1e4; }));
+        });
+        paintPad();
+    });
+    ['pointerup', 'pointercancel'].forEach(function (n) { pad.addEventListener(n, function () { trazo = null; }); });
+    $('autor').addEventListener('input', function () { store('taller-autor', this.value.trim()); if (draft) paintPad(); });
+    $('firma-borrar').addEventListener('click', function () { draft.trazos = []; paintPad(); });
+    $('firma-lado').addEventListener('click', function () { draft.lado = draft.lado === 'izq' ? 'der' : 'izq'; paintPad(); });
+    $('firma-ok').addEventListener('click', function () {
+        firma = draft;
+        store('taller-firma', JSON.stringify(firma));
+        sign(true);
+        close('firma');
+        if (alFirmar) $('guardar').click(); else toast(t('Firmada'));
+    });
+    $('firma-no').addEventListener('click', function () {
+        close('firma');
+        if (alFirmar) { sinFirma = true; $('guardar').click(); } else if (firmada) sign(false);
+    });
+
     $('cerrar-resultado').addEventListener('click', function () { close('resultado'); });
 
     /* ---------- la película: el cuadro se vuelve a pintar solo y queda en un video ---------- */
@@ -5416,7 +5606,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     }
     function Camera(type) {
         var c = taller.cssRect, k = Math.min(taller.dpr, 1080 / Math.max(c.width, c.height)), even = function (n) { return Math.max(2, Math.round(n / 2) * 2); };
-        var out = document.createElement('canvas'), x, rec, parts = [], self = this, sig = CONFIG.signature, ph, bh;
+        var out = document.createElement('canvas'), x, rec, parts = [], self = this, sig = band(), ph, bh;
         out.width = even(c.width * Math.max(1, k)); ph = even(c.height * Math.max(1, k));
         bh = sig ? even(Taller.bandHeight(out.width)) : 0;
         out.height = ph + bh;
@@ -5435,6 +5625,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         this.hang = function () {
             var art = document.createElement('canvas'), w = out.width, h = ph, from = performance.now();
             art.width = w; art.height = h; art.getContext('2d').drawImage(out, 0, 0, w, h, 0, 0, w, h);
+            drawFirma(art.getContext('2d'), w, h);
             return new Promise(function (ok) {
                 (function step() {
                     var s = (performance.now() - from) / 1000, k = Math.max(0, Math.min(1, (s - 0.7) / 1.9));
@@ -5449,7 +5640,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     }
     function endFilm() { document.body.classList.remove('mirando'); $('cine').hidden = true; behind.forEach(function (e) { e.inert = false; }); }
     $('ver-pelicula').addEventListener('click', function () {
-        close('mas');
+        if (vacia()) return;
         if (clase && !clase.hidden) endLesson();
         var type = videoType(), cam = null;
         document.body.classList.add('mirando');
@@ -5484,7 +5675,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     }
     function onPoint(e) { if (e.pointerType === 'mouse' || e.buttons) tilt(e.clientX / window.innerWidth * 2 - 1, 1 - e.clientY / window.innerHeight * 2); }
     $('al-hierro').addEventListener('click', function () {
-        close('mas');
+        if (vacia()) return;
         if (clase && !clase.hidden) endLesson();
         taller.zoomReset();
         document.body.classList.add('mirando');
@@ -5562,6 +5753,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         store('taller-welcome', '1');
         if (taller.dirty) toast(t('Tela nueva. La anterior vuelve con Deshacer'));
         taller.newCanvas(L.ground);
+        sign(false); sinFirma = false;
         lesson = { L: L, i: 0 };
         showStep();
         saveSoon();
@@ -5617,7 +5809,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     document.addEventListener('keydown', function (e) {
         var m = document.querySelector('.modal:not([hidden])'), k = e.key.toLowerCase(), cmd = e.ctrlKey || e.metaKey;
         if (k === 'escape') {
-            if (m) { if (CLOSERS[m.id]) $(CLOSERS[m.id]).click(); }
+            if (m) { if (m.id === 'firma') close('firma'); else if (CLOSERS[m.id]) $(CLOSERS[m.id]).click(); }
             else if (forge) $('forja-volver').click();
             else if (taller.film) taller.stopFilm();
             else if (taller.picking) picking(false);
@@ -5655,7 +5847,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         taller.setGround('obra');
         taller.needsRedraw = true;
         store('taller-welcome', '1');
-    } else if (!store('taller-welcome')) {
+    } else if (CONFIG.intro !== false && !store('taller-welcome')) {
         open('intro');
         if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { greeting = true; taller.playDemo(DEMO); }
     }
