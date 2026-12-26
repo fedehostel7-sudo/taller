@@ -25,6 +25,7 @@ It was made by a sculptor, Federico Rodríguez Páez, for people who have never 
 - **Linen or paper**, undo and redo, pencil pressure, two-finger zoom and an eyedropper.
 - **The canvas waits for you:** close the page, come back, and the painting is where you left it, relief included.
 - **Paint from a photo**, beside the canvas or faintly over it, to trace. The photo stays on your device.
+- **Sign your work** with a finger or by typing your name. The signature stays in the picture and in the film.
 - **Saves a PNG**, to Photos on a phone and to Downloads on a computer.
 - **English, Spanish and Portuguese**, chosen from the browser or from the menu.
 

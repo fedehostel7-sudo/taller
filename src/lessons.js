@@ -91,7 +91,7 @@ var TALLER_LESSONS = (function () {
                     demo: rods([[0.36, 1.03, 0.12, 0.30, -0.04], [0.44, 1.03, 0.25, 0.15, -0.02], [0.47, 1.03, 0.41, 0.05, 0.01], [0.53, 1.03, 0.56, 0.09, -0.01], [0.55, 1.03, 0.72, 0.17, 0.02], [0.63, 1.03, 0.92, 0.34, 0.05], [0.39, 1.03, 0.02, 0.56, -0.06], [0.64, 1.03, 1.0, 0.60, 0.05], [0.50, 1.03, 0.33, 0.34, 0.03], [0.51, 1.03, 0.65, 0.31, -0.03]], { taper: true }) },
                 { text: 'Más finas, con ultramar y con siena, cruzando las otras. La pintura se levanta donde se pisan.', tool: 'oleo', color: SIENNA, size: 0.013, load: 1,
                     demo: rods([[0.66, 1.03, 0.22, 0.36, 0.05], [0.34, 1.03, 0.62, 0.20, -0.04], [0.30, 1.03, 0.50, 0.26, -0.03], [0.70, 1.03, 0.36, 0.18, 0.05], [0.42, 1.03, 0.86, 0.46, -0.02], [0.58, 1.03, 0.08, 0.68, -0.02]], { taper: true }).concat(rods([[0.74, 1.03, 0.30, 0.44, 0.04], [0.26, 1.03, 0.70, 0.40, -0.04], [0.46, 1.03, 0.94, 0.70, 0.02], [0.56, 1.03, 0.17, 0.50, 0.01], [0.48, 1.03, 0.79, 0.28, -0.02]], { taper: true, color: ULTRA, size: 0.011 })) },
-                { text: 'Tres filos de blanco, finos, donde pega la luz. Después probá «Al hierro», en el menú.', tool: 'oleo', color: WHITE, size: 0.007, load: 1,
+                { text: 'Tres filos de blanco, finos, donde pega la luz. Después tocá «Al hierro».', tool: 'oleo', color: WHITE, size: 0.007, load: 1,
                     demo: rods([[0.452, 0.72, 0.414, 0.12, 0.004], [0.612, 0.72, 0.716, 0.23, 0.006], [0.300, 0.70, 0.150, 0.39, -0.010]], { taper: true }) }
             ]
         }

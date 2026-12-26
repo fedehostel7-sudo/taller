@@ -25,6 +25,7 @@ Lo hizo un escultor, Federico Rodríguez Páez, para quien nunca agarró un pinc
 - **Lino o papel**, deshacer y rehacer, presión del lápiz, acercar con dos dedos y gotero.
 - **La tela te espera:** cerrás la página, volvés y el cuadro está donde lo dejaste, con su relieve.
 - **Pintar a partir de una foto**, al lado o transparente sobre la tela, para calcar. La foto no sale de tu aparato.
+- **Firmá tu obra** con el dedo o escribiendo tu nombre. La firma queda en el cuadro y en la película.
 - **Guarda un PNG**, en Fotos o en Descargas.
 - **Castellano, inglés y portugués**, según el navegador o desde el menú.
 

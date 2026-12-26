@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.1
+
+- `intro: false` opens straight on the blank canvas.
+
+## 2.2.0
+
+- **Sign your work.** Draw a signature with your finger or type your name, pick the ink and the corner. It stays in the saved picture, on the last shot of the film and on the band below. Save offers it the first time; saving unsigned is one tap.
+- **Built for the thumb.** Sign, into iron, save, film and menu are a labelled bar at the bottom of the screen; undo and redo stay on top. Dialogs open from the bottom edge on phones.
+
 ## 2.1.0
 
 - **A sculpture on the canvas.** Set `work` in the configuration and the first screen is your piece, standing on blank linen, with no instructions. The paint goes behind it and its mirrors reflect what you paint. It is also in the saved picture and in the film.

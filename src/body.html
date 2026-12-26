@@ -10,10 +10,6 @@
   <div class="acts">
     <button class="ib" id="deshacer" aria-label="Deshacer" disabled><svg viewBox="0 0 24 24"><path d="M8.5 13.5 4 9l4.5-4.5"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
     <button class="ib" id="rehacer" aria-label="Rehacer" disabled><svg viewBox="0 0 24 24"><path d="M15.5 13.5 20 9l-4.5-4.5"/><path d="M20 9H10a5.5 5.5 0 0 0 0 11h3"/></svg></button>
-    <span class="sep" aria-hidden="true"></span>
-    <button class="ib" id="abrir-modelo" aria-label="Pintar a partir de una foto"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17"/><rect x="6.5" y="6.5" width="11" height="11"/><path d="M6.5 15.5l3.2-3.4 2.3 2.3 2-2 3.5 3.6"/></svg></button>
-    <button class="ib" id="abrir-mas" aria-label="Clases, película, tela nueva e idioma"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
-    <button class="save" id="guardar">Guardar</button>
   </div>
 </div></header>
 
@@ -27,6 +23,7 @@
 <img id="calco" alt="">
 <canvas id="hierro" aria-hidden="true" hidden></canvas>
 <canvas id="espejos" aria-hidden="true" hidden></canvas>
+<canvas id="firma-capa" aria-hidden="true" hidden></canvas>
 <a id="rotulo" target="_blank" rel="noopener" hidden><b></b><span></span></a>
 <div id="ring" aria-hidden="true"></div>
 <div id="flota"><img alt="Modelo"><button class="x" id="cerrar-flota" aria-label="Quitar el modelo"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
@@ -52,6 +49,13 @@
     <div class="sl" id="sl-presion" hidden><label for="r-presion">Presión</label><input type="range" id="r-presion" min="0.15" max="1" step="0.01"></div>
     <div class="sl" id="sl-fuerza" hidden><label for="r-fuerza">Fuerza</label><input type="range" id="r-fuerza" min="0" max="1" step="0.01"></div>
   </div>
+  <div class="barra" role="group" aria-label="Tu obra">
+    <button id="firmar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.5h18"/><path d="M4 15.5c2.2-6 5-10.8 6.6-10 1.7.9-3.8 9.7-1.7 10 1.6.2 2.4-3.4 3.6-3.2 1 .2 0 2.8 1.3 3 1.1.2 1.6-1.6 2.6-1.5.900.1.8 1.3 3.6 1.2"/></svg><span>Firmar</span></button>
+    <button id="al-hierro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 7v10l-8 4.500L4 17V7z"/><path d="M4 7l8 4.500L20 7M12 11.500v10"/></svg><span>Al hierro</span></button>
+    <button id="guardar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.500M4.500 16v4h15v-4"/></svg><span>Guardar</span></button>
+    <button id="ver-pelicula"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.7 15 12l-4.8 3.300z"/></svg><span>Video</span></button>
+    <button id="abrir-mas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menú</span></button>
+  </div>
 </div></section>
 
 <div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="h-intro" hidden><div class="card">
@@ -63,19 +67,28 @@
 </div></div>
 
 <div class="modal" id="mas" role="dialog" aria-modal="true" aria-labelledby="h-mas" hidden><div class="card">
-  <h2 id="h-mas">Taller</h2>
+  <h2 id="h-mas">Menú</h2>
   <div class="lista">
-    <button id="abrir-clases"><b>Clases</b><span>Cinco cuadros, paso a paso. La mano invisible te muestra cada uno.</span></button>
-    <div class="cinta"><button id="ver-pelicula"><b>Ver cómo la pintaste</b><span>Tu cuadro se vuelve a pintar solo y te queda en un video.</span></button>
-      <label><span>Tu nombre va en la chapita del último plano.</span><input id="autor" type="text" maxlength="40" autocomplete="name" placeholder="Tu nombre"></label></div>
-    <button id="al-hierro"><b>Al hierro</b><span>Tu pintura se vuelve hierro: soldadura, óxido y espejo. Inclinalo y se mueve la luz.</span></button>
     <button id="abrir-nueva"><b>Tela nueva</b><span>Lino para óleo o papel para pastel.</span></button>
+    <button id="abrir-modelo"><b>Pintar a partir de una foto</b><span>Una tuya o una de las que hay.</span></button>
+    <button id="abrir-clases"><b>Clases</b><span>Cinco cuadros, paso a paso. La mano invisible te muestra cada uno.</span></button>
   </div>
   <div class="idiomas" role="group" aria-label="Idioma"><button lang="es">Español</button><button lang="en">English</button><button lang="pt">Português</button></div>
   <p class="small">Tu cuadro queda guardado en este aparato. Ni la pintura ni las fotos se suben a ningún lado.</p>
   <p class="small teclas">Teclado: 1, 2 y 3 cambian el material; [ y ] el tamaño; I el gotero; 0 muestra la tela entera. La rueda acerca.</p>
   <p class="small">Motor de óleo: Fluid Paint, de David Li (licencia MIT).</p>
   <button class="btn ghost" id="cerrar-mas">Seguir pintando</button>
+</div></div>
+
+<div class="modal" id="firma" role="dialog" aria-modal="true" aria-labelledby="h-firma" hidden><div class="card">
+  <div class="eyebrow">Tu firma</div>
+  <h2 id="h-firma">Firmá tu obra</h2>
+  <div class="pad"><canvas id="firma-pad" aria-label="Firmá acá con el dedo"></canvas><span id="firma-hint">Firmá acá con el dedo</span><button id="firma-borrar">Borrar</button></div>
+  <label class="nombre"><span>O escribila</span><input id="autor" type="text" maxlength="40" autocomplete="name" placeholder="Tu nombre"></label>
+  <div class="tintas" role="group" aria-label="Color de la firma"><button data-tinta="#14110f" aria-label="Negro"></button><button data-tinta="#f4efe4" aria-label="Blanco"></button><button data-tinta="#b3231d" aria-label="Rojo"></button><button data-tinta="#c4a24a" aria-label="Oro"></button>
+    <button class="lado" id="firma-lado"><span id="firma-lado-t">A la derecha</span></button></div>
+  <button class="btn" id="firma-ok">Firmar</button>
+  <button class="btn ghost" id="firma-no">Seguir pintando</button>
 </div></div>
 
 <div class="modal" id="clases" role="dialog" aria-modal="true" aria-labelledby="h-clases" hidden><div class="card">
