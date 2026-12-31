@@ -70,6 +70,7 @@
   <h2 id="h-mas">Menú</h2>
   <div class="lista">
     <button id="abrir-nueva"><b>Tela nueva</b><span>Lino para óleo o papel para pastel.</span></button>
+    <button id="volver-anterior" hidden><b>El cuadro anterior</b><span>El que estaba antes de la tela nueva. El de ahora queda guardado en su lugar.</span></button>
     <button id="abrir-modelo"><b>Pintar a partir de una foto</b><span>Una tuya o una de las que hay.</span></button>
     <button id="abrir-clases"><b>Clases</b><span>Cinco cuadros, paso a paso. La mano invisible te muestra cada uno.</span></button>
   </div>
@@ -136,7 +137,7 @@
 
 <div class="modal" id="cambiar-cuadro" role="dialog" aria-modal="true" aria-labelledby="h-cambiar" hidden><div class="card">
   <h2 id="h-cambiar">¿Seguir con el cuadro guardado?</h2>
-  <p>Empezar la clase abre una tela nueva. Si querés conservar tu cuadro, guardalo primero.</p>
+  <p>Empezar la clase abre una tela nueva. Tu cuadro queda en el Menú, en «El cuadro anterior».</p>
   <button class="btn" id="seguir-cuadro">Seguir pintando</button>
   <button class="btn ghost" id="iniciar-clase">Empezar la clase</button>
 </div></div>
@@ -145,7 +146,7 @@
   <div class="eyebrow">Taller</div>
   <h2 id="h-sinsoporte">Este navegador no puede mover la pintura</h2>
   <p>El taller necesita gráficos de punto flotante (WebGL). Probá con Safari o Chrome actualizados, en el teléfono o en la computadora.</p>
-  <a class="btn" id="trazo-alternativo" href="aula/index.html?modo=trazo">Seguir en Aula con trazo simple</a>
+  <a class="btn" id="trazo-alternativo" hidden>Seguir en Aula con trazo simple</a>
 </div></div>
 
 <div class="toast" id="toast" role="status"></div>

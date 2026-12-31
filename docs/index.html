@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Taller: oil and pastel in the browser</title>
 <meta name="description" content="A free painting studio that runs in the browser: wet oil that mixes like pigment, dry pastel on paper grain, smudging, pencil pressure.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0a09'/%3E%3Cpath d='M7 21C6 12 14 6 22 9c6 3 4 13-3 15-6 1-11 1-12-3z' fill='%23c6a24a'/%3E%3C/svg%3E">
 <style>
 /* Un taller de noche: pared oscura, una luz de galería sobre la tela. Negro y oro del sitio.
    Diseño de un solo tono, oscuro a propósito: la tela es lo único claro. */
@@ -206,7 +207,7 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
   .pal{flex-wrap:wrap;overflow:visible}
   .sw{width:38px;height:38px}.sw svg{width:28px;height:28px}
   .sliders{grid-template-columns:minmax(0,1fr);gap:0}
-  .sl{grid-template-columns:70px 1fr;align-items:center}
+  .sl{grid-template-columns:90px 1fr;column-gap:8px;align-items:center}
   #clase{right:264px}
   #clase .in{grid-template-columns:1fr auto;align-items:center;column-gap:12px;padding:6px 44px 6px 14px}
   #clase p{font-size:14px;line-height:1.25}
@@ -253,6 +254,14 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
 }
 
 #estado-guardado[data-storage="unavailable"]{color:var(--gold2);font-weight:600}
+#trazo-alternativo[hidden],.lista button[hidden]{display:none}
+.toast.largo{white-space:normal;width:min(88vw,400px);text-align:center;line-height:1.35}
+/* On a phone every colour is in sight, in two rows. */
+@media (orientation:portrait) and (max-width:559px){
+  .pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;overflow:visible;padding:0 0 4px;min-height:84px;align-content:start}
+  .sw{width:auto;height:40px}.sw svg{width:31px;height:31px}
+  .dock .in{gap:6px}
+}
 </style>
 </head>
 <body>
@@ -328,6 +337,7 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
   <h2 id="h-mas">Menú</h2>
   <div class="lista">
     <button id="abrir-nueva"><b>Tela nueva</b><span>Lino para óleo o papel para pastel.</span></button>
+    <button id="volver-anterior" hidden><b>El cuadro anterior</b><span>El que estaba antes de la tela nueva. El de ahora queda guardado en su lugar.</span></button>
     <button id="abrir-modelo"><b>Pintar a partir de una foto</b><span>Una tuya o una de las que hay.</span></button>
     <button id="abrir-clases"><b>Clases</b><span>Cinco cuadros, paso a paso. La mano invisible te muestra cada uno.</span></button>
   </div>
@@ -394,7 +404,7 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
 
 <div class="modal" id="cambiar-cuadro" role="dialog" aria-modal="true" aria-labelledby="h-cambiar" hidden><div class="card">
   <h2 id="h-cambiar">¿Seguir con el cuadro guardado?</h2>
-  <p>Empezar la clase abre una tela nueva. Si querés conservar tu cuadro, guardalo primero.</p>
+  <p>Empezar la clase abre una tela nueva. Tu cuadro queda en el Menú, en «El cuadro anterior».</p>
   <button class="btn" id="seguir-cuadro">Seguir pintando</button>
   <button class="btn ghost" id="iniciar-clase">Empezar la clase</button>
 </div></div>
@@ -403,7 +413,7 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
   <div class="eyebrow">Taller</div>
   <h2 id="h-sinsoporte">Este navegador no puede mover la pintura</h2>
   <p>El taller necesita gráficos de punto flotante (WebGL). Probá con Safari o Chrome actualizados, en el teléfono o en la computadora.</p>
-  <a class="btn" id="trazo-alternativo" href="aula/index.html?modo=trazo">Seguir en Aula con trazo simple</a>
+  <a class="btn" id="trazo-alternativo" hidden>Seguir en Aula con trazo simple</a>
 </div></div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -420,6 +430,7 @@ window.TALLER_CONFIG = window.TALLER_CONFIG || {
     signature: null,         // { left: 'My school', right: 'example.org' } adds a band under the saved painting
     intro: true,             // false opens straight on the blank canvas / false abre directo en la tela blanca
     work: null,              // a sculpture standing on the first canvas, see README / una escultura parada sobre la primera tela
+    simple: '',              // link offered when the device has no WebGL / enlace que se ofrece si el aparato no tiene WebGL
     room: '',                // a photo of your wall, lamp at the top centre, for the last shot / una foto de tu pared, con la lámpara arriba al medio
     models: []               // [{ src: 'photo.jpg', alt: 'What it shows' }] reference images, same domain
     // lessons: [...]        // your own lessons instead of the five; same shape as src/lessons.js / tus propias clases
@@ -432,7 +443,12 @@ var TallerI18n = (function () {
     var EN = {
         'Este navegador no pudo guardar tu cuadro. Descargá un PNG antes de salir.': 'The browser could not save your painting. Download a PNG before leaving.',
         '¿Seguir con el cuadro guardado?': 'Continue your saved painting?',
-        'Empezar la clase abre una tela nueva. Si querés conservar tu cuadro, guardalo primero.': 'Starting a lesson opens a new canvas. Save your work first if you want to keep it.',
+        'Empezar la clase abre una tela nueva. Tu cuadro queda en el Menú, en «El cuadro anterior».': 'Starting a lesson opens a new canvas. Your painting stays in the Menu, under “The previous painting”.',
+        'El cuadro anterior': 'The previous painting',
+        'El que estaba antes de la tela nueva. El de ahora queda guardado en su lugar.': 'The one before the new canvas. The current one is kept in its place.',
+        'Tu cuadro anterior está en el Menú': 'Your previous painting is in the Menu',
+        'Un dedo pinta. Dos acercan la tela.': 'One finger paints. Two zoom in.',
+        'Pintá con el mouse. La rueda acerca la tela.': 'Paint with the mouse. The wheel zooms in.',
         'Empezar la clase': 'Start the lesson',
         'Seguir en Aula con trazo simple': 'Draw with a simple brush in Aula (Spanish)',
         'Firmar': 'Sign',
@@ -565,7 +581,12 @@ var TallerI18n = (function () {
     var PT = {
         'Este navegador no pudo guardar tu cuadro. Descargá un PNG antes de salir.': 'O navegador não conseguiu salvar o quadro. Baixe um PNG antes de sair.',
         '¿Seguir con el cuadro guardado?': 'Continuar o quadro salvo?',
-        'Empezar la clase abre una tela nueva. Si querés conservar tu cuadro, guardalo primero.': 'A aula começa com uma tela nova. Salve seu quadro primeiro se quiser guardá-lo.',
+        'Empezar la clase abre una tela nueva. Tu cuadro queda en el Menú, en «El cuadro anterior».': 'A aula começa com uma tela nova. Seu quadro fica no Menu, em “O quadro anterior”.',
+        'El cuadro anterior': 'O quadro anterior',
+        'El que estaba antes de la tela nueva. El de ahora queda guardado en su lugar.': 'O que estava antes da tela nova. O atual fica guardado no lugar dele.',
+        'Tu cuadro anterior está en el Menú': 'Seu quadro anterior está no Menu',
+        'Un dedo pinta. Dos acercan la tela.': 'Um dedo pinta. Dois aproximam a tela.',
+        'Pintá con el mouse. La rueda acerca la tela.': 'Pinte com o mouse. A roda aproxima a tela.',
         'Empezar la clase': 'Começar a aula',
         'Seguir en Aula con trazo simple': 'Desenhar com traço simples na aula (em espanhol)',
         'Firmar': 'Assinar',
@@ -2916,7 +2937,9 @@ var Simulator = (function () {
 
     var PRESSURE_JACOBI_ITERATIONS = 2;
 
-    var FRAMES_TO_SIMULATE = 60; //how many frames to simulate the area induced by each splat for
+    var FRAMES_TO_SIMULATE = 60; //how many frames to simulate the area induced by each splat for, at most
+    var STILL = 0.005; //Taller: an area rests once its velocity has decayed to this fraction. What is left moves the paint less than 0.02 texels
+    var FLOW_MARGIN = 20; //Taller: texels around the bristles where the wet paint may still flow
 
     var SPLAT_PADDING = 4.5; //approximately sqrt(BRISTLE_LENGTH * BRISTLE_LENGTH - BRUSH_HEIGHT * BRUSH_HEIGHT)
     var SPEED_PADDING = 1.1;
@@ -3164,6 +3187,15 @@ var Simulator = (function () {
         //we start in canvas space
         var area = new Rectangle(brush.positionX - brushPadding, brush.positionY - brushPadding, brushPadding * 2, brushPadding * 2);
         
+        //Taller: bristles that stray too far do not paint (see splat.vert), so only their real reach is simulated
+        if (brush.reach) {
+            var near = brush.reach + splatRadius + Math.ceil(brush.getFilteredSpeed() * SPEED_PADDING) + FLOW_MARGIN * paintingRectangle.width / this.resolutionWidth;
+            var backX = -(brush.headingX || 0) * brush.trail, backY = -(brush.headingY || 0) * brush.trail;
+            area.intersectRectangle(new Rectangle(
+                brush.positionX + Math.min(0, backX) - near, brush.positionY + Math.min(0, backY) - near,
+                Math.abs(backX) + near * 2, Math.abs(backY) + near * 2));
+        }
+
         //transform into simulation space
         area.translate(-paintingRectangle.left, -paintingRectangle.bottom);
         area.scale(this.resolutionWidth / paintingRectangle.width, this.resolutionHeight / paintingRectangle.height);
@@ -3396,9 +3428,9 @@ var Simulator = (function () {
         this.frameNumber += 1;
 
         //remove all of the splat areas we no longer need to simulate
-        var i = this.splatAreas.length;
+        var i = this.splatAreas.length, frames = Math.min(FRAMES_TO_SIMULATE, Math.ceil(Math.log(STILL) / Math.log(this.fluidity)));
         while (i--) {
-            if (this.frameNumber - this.splatAreas[i].frameNumber > FRAMES_TO_SIMULATE) {
+            if (this.frameNumber - this.splatAreas[i].frameNumber > frames) {
                 this.splatAreas.splice(i, 1);
             }
         }
@@ -3446,10 +3478,12 @@ var Taller = (function () {
 
     var NORMAL_SCALE = 7.0, ROUGHNESS = 0.075, F0 = 0.05, SPECULAR_SCALE = 0.5, DIFFUSE_SCALE = 0.15;
     var LIGHT = [0, 1, 1];
-    var HISTORY = 6;
+    var HISTORY_MIN = 7, HISTORY_MAX = 21, HISTORY_BYTES = 96e6;   // pasos para deshacer: los que entren en unos 96 MB
+    var EXPORT_SIDE = 2400;   // lado largo de la obra guardada: veinte centímetros impresos a 300 puntos por pulgada
     var SETTLE = 62;          // cuadros que la pintura sigue viva después de la última pincelada
     var HEIGHT_MAX = 32;      // cuerpo máximo de la pintura que entra en el archivo guardado
     var MAX_ZOOM = 6;
+    var COPY_ROWS = 64;       // filas que se leen por cuadro al guardar
     var MAX_POINTS = 400000;  // largo máximo de la película (números guardados)
 
     var GROUNDS = {
@@ -3616,12 +3650,8 @@ var Taller = (function () {
         this.brush.setBristleCount(MAX_BRISTLES);
 
         this.snapshots = [];
-        for (var i = 0; i < HISTORY; i++) {
-            var tex = wgl.buildTexture(wgl.RGBA, FRP_GL.paintType, this.simW, this.simH, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.LINEAR, wgl.LINEAR);
-            wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, tex, 0);
-            wgl.clear(wgl.createClearState().bindFramebuffer(this.framebuffer), wgl.COLOR_BUFFER_BIT);
-            this.snapshots.push(tex);
-        }
+        // las copias se arman a medida que se pinta, así una visita corta no ocupa memoria de más
+        this.history = Math.max(HISTORY_MIN, Math.min(HISTORY_MAX, Math.floor(HISTORY_BYTES / (this.simW * this.simH * (FRP_GL.paintType === wgl.FLOAT ? 16 : 8)))));
         this.idles = [];         // cuánto se había asentado la pintura en cada paso
         this.grounds = [];       // soporte de cada paso de la historia
         this.ops = [];           // la película: cada pincelada, cuadro por cuadro
@@ -3658,6 +3688,8 @@ var Taller = (function () {
         this.pastelLast = null;
         this.pastelPrev = null;
         this.pastelMoved = false;
+        this.path = [];          // por dónde pasó el dedo desde el último cuadro
+        this.dirtyArea = null;   // la parte de la tela que cambió desde el último cuadro
         this.needsRedraw = true;
         this.needsPresent = true;
 
@@ -3790,7 +3822,8 @@ var Taller = (function () {
         this.brushX = p.x; this.brushY = p.y;
         this.soft = !this.film || !!this.film.soft;
         this.travel = this.dwell = this.headX = this.headY = 0;
-        this.lastX = this.aimX = p.x; this.lastY = this.aimY = p.y;
+        this.path = [];
+        this.lastX = p.x; this.lastY = p.y;
         this.painting = true;
         this.dirty = true;
         this.pastelLast = this.smudgeLast = null;
@@ -3824,7 +3857,7 @@ var Taller = (function () {
                 this.smudgeLast = p;
             }
         }
-        if (this.tool === 'oleo' && !this.film) { this.aimX = p.x; this.aimY = p.y; } else { this.brushX = p.x; this.brushY = p.y; }
+        if (this.tool === 'oleo' && !this.film) { this.path.push([p.x, p.y]); } else { this.brushX = p.x; this.brushY = p.y; }
         return used;
     };
 
@@ -3879,12 +3912,14 @@ var Taller = (function () {
         this.ops.pop();
         this.op = null;
         this.settledAt(this.idles[this.snapshotIndex]);
+        // acercar no es pintar: lo que se podía rehacer se sigue pudiendo
+        if (this.before) { this.undoing = this.before.undoing; this.maxRedoIndex = this.before.max; this.redoOps = this.before.ops; }
         this.needsRedraw = true;
         if (this.ui.onHistory) this.ui.onHistory(this.canUndo(), this.canRedo());
     };
 
     Taller.prototype.bindEvents = function () {
-        var self = this, c = this.canvas, touches = {}, pinch = null, penAt = 0;
+        var self = this, c = this.canvas, touches = {}, pinch = null, penAt = 0, start = null, strayed = false;
         function pinchState() {
             var k = Object.keys(touches), a = touches[k[0]], b = touches[k[1]];
             return { d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -3899,8 +3934,9 @@ var Taller = (function () {
             }
             if (e.pointerType === 'touch') {
                 if (Date.now() - penAt < 500 || penAt === Infinity) return;
+                if (e.isPrimary && self.pointerId === null) { touches = {}; pinch = null; }   // un dedo que se fue sin avisar no traba la tela
                 touches[e.pointerId] = { x: e.clientX, y: e.clientY };
-                if (Object.keys(touches).length === 2 && (!self.painting || Date.now() - self.strokeStart < 300)) {
+                if (Object.keys(touches).length === 2 && (!self.painting || Date.now() - self.strokeStart < 300 || !strayed)) {
                     self.cancelStroke();
                     self.pointerId = null;
                     pinch = pinchState();
@@ -3916,8 +3952,11 @@ var Taller = (function () {
             try { c.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
             self.penActive = e.pointerType === 'pen';
             self.pressure = self.penActive ? (e.pressure || 0.5) : 0.5;
+            self.before = { undoing: self.undoing, max: self.maxRedoIndex, ops: self.redoOps };
             self.saveSnapshot();
             self.strokeStart = Date.now();
+            start = { x: e.clientX, y: e.clientY };
+            strayed = false;   // un dedo apoyado que todavía no se movió puede ser el primero de dos
             self.beginStroke(p);
             self.startOp();
             if (self.ui.onStroke) self.ui.onStroke();
@@ -3947,7 +3986,8 @@ var Taller = (function () {
             }
             if (e.pointerId !== self.pointerId) return;
             e.preventDefault();
-            var events = (e.getCoalescedEvents && self.tool !== 'oleo') ? e.getCoalescedEvents() : [e];
+            if (!strayed && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 9) strayed = true;
+            var events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
             if (!events || !events.length) events = [e];
             for (var i = 0; i < events.length; i++) {
                 if (self.penActive && events[i].pressure) self.pressure = events[i].pressure;
@@ -3959,11 +3999,7 @@ var Taller = (function () {
             delete touches[e.pointerId];
             if (pinch) { if (!Object.keys(touches).length) pinch = null; return; }
             if (e.pointerId !== self.pointerId) return;
-            self.pointerId = null;
-            if (self.op && self.op.q) self.op.q.push(self.moves);
-            self.endStroke();
-            self.op = null;
-            if (self.ui.onChange) self.ui.onChange();
+            self.finishStroke();
         };
         c.addEventListener('pointerup', end);
         c.addEventListener('pointercancel', end);
@@ -3982,6 +4018,38 @@ var Taller = (function () {
         }, { passive: false });
     };
 
+    /* Levantar el dedo, o que la página se vaya a mitad de una pincelada: lo pintado hasta ahí vale. */
+    Taller.prototype.finishStroke = function () {
+        if (this.pointerId === null) return;
+        this.pointerId = null;
+        if (this.painting && this.tool === 'oleo' && this.path.length && !this.lost) this.followPath(Math.min(4, Math.max(1, Math.ceil(this.pathLength() / (this.size * this.dpr * 1.5)))));
+        if (this.op && this.op.q) this.op.q.push(this.moves);
+        this.endStroke();
+        this.op = null;
+        if (this.ui.onChange) this.ui.onChange();
+    };
+
+    Taller.prototype.pathLength = function () {
+        for (var i = 0, x = this.brushX, y = this.brushY, L = 0; i < this.path.length; i++) { L += Math.hypot(this.path[i][0] - x, this.path[i][1] - y); x = this.path[i][0]; y = this.path[i][1]; }
+        return L;
+    };
+    /* El pincel recorre el camino del dedo, no la recta entre dos cuadros: en un teléfono lento las curvas siguen siendo curvas. */
+    Taller.prototype.followPath = function (steps) {
+        var pts = [[this.brushX, this.brushY]].concat(this.path), total = this.pathLength(), i = 1, gone = 0, n, want, d;
+        this.path = [];
+        for (n = 1; n <= steps; n++) {
+            want = total * n / steps;
+            while (i < pts.length - 1 && gone + (d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])) < want) { gone += d; i += 1; }
+            if (pts.length > 1) {
+                d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+                d = n === steps || d === 0 ? 1 : Math.min(1, (want - gone) / d);
+                this.brushX = pts[i][0] * d + pts[i - 1][0] * (1 - d);
+                this.brushY = pts[i][1] * d + pts[i - 1][1] * (1 - d);
+            }
+            this.advance();
+        }
+    };
+
     /* gotero: el pigmento que hay en ese punto de la tela */
     Taller.prototype.colorAt = function (p) {
         var q = this.toCanvas(p);
@@ -3994,7 +4062,7 @@ var Taller = (function () {
 
     /* La pintura es de punto flotante y no todos los teléfonos la dejan leer: se parte en dos imágenes
        comunes, byte alto (part 0) y byte bajo (part 1). */
-    Taller.prototype.packed = function (part, x, y, w, h) {
+    Taller.prototype.packTexture = function (part) {
         var tex = wgl.buildTexture(wgl.RGBA, wgl.UNSIGNED_BYTE, this.simW, this.simH, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.NEAREST, wgl.NEAREST);
         wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, tex, 0);
         var st = wgl.createDrawState()
@@ -4006,19 +4074,41 @@ var Taller = (function () {
             .uniform1f('u_heightMax', HEIGHT_MAX)
             .vertexAttribPointer(this.quad, 0, 2, wgl.FLOAT, wgl.FALSE, 0, 0);
         wgl.drawArrays(st, wgl.TRIANGLE_STRIP, 0, 4);
-        var px = new Uint8Array(w * h * 4);
+        return tex;
+    };
+    Taller.prototype.readTexture = function (tex, x, y, w, h, px) {
+        wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, tex, 0);
         wgl.readPixels(wgl.createReadState().bindFramebuffer(this.framebuffer), x, y, w, h, wgl.RGBA, wgl.UNSIGNED_BYTE, px);
         wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, this.canvasTexture, 0);
+        return px;
+    };
+    Taller.prototype.packed = function (part, x, y, w, h) {
+        var tex = this.packTexture(part), px = this.readTexture(tex, x, y, w, h, new Uint8Array(w * h * 4));
         wgl.deleteTexture(tex);
         return px;
     };
 
-    Taller.prototype.serialize = function () {
+    /* La copia para guardar. Sale entera de una vez con rest(), o de a franjas con step(), para que guardar no frene la mano:
+       la tela se congela en la placa de video al empezar y se puede seguir pintando mientras se lee. */
+    Taller.prototype.copyJob = function () {
+        var self = this, w = this.simW, h = this.simH, tex = [this.packTexture(0), this.packTexture(1)], part = 0, y = 0;
+        var d = { v: 1, w: w, h: h, gs: this.groundScale, ground: this.groundName, hi: new Uint8Array(w * h * 4), lo: new Uint8Array(w * h * 4), ops: this.ops.slice() };
+        function step(rows) {
+            var n = Math.min(rows, h - y);
+            self.readTexture(tex[part], 0, y, w, n, (part ? d.lo : d.hi).subarray(y * w * 4, (y + n) * w * 4));
+            y += n;
+            if (y < h) return null;
+            wgl.deleteTexture(tex[part]);
+            part += 1; y = 0;
+            return part === 2 ? d : null;
+        }
         return {
-            v: 1, w: this.simW, h: this.simH, gs: this.groundScale, ground: this.groundName,
-            hi: this.packed(0, 0, 0, this.simW, this.simH), lo: this.packed(1, 0, 0, this.simW, this.simH), ops: this.ops.slice()
+            step: function () { return step(COPY_ROWS); },
+            rest: function () { var r = null; while (!r) r = step(h); return r; },
+            drop: function () { for (; part < 2; part++) wgl.deleteTexture(tex[part]); }
         };
     };
+    Taller.prototype.serialize = function () { return this.copyJob().rest(); };
 
     Taller.prototype.restore = function (d) {
         var self = this, n = d.w * d.h * 4;
@@ -4113,9 +4203,9 @@ var Taller = (function () {
                 .vertexAttribPointer(this.quad, 0, 2, wgl.FLOAT, wgl.FALSE, 0, 0);
             wgl.drawArrays(st, wgl.TRIANGLE_STRIP, 0, 4);
             this.copyRegion(paint, temp, bx, by, bw, bh);
+            this.touchArea(bx, by, bw, bh);
         }
         this.smudgeQueue.length = 0;
-        this.needsRedraw = true;
     };
 
     Taller.prototype.drawPastel = function () {
@@ -4154,8 +4244,18 @@ var Taller = (function () {
                 wgl.drawArrays(base, wgl.TRIANGLE_STRIP, 0, 4);
             }
         }
+        for (i = 0; i < this.pastelQueue.length; i++) {
+            s = this.pastelQueue[i];
+            var pad = radius * 1.3 * 1.5 + 2, ax = (Math.min(s[0], s[2]) - r.left) * k - pad, ay = (Math.min(s[1], s[3]) - r.bottom) * k - pad;
+            this.touchArea(ax, ay, Math.abs(s[2] - s[0]) * k + 2 * pad, Math.abs(s[3] - s[1]) * k + 2 * pad);
+        }
         this.pastelQueue.length = 0;
-        this.needsRedraw = true;
+    };
+
+    /* Anota qué parte de la tela cambió, en texeles: en cada cuadro se vuelve a iluminar solo eso y no la tela entera. */
+    Taller.prototype.touchArea = function (x, y, w, h) {
+        var a = new Rectangle(x, y, w, h);
+        if (this.dirtyArea) this.dirtyArea.includeRectangle(a); else this.dirtyArea = a;
     };
 
     /* ---------- cuadro por cuadro ---------- */
@@ -4184,7 +4284,16 @@ var Taller = (function () {
         if (this.painting && this.op && this.op.q) { this.op.q.push(this.moves); this.moves = 0; }
         this.drawPastel();
         this.drawSmudge();
-        if (this.simulator.simulate()) this.needsRedraw = true;
+        if (this.simulator.splatAreas.length) {
+            var area = this.simulator.getSimulationArea();
+            this.touchArea(area.left, area.bottom, area.width, area.height);
+            if (this.lastArea) this.touchArea(this.lastArea.left, this.lastArea.bottom, this.lastArea.width, this.lastArea.height);   // la que salió del área también cambió: el motor alterna dos texturas
+            this.lastArea = area;
+            this.simulator.simulate();
+        } else if (this.lastArea) {
+            this.touchArea(this.lastArea.left, this.lastArea.bottom, this.lastArea.width, this.lastArea.height);
+            this.lastArea = null;
+        }
         if (!this.painting) this.idle += 1;
     };
 
@@ -4206,23 +4315,16 @@ var Taller = (function () {
 
     Taller.prototype.update = function () {
         if (this.lost) return;
-        var steps = this.steps(), n, fx, fy;
+        var steps = this.steps(), n;
         if (!steps) return;
         if (this.film) {
             for (n = this.film.speed * steps; n > 0 && this.film; n--) { this.stepFilm(); this.advance(); }
         } else {
-            fx = this.brushX; fy = this.brushY;
-            for (n = 1; n <= steps; n++) {
-                if (this.painting && this.tool === 'oleo') {
-                    this.brushX = fx + (this.aimX - fx) * n / steps;
-                    this.brushY = fy + (this.aimY - fy) * n / steps;
-                }
-                this.advance();
-            }
+            this.followPath(steps);
         }
         var brushLive = this.tool === 'oleo' && this.brushInitialized && this.painting && !this.picking;   // al levantar, el aro alcanza
 
-        if (this.needsRedraw) {
+        if (this.needsRedraw || this.dirtyArea) {
             this.renderPainting();
             this.needsPresent = true;
         }
@@ -4276,7 +4378,15 @@ var Taller = (function () {
         var r = this.paintingRectangle;
         wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, this.canvasTexture, 0);
         var clip = r.clone().intersectRectangle(new Rectangle(0, 0, this.canvas.width, this.canvas.height));
-        if (clip.getArea() <= 0) { this.needsRedraw = false; return; }
+        var part = this.needsRedraw || this.iron ? null : this.dirtyArea, kx = r.width / this.simW, ky = r.height / this.simH;
+        this.dirtyArea = null;
+        this.needsRedraw = false;
+        // tres texeles de margen: la luz de cada punto depende de sus vecinos
+        if (part) {
+            var x0 = Math.floor(r.left + (part.left - 3) * kx), y0 = Math.floor(r.bottom + (part.bottom - 3) * ky);
+            clip.intersectRectangle(new Rectangle(x0, y0, Math.ceil((part.width + 6) * kx) + 2, Math.ceil((part.height + 6) * ky) + 2));
+        }
+        if (clip.width <= 0 || clip.height <= 0) return;
         var st = wgl.createDrawState()
             .bindFramebuffer(this.framebuffer)
             .vertexAttribPointer(this.quad, this.paintingProgram.getAttribLocation('a_position'), 2, wgl.FLOAT, false, 0, 0)
@@ -4292,7 +4402,6 @@ var Taller = (function () {
                 .bindFramebuffer(this.framebuffer)
                 .viewport(clip.left, clip.bottom, clip.width, clip.height), false, r.left, r.bottom, r.width, r.height), wgl.TRIANGLE_STRIP, 0, 4);
         }
-        this.needsRedraw = false;
     };
 
     /* ---------- al hierro ---------- */
@@ -4545,13 +4654,14 @@ var Taller = (function () {
     /* ---------- deshacer ---------- */
 
     Taller.prototype.saveSnapshot = function () {
-        if (this.snapshotIndex === HISTORY) {
+        if (this.snapshotIndex === this.history) {
             this.snapshots.push(this.snapshots.shift());
             this.grounds.shift();
             this.idles.shift();
             this.snapshotIndex -= 1;
         }
         this.undoing = false;
+        if (!this.snapshots[this.snapshotIndex]) this.snapshots[this.snapshotIndex] = wgl.buildTexture(wgl.RGBA, FRP_GL.paintType, this.simW, this.simH, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.LINEAR, wgl.LINEAR);
         this.simulator.copyPaintTexture(this.snapshots[this.snapshotIndex]);
         this.grounds[this.snapshotIndex] = this.groundName;
         this.idles[this.snapshotIndex] = this.idle;
@@ -4606,7 +4716,7 @@ var Taller = (function () {
         this.setGround(groundName);
         this.redoOps = [];
         // la película de la obra anterior solo hace falta mientras se pueda volver a ella
-        for (var i = this.ops.length - HISTORY; i > 0; i--) if (this.ops[i].t === 'tela') { this.ops = this.ops.slice(i); break; }
+        for (var i = this.ops.length - this.history; i > 0; i--) if (this.ops[i].t === 'tela') { this.ops = this.ops.slice(i); break; }
         this.ops.push({ t: 'tela', ground: this.groundName });
         this.zoomReset();
         this.dirty = false;
@@ -4650,7 +4760,9 @@ var Taller = (function () {
     Taller.drawBand = drawBand;
 
     Taller.prototype.exportCanvas = function (band, over) {
-        var w = this.simW, h = this.simH;
+        // la luz y la trama se calculan de nuevo a mayor tamaño; no es la foto de la pantalla estirada
+        var k = Math.max(1, Math.min(4, EXPORT_SIDE / Math.max(this.simW, this.simH), wgl.getParameter(wgl.MAX_TEXTURE_SIZE) / Math.max(this.simW, this.simH)));
+        var w = Math.round(this.simW * k), h = Math.round(this.simH * k);
         var tex = wgl.buildTexture(wgl.RGBA, wgl.UNSIGNED_BYTE, w, h, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.NEAREST, wgl.NEAREST);
         var fb = wgl.createFramebuffer();
         wgl.framebufferTexture2D(fb, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, tex, 0);
@@ -5114,13 +5226,14 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     }
 
     var pickDone = null, toastT = null;
-    function toast(msg) {
+    function toast(msg, ms) {
         var t = $('toast');
         t.textContent = msg;
+        t.classList.toggle('largo', !!ms);
         t.style.bottom = (dock.offsetHeight + 14) + 'px';
         t.classList.add('on');
         clearTimeout(toastT);
-        toastT = setTimeout(function () { t.classList.remove('on'); }, 2400);
+        toastT = setTimeout(function () { t.classList.remove('on'); }, ms || 2400);
     }
     function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } return null; }
 
@@ -5264,7 +5377,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         },
         onGround: function (g) { showWork(!!(g.work && WORK)); },
         onHistory: function (u, r) { $('deshacer').disabled = !u; $('rehacer').disabled = !r; barra(); },
-        onStroke: function () { if (flota.classList.contains('big')) flota.classList.remove('big'); },
+        onStroke: function () { if (hinting) { hinting = false; store('taller-pista', '1'); $('toast').classList.remove('on'); } if (flota.classList.contains('big')) flota.classList.remove('big'); },
         onChange: function () { saveSoon(); barra(); },
         onZoom: function (z) {
             $('lupa').hidden = z === 1;
@@ -5295,41 +5408,48 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
 
     /* ---------- arranque del motor ---------- */
     var canvas = $('gl');
-    // The project includes the classroom next to the studio. In a single-file
-    // download the two HTML files may also be kept together.
-    if (location.protocol === 'file:' && (location.pathname.endsWith('/Taller.html') || location.pathname.endsWith('/Taller-Estudio.html'))) {
-        $('trazo-alternativo').href = 'Del-metal-al-cuadro.html?modo=trazo';
-    }
+    if (CONFIG.simple) { $('trazo-alternativo').href = CONFIG.simple; $('trazo-alternativo').hidden = false; }
     wgl = WrappedGL.create(canvas, { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
     if (!wgl || !Taller.setupFormats(wgl)) {
         $('sinsoporte').hidden = false;
         dock.style.display = 'none';
         document.querySelectorAll('.top,#gl').forEach(function (e) { e.inert = true; });
-        $('trazo-alternativo').focus({preventScroll:true});
+        if (CONFIG.simple) $('trazo-alternativo').focus({ preventScroll: true });
         return;
     }
 
     /* ---------- la tela queda guardada en este aparato y vuelve al abrir ---------- */
+    /* La base queda abierta: cuando la página se está yendo no hay tiempo de abrirla de nuevo. */
     var DB = {
+        db: null,
         open: function () {
             return new Promise(function (ok, no) {
                 var q = indexedDB.open('taller', 1);
                 q.onupgradeneeded = function () { q.result.createObjectStore('tela'); };
-                q.onsuccess = function () { ok(q.result); };
+                q.onsuccess = function () {
+                    DB.db = q.result;
+                    DB.db.onclose = DB.db.onversionchange = function () { try { this.close(); } catch (e) { /* ya estaba */ } DB.db = null; };
+                    ok(DB.db);
+                };
                 q.onerror = q.onblocked = function () { no(q.error); };
             });
         },
-        run: function (mode, fn) {
-            return DB.open().then(function (db) {
-                return new Promise(function (ok, no) {
-                    var tx = db.transaction('tela', mode), q = fn(tx.objectStore('tela'));
-                    tx.oncomplete = function () { db.close(); ok(q.result); };
-                    tx.onerror = tx.onabort = function () { db.close(); no(tx.error); };
-                });
+        ask: function (db, mode, fn) {
+            return new Promise(function (ok, no) {
+                var tx = db.transaction('tela', mode), q = fn(tx.objectStore('tela'));
+                tx.oncomplete = function () { ok(q.result); };
+                tx.onerror = tx.onabort = function () { no(tx.error); };
+                if (mode === 'readwrite' && tx.commit) tx.commit();
             });
         },
-        load: function () { return DB.run('readonly', function (st) { return st.get('actual'); }); },
-        save: function (d) { return DB.run('readwrite', function (st) { return st.put(d, 'actual'); }); }
+        run: function (mode, fn) {
+            // iOS corta la conexión cuando la página estuvo atrás: se abre otra y se prueba una vez más
+            if (!DB.db) return DB.open().then(function (db) { return DB.ask(db, mode, fn); });
+            return DB.ask(DB.db, mode, fn).catch(function () { DB.db = null; return DB.open().then(function (db) { return DB.ask(db, mode, fn); }); });
+        },
+        load: function (key) { return DB.run('readonly', function (st) { return st.get(key || 'actual'); }); },
+        save: function (d, key) { return DB.run('readwrite', function (st) { return st.put(d, key || 'actual'); }); },
+        swap: function (now, before) { return DB.run('readwrite', function (st) { if (before) st.put(before, 'anterior'); else st.delete('anterior'); return st.put(now, 'actual'); }); }
     };
     var taller = null, saveT = null, filming = null, lesson = null;
     var storageWarningShown = false;
@@ -5340,28 +5460,108 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         where.dataset.storage = ok ? 'available' : 'unavailable';
         if (ok) storageWarningShown = false;
         else if (!storageWarningShown && taller && taller.canReplay()) {
-            toast(t(msg));
+            toast(t(msg), 8000);
             storageWarningShown = true;
         }
     }
-    function saveNow() {
-        clearTimeout(saveT); saveT = null;
-        if (!taller || taller.lost || wgl.gl.isContextLost()) return;
-        if (taller.film || taller.painting) return saveSoon();
-        try {
-            var copy = taller.serialize();
-            // una lectura vacía de un cuadro pintado es una falla del aparato: no se guarda encima del bueno
-            if (wgl.gl.isContextLost() || (taller.canReplay() && !copy.hi.some(Boolean) && !copy.lo.some(Boolean))) { storageNotice(false); return; }
-            DB.save(copy).then(function () { storageNotice(true); }, function () { storageNotice(false); });
-        } catch (e) { storageNotice(false); }
+    /* Nada se guarda hasta saber qué había: un teléfono lento no puede pisar el cuadro de ayer con una tela vacía. */
+    var known = false, leaving = false, job = null, dirtySince = 0, kept = false;
+    function put(copy) {
+        // una lectura vacía de un cuadro pintado es una falla del aparato: no se guarda encima del bueno
+        if (wgl.gl.isContextLost() || (copy.ops.some(function (o) { return o.p; }) && taller.canReplay() && !copy.hi.some(Boolean) && !copy.lo.some(Boolean))) { storageNotice(false); return; }
+        var slow = setTimeout(function () { storageNotice(false); }, 8000);   // hay navegadores que no contestan ni sí ni no
+        DB.save(copy).then(function () {
+            clearTimeout(slow);
+            storageNotice(true);
+            // que el navegador no borre el cuadro para hacer lugar; Firefox lo preguntaría con un cartel
+            if (!kept && navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) { kept = true; navigator.storage.persist().catch(function () { /* queda como estaba */ }); }
+        }, function () { clearTimeout(slow); storageNotice(false); });
     }
-    function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveNow, 1600); }
-    document.addEventListener('visibilitychange', function () { if (document.hidden && saveT) saveNow(); });
+    function saveNow(whole) {
+        clearTimeout(saveT); saveT = null;
+        if (!taller || leaving || taller.lost || wgl.gl.isContextLost()) return;
+        if (!known || taller.film || taller.painting) return saveSoon();
+        try {
+            if (job) job.drop();
+            var mine = job = taller.copyJob(), since = performance.now();
+            dirtySince = 0;
+            if (whole === true) { job = null; put(mine.rest()); return; }
+            // de a franjas y sin apuro: mientras la mano pinta, espera; si no para nunca, sigue igual
+            wgl.gl.flush();
+            requestAnimationFrame(function slice() {
+                if (job !== mine) return;
+                if (taller.lost || wgl.gl.isContextLost()) { job = null; return; }
+                try {
+                    var copy = null, from = performance.now();
+                    if (!taller.painting || from - since > 6000) do copy = mine.step(); while (!copy && performance.now() - from < 5);
+                    if (copy) { job = null; put(copy); } else requestAnimationFrame(slice);
+                } catch (e) { job = null; storageNotice(false); }
+            });
+        } catch (e) { job = null; storageNotice(false); }
+    }
+    /* Se guarda cuando la mano descansa y, si no descansa, igual cada cinco segundos. */
+    function saveSoon() {
+        var now = performance.now();
+        if (!dirtySince) dirtySince = now;
+        clearTimeout(saveT);
+        saveT = setTimeout(saveNow, now - dirtySince > 5000 ? 60 : 900);
+    }
+    function goodbye() {
+        if (!taller || leaving || taller.lost) return;
+        if (taller.painting && !taller.film) taller.finishStroke();
+        if (saveT) saveNow(true);
+        else if (job) { var j = job; job = null; try { put(j.rest()); } catch (e) { storageNotice(false); } }
+    }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) goodbye(); });
+    window.addEventListener('pagehide', goodbye);
+
+    /* El cuadro que estaba antes de una tela nueva no se pierde al cerrar: queda uno, y se vuelve desde el menú. */
+    function showPrevious() { $('volver-anterior').hidden = false; }
+    function keepPrevious() {
+        if (!taller.canReplay()) return;
+        try { DB.save(taller.serialize(), 'anterior').then(showPrevious, function () { storageNotice(false); }); } catch (e) { storageNotice(false); }
+    }
+    $('volver-anterior').addEventListener('click', function () {
+        if (!taller || leaving || taller.film) return;
+        DB.load('anterior').then(function (old) {
+            if (!old) { $('volver-anterior').hidden = true; return; }
+            leaving = true;
+            clearTimeout(saveT);
+            return DB.swap(old, taller.canReplay() ? taller.serialize() : null).then(function () { location.reload(); });
+        }).catch(function () { leaving = false; storageNotice(false); });
+    });
 
     var first = new Promise(function (ok) {
-        setTimeout(function () { ok(null); }, 2500);
-        try { DB.load().then(ok, function () { storageNotice(false); ok(null); }); } catch (e) { storageNotice(false); ok(null); }
+        var gaveUp = false;
+        setTimeout(function () { gaveUp = true; ok(null); }, 2500);
+        setTimeout(function () { known = true; }, 20000);
+        function none() { known = true; storageNotice(false); ok(null); }
+        try {
+            DB.load().then(function (saved) {
+                if (gaveUp && saved) late(saved);
+                known = true;
+                ok(saved);
+            }, none);
+            DB.load('anterior').then(function (old) { if (old) showPrevious(); }, function () { /* sin cuadro anterior */ });
+        } catch (e) { none(); }
     });
+    /* El cuadro guardado llegó cuando la tela ya estaba abierta. */
+    function late(saved) {
+        if (taller && !taller.canReplay() && !taller.film && taller.restore(saved)) {
+            if (saved.gs) taller.groundScale = saved.gs;
+            showWork(!!(taller.ground.work && WORK)); showFirma(); barra();
+            toast(t('Tu cuadro, donde lo dejaste'));
+            return;
+        }
+        DB.save(saved, 'anterior').then(function () { showPrevious(); toast(t('Tu cuadro anterior está en el Menú'), 6000); }, function () { storageNotice(false); });
+    }
+    /* Cómo se usa, una sola vez y sin decir qué pintar. Se va con la primera pincelada. */
+    var hinting = false;
+    function hint() {
+        if (store('taller-pista') || taller.canReplay()) return;
+        hinting = true;
+        toast(t(window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'Un dedo pinta. Dos acercan la tela.' : 'Pintá con el mouse. La rueda acerca la tela.'), 9000);
+    }
     first.then(function (saved) {
         try { taller = new Taller(canvas, FRP_SHADERS, ui, saved || null); } catch (e) {
             if (!saved) throw e;
@@ -5402,7 +5602,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     pickDone = function (ryb) {
         picking(false);
         if (!ryb) return;
-        choose(null, ryb, 'Color propio', 'Mezcla');
+        chooseOwn(ryb);
         if (tool === 'difuminar') showTool('oleo');
     };
     pal.appendChild(gota);
@@ -5432,9 +5632,31 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     more.innerHTML = '<svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="' + dabPath(41, 14.5) + '" fill="none" stroke="rgba(226,197,126,.75)" stroke-width="1" stroke-dasharray="2.2 2.4"/><path d="M0 -6v12M-6 0h12" stroke="#E2C57E" stroke-width="1.3" stroke-linecap="round"/></svg><input type="color" aria-label="' + t('Otro color') + '" value="#8a5a9c">';
     pal.appendChild(more);
     more.querySelector('input').addEventListener('input', function (e) {
-        var ryb = Taller.rgbToRyb(hexToRgb(e.target.value));
-        choose(null, ryb, 'Color propio', 'Mezcla');
+        chooseOwn(Taller.rgbToRyb(hexToRgb(e.target.value)));
     });
+    /* el último color propio queda en la paleta, también en la próxima visita */
+    var mine = document.createElement('button'), mineRyb = null;
+    mine.className = 'sw';
+    mine.id = 'color-propio';
+    mine.hidden = true;
+    mine.setAttribute('aria-pressed', 'false');
+    mine.setAttribute('aria-label', t('Color propio'));
+    mine.addEventListener('click', function () { choose(mine, mineRyb, 'Color propio', 'Mezcla'); });
+    pal.appendChild(mine);
+    function ownColour(ryb) {
+        mineRyb = ryb;
+        mine.innerHTML = '<svg viewBox="-20 -20 40 40" aria-hidden="true">' + dabSvg(47, cssOf(ryb)) + '</svg>';
+        mine.hidden = false;
+    }
+    function chooseOwn(ryb) {
+        ownColour(ryb);
+        store('taller-color', JSON.stringify(ryb));
+        choose(mine, ryb, 'Color propio', 'Mezcla');
+    }
+    try {
+        var was = JSON.parse(store('taller-color') || 'null');
+        if (Array.isArray(was) && was.length === 3 && was.every(function (v) { return v >= 0 && v <= 1; })) ownColour(was);
+    } catch (e) { /* sin color guardado */ }
 
     /* ---------- material y deslizadores ---------- */
     function setRange(r, v) { r.value = v; r.dispatchEvent(new Event('input')); }
@@ -5550,6 +5772,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     $('cancelar-nueva').addEventListener('click', function () { close('nueva'); });
     document.querySelectorAll('#nueva .opt').forEach(function (o) {
         o.addEventListener('click', function () {
+            keepPrevious();
             taller.newCanvas(o.dataset.ground);
             sign(false); sinFirma = false;
             close('nueva');
@@ -5894,6 +6117,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         closeAll();
         store('taller-welcome', '1');
         if (taller.dirty) toast(t('Tela nueva. La anterior vuelve con Deshacer'));
+        keepPrevious();
         taller.newCanvas(L.ground);
         sign(false); sinFirma = false;
         lesson = { L: L, i: 0 };
@@ -5976,7 +6200,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         if (greeting) { greeting = false; taller.stopFilm(); taller.clearAll(); }
         store('taller-welcome', '1');
     }
-    $('empezar').addEventListener('click', function () { welcomeOff(); close('intro'); });
+    $('empezar').addEventListener('click', function () { welcomeOff(); close('intro'); hint(); });
     $('intro-clases').addEventListener('click', function () { welcomeOff(); open('clases'); });
     var wanted = new URLSearchParams(location.search).get('lesson') || new URLSearchParams(location.search).get('clase');
     var direct = LESSONS.filter(function (L) { return L.id === wanted; })[0];
@@ -6003,7 +6227,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     } else if (CONFIG.intro !== false && !store('taller-welcome')) {
         open('intro');
         if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { greeting = true; taller.playDemo(DEMO); }
-    }
+    } else hint();
 
     window.__tallerUI = { DEMO: DEMO, PALETA: PALETA, saveNow: saveNow };
     window.addEventListener('resize', placeStage);

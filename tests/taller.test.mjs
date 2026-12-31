@@ -28,7 +28,7 @@ test('any screen colour finds a valid pigment', () => {
 
 test('the page is self-contained and keeps the licence', () => {
     const html = build();
-    assert.ok(!/<script[^>]+src=|<link[^>]+href=/.test(html), 'no external files');
+    assert.ok(!/<script[^>]+src=|<link[^>]+href="(?!data:)/.test(html), 'no external files');
     assert.match(html, /Copyright \(c\) 2017 David Li/);
     assert.match(html, /Copyright \(c\) 2026 Federico Rodríguez Páez/);
 });

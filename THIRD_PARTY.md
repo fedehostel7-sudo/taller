@@ -5,7 +5,7 @@
 | Files | State |
 |---|---|
 | `src/engine/wrappedgl.js`, `utilities.js`, `rectangle.js` | Original, plus a one-line header |
-| `src/engine/brush.js`, `simulator.js` | Modified: texture formats chosen per device, and fixed bristles in `brush.js` |
+| `src/engine/brush.js`, `simulator.js` | Modified: texture formats chosen per device, fixed bristles in `brush.js`, and in `simulator.js` only the wet part of the canvas is simulated |
 | Shaders `painting.frag`, `splat.vert` | Modified |
 | Shaders `_noise.glsl`, `pastel.*`, `room.frag`, `smudge.frag`, `pack.frag`, `unpack.frag` | New in this project |
 | The other shaders in `src/shaders.js` | Original |
