@@ -4,7 +4,7 @@
 
 **An oil and pastel studio that opens in the browser. Free, for anyone.**
 
-[**Paint now**](https://federicorodriguezpaez.com/taller/) · [Español](README.es.md) · [Put it on your site](#put-it-on-your-own-site) · [Montepilatus](#where-it-comes-from)
+[**Paint now**](https://fedehostel7-sudo.github.io/pleamar/taller.html) · [Español](README.es.md) · [Put it on your site](#put-it-on-your-own-site) · [Montepilatus](#where-it-comes-from)
 
 ![Painting a sunset over the sea in Taller](docs/demo.gif)
 
@@ -14,6 +14,8 @@ Open the page on a phone or a computer and paint: no account, no install, and yo
 
 It was made by a sculptor, Federico Rodríguez Páez, for people who have never held a brush and for those who teach them. A school, a library or a museum can put it on its own site with one file. It has been online since October 2026.
 
+This page describes version 2.3.0. The studio at federicorodriguezpaez.com still runs 2.2.1.
+
 ## What it does
 
 - **Five lessons**, from mixing a green to a sunset. An invisible hand shows each stroke on your canvas, then hands it over to you.
@@ -22,11 +24,11 @@ It was made by a sculptor, Federico Rodríguez Páez, for people who have never 
 - **Dry pastel** that catches on the grain of the paper.
 - **Smudging** for both.
 - **13 colours**, 12 of them with their Colour Index code, the one printed on the tube, plus any colour of your own.
-- **Linen or paper**, undo and redo, pencil pressure, two-finger zoom and an eyedropper.
-- **The canvas waits for you:** close the page, come back, and the painting is where you left it, relief included.
+- **Linen or paper**, at least six steps of undo and up to twenty, pencil pressure, two-finger zoom and an eyedropper.
+- **The canvas waits for you:** close the page, come back, and the painting is where you left it, relief included. The one before it can be brought back from the menu, and if the browser cannot keep your work, the page tells you.
 - **Paint from a photo**, beside the canvas or faintly over it, to trace. The photo stays on your device.
 - **Sign your work** with a finger or by typing your name. The signature stays in the picture and in the film.
-- **Saves a PNG**, to Photos on a phone and to Downloads on a computer.
+- **Saves a PNG** 2400 pixels on its long side, about 20 cm in print, to Photos on a phone and to Downloads on a computer.
 - **English, Spanish and Portuguese**, chosen from the browser or from the menu.
 
 | Learn | Paint | Watch it again |
@@ -53,7 +55,7 @@ Add `&lang=en`, `es` or `pt` to choose the language. A lesson is a short list of
 
 ## Put it on your own site
 
-Everything fits in one file of about 330 KB with no external requests.
+Everything fits in one file of about 360 KB with no external requests.
 
 1. Download [`docs/index.html`](docs/index.html).
 2. Upload it to your site.
@@ -69,9 +71,10 @@ To make it yours, edit [`src/config.js`](src/config.js) and build again: name, l
 ```sh
 npm run build   # writes docs/index.html
 npm test
+npm run test:browser   # paints with touch and mouse in a real browser (needs Playwright; add -- --webkit for Safari's engine)
 ```
 
-Node 20 or later. There are no dependencies.
+Node 20 or later. The studio has no dependencies.
 
 ### Your own sculpture on the canvas
 
@@ -89,6 +92,22 @@ work: {
 The mirrors are convex and live: [`src/work.js`](src/work.js) redraws them from the painting on every frame.
 
 `room` takes a photo of your wall, lamp at the top centre, for the last shot of the film. Without it the wall is drawn.
+
+### Inside another page
+
+`host` hands the painting to the page that embeds the studio. Nothing is stored on the device, and the page decides what to keep:
+
+```js
+host: {
+    aspect: 1.5,                    // proportion of the canvas
+    ready(api) {},                  // api.picture(done, side), api.reference(url), api.busy(), api.empty()
+    changed(hasPaint) {},           // after each stroke, once the hand rests
+    lost() {},                      // the device took the graphics memory away
+    unsupported() {}                // no WebGL
+}
+```
+
+The [Pleamar classroom](https://github.com/fedehostel7-sudo/pleamar) works this way.
 
 ## How it is built
 

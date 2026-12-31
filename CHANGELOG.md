@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.3.0
+
+One version again: the fixes that had only reached the Pleamar room are now here.
+
+- **The brush keeps up.** Only the wet part of the canvas is simulated and lit in each frame, so each frame takes less work.
+- **The brush follows your finger.** A quick stroke used to leave a stain at its start and nothing else. Now it is painted to its end, and curves stay curves on a slow phone.
+- **Oil on more phones.** Where the graphics chip draws only half floats, the bristles stayed behind and oil did not paint. Now they follow.
+- **Your work stays.** It is saved while you paint and when you switch to another app in the middle of a stroke. A slow phone no longer writes an empty canvas over yesterday's painting. The painting before a new canvas is one tap away in the menu.
+- **It tells you when it cannot save.** If the browser refuses to keep the painting, a notice says so and asks you to download it.
+- **More undo.** Up to twenty steps, as memory allows. Zooming no longer empties redo.
+- **Two fingers never paint.** The second one can arrive late.
+- **Every colour in sight** on a phone, upright or sideways, and on a tablet, and your last own colour stays on the palette.
+- **Larger pictures.** 2400 pixels on the long side, with light and weave drawn at that size.
+- One line on how it works, on the first visit, gone with the first stroke.
+- Changing the language keeps the painting. A lesson link asks before it replaces saved work.
+- `simple` in the configuration offers a link to devices without WebGL, and `host` lets another page embed the studio and keep the painting itself.
+- Tests that paint in Chrome and in Safari's engine, with touch and mouse.
+
 ## 2.2.1
 
 - `intro: false` opens straight on the blank canvas.

@@ -2,6 +2,16 @@
 var TallerI18n = (function () {
     'use strict';
     var EN = {
+        'Este navegador no pudo guardar tu cuadro. Descargá un PNG antes de salir.': 'The browser could not save your painting. Download a PNG before leaving.',
+        '¿Seguir con el cuadro guardado?': 'Continue your saved painting?',
+        'Empezar la clase abre una tela nueva. Tu cuadro queda en el Menú, en «El cuadro anterior».': 'Starting a lesson opens a new canvas. Your painting stays in the Menu, under “The previous painting”.',
+        'El cuadro anterior': 'The previous painting',
+        'El que estaba antes de la tela nueva. El de ahora queda guardado en su lugar.': 'The one before the new canvas. The current one is kept in its place.',
+        'Tu cuadro anterior está en el Menú': 'Your previous painting is in the Menu',
+        'Un dedo pinta. Dos acercan la tela.': 'One finger paints. Two zoom in.',
+        'Pintá con el mouse. La rueda acerca la tela.': 'Paint with the mouse. The wheel zooms in.',
+        'Empezar la clase': 'Start the lesson',
+        'Seguir en Aula con trazo simple': 'Draw with a simple brush in Aula (Spanish)',
         'Firmar': 'Sign',
         'Video': 'Film', 'Menú': 'Menu', 'Una tuya o una de las que hay.': 'One of yours or one of ours.',
         'Tu firma': 'Your signature',
@@ -83,7 +93,7 @@ var TallerI18n = (function () {
         'Español': 'Español',
         'English': 'English',
         'Português': 'Português',
-        'Tu cuadro queda guardado en este aparato. Ni la pintura ni las fotos se suben a ningún lado.': 'Your painting is kept on this device. Neither the painting nor your photos are uploaded anywhere.',
+        'El navegador puede recordar tu cuadro si permite guardar datos. Descargá un PNG antes de cerrar. Tus fotos y pinturas no se suben.': 'Your browser may remember this painting if local storage is available. Download a PNG before leaving. Photos and paintings are not uploaded.',
         'Teclado: 1, 2 y 3 cambian el material; [ y ] el tamaño; I el gotero; 0 muestra la tela entera. La rueda acerca.': 'Keyboard: 1, 2 and 3 change the medium; [ and ] the size; I is the eyedropper; 0 shows the whole canvas. The wheel zooms.',
         '¿Qué pintamos?': 'What shall we paint?',
         'Volver': 'Back',
@@ -130,6 +140,16 @@ var TallerI18n = (function () {
         "Tres filos de blanco, finos, donde pega la luz. Después tocá «Al hierro».": "Three thin edges of white where the light hits. Then tap “Into iron”.",
     };
     var PT = {
+        'Este navegador no pudo guardar tu cuadro. Descargá un PNG antes de salir.': 'O navegador não conseguiu salvar o quadro. Baixe um PNG antes de sair.',
+        '¿Seguir con el cuadro guardado?': 'Continuar o quadro salvo?',
+        'Empezar la clase abre una tela nueva. Tu cuadro queda en el Menú, en «El cuadro anterior».': 'A aula começa com uma tela nova. Seu quadro fica no Menu, em “O quadro anterior”.',
+        'El cuadro anterior': 'O quadro anterior',
+        'El que estaba antes de la tela nueva. El de ahora queda guardado en su lugar.': 'O que estava antes da tela nova. O atual fica guardado no lugar dele.',
+        'Tu cuadro anterior está en el Menú': 'Seu quadro anterior está no Menu',
+        'Un dedo pinta. Dos acercan la tela.': 'Um dedo pinta. Dois aproximam a tela.',
+        'Pintá con el mouse. La rueda acerca la tela.': 'Pinte com o mouse. A roda aproxima a tela.',
+        'Empezar la clase': 'Começar a aula',
+        'Seguir en Aula con trazo simple': 'Desenhar com traço simples na aula (em espanhol)',
         'Firmar': 'Assinar',
         'Video': 'Vídeo', 'Menú': 'Menu', 'Una tuya o una de las que hay.': 'Uma sua ou uma das que há aqui.',
         'Tu firma': 'Sua assinatura',
@@ -239,7 +259,7 @@ var TallerI18n = (function () {
         'Español': 'Español',
         'English': 'English',
         'Português': 'Português',
-        'Tu cuadro queda guardado en este aparato. Ni la pintura ni las fotos se suben a ningún lado.': 'Seu quadro fica guardado neste aparelho. Nem a pintura nem as fotos são enviadas a lugar nenhum.',
+        'El navegador puede recordar tu cuadro si permite guardar datos. Descargá un PNG antes de cerrar. Tus fotos y pinturas no se suben.': 'O navegador pode lembrar seu quadro se permitir o armazenamento local. Baixe o PNG antes de sair. Fotos e pinturas não são enviadas.',
         'Teclado: 1, 2 y 3 cambian el material; [ y ] el tamaño; I el gotero; 0 muestra la tela entera. La rueda acerca.': 'Teclado: 1, 2 e 3 trocam o material; [ e ] o tamanho; I é o conta-gotas; 0 mostra a tela inteira. A roda aproxima.',
         '¿Qué pintamos?': 'O que vamos pintar?',
         'Volver': 'Voltar',
@@ -290,7 +310,7 @@ var TallerI18n = (function () {
     var asked = '', kept = '';
     try { asked = new URLSearchParams(location.search).get('lang') || ''; } catch (e) { asked = ''; }
     try { kept = localStorage.getItem('taller-lang') || ''; } catch (e) { kept = ''; }
-    var known = function (l) { return l === 'es' || !!TABLES[l]; };
+    var known = function (l) { return l === 'es' || Object.prototype.hasOwnProperty.call(TABLES, l); };
     var want = known(asked) ? asked : known(kept) ? kept : (window.TALLER_CONFIG && window.TALLER_CONFIG.lang) || 'auto';
     if (want === 'auto') want = (navigator.language || 'en').slice(0, 2).toLowerCase();
     if (want !== 'es' && !TABLES[want]) want = 'en';
@@ -299,16 +319,44 @@ var TallerI18n = (function () {
 
     function t(s) { return T[s] || s; }
 
-    function apply(root) {
-        if (want === 'es') return;
+    // Cache Spanish source keys, not translated strings. A label such as
+    // "Your painting" can refer to two different originals. Keep both exact.
+    var originals = new WeakMap();
+    var own = function (table, key) { return Object.prototype.hasOwnProperty.call(table, key); };
+    function apply(root, previous) {
+        var back = new Map(Object.keys(previous || {}).map(function (k) { return [previous[k], k]; }));
+        function translate(node, attr, value) {
+            if (!value) return value;
+            var key = value.replace(/\s+/g, ' ').trim();
+            var state = originals.get(node) || Object.create(null);
+            var source = state[attr] && state[attr].last === key ? state[attr].key : (back.get(key) || key);
+            if (!own(EN, source)) return value;
+            var next = t(source);
+            state[attr] = { key: source, last: next };
+            originals.set(node, state);
+            return value.replace(/\S[\s\S]*\S|\S/, function () { return next; });
+        }
         var walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
         while ((n = walk.nextNode())) {
-            var s = n.nodeValue.replace(/\s+/g, ' ').trim();
-            if (s && T[s]) n.nodeValue = n.nodeValue.replace(/\S[\s\S]*\S|\S/, T[s]);
+            var parent = n.parentElement;
+            if (!parent || parent.closest('script,style,svg,noscript,#brand,#rotulo,#opt-obra b')) continue;
+            var text = translate(n, 'text', n.nodeValue);
+            if (text !== n.nodeValue) n.nodeValue = text;
         }
-        root.querySelectorAll('[aria-label],[alt],[placeholder]').forEach(function (e) {
-            ['aria-label', 'alt', 'placeholder'].forEach(function (k) { var v = e.getAttribute(k); if (v && T[v]) e.setAttribute(k, T[v]); });
+        root.querySelectorAll('[aria-label],[alt],[placeholder],[title]').forEach(function (e) {
+            ['aria-label', 'alt', 'placeholder', 'title'].forEach(function (k) {
+                var v = e.getAttribute(k), next = translate(e, k, v);
+                if (v !== next) e.setAttribute(k, next);
+            });
         });
     }
-    return { t: t, apply: apply, lang: want, TABLES: TABLES };
+    function change(lang, root) {
+        if (lang !== 'es' && !own(TABLES, lang)) return;
+        var previous = T;
+        want = lang;
+        T = TABLES[lang] || {};
+        document.documentElement.lang = lang;
+        apply(root, previous);
+    }
+    return { t: t, apply: apply, change: change, get lang() { return want; }, TABLES: TABLES };
 }());

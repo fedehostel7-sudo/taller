@@ -198,10 +198,69 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
   .pal{flex-wrap:wrap;overflow:visible}
   .sw{width:38px;height:38px}.sw svg{width:28px;height:28px}
   .sliders{grid-template-columns:minmax(0,1fr);gap:0}
-  .sl{grid-template-columns:70px 1fr;align-items:center}
+  .sl{grid-template-columns:90px 1fr;column-gap:8px;align-items:center}
   #clase{right:264px}
   #clase .in{grid-template-columns:1fr auto;align-items:center;column-gap:12px;padding:6px 44px 6px 14px}
   #clase p{font-size:14px;line-height:1.25}
   #cine{left:auto;right:12px;transform:none;bottom:14px}
   #flota{right:276px}
+}
+
+#trazo-alternativo{display:flex;align-items:center;justify-content:center;min-height:48px;height:auto;padding:12px;letter-spacing:.08em;line-height:1.45;text-decoration:none;text-align:center}
+#trazo-alternativo:focus-visible{outline:3px solid #fcf6e4;outline-offset:4px}
+
+/* A compact, expandable instruction keeps the paper available on short screens. */
+#leer-paso{display:none}
+@media (orientation:portrait) and (max-height:700px), (orientation:landscape) and (max-height:520px) and (max-width:760px){
+  #clase .in{grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:center;padding:3px 42px 3px 7px}
+  #clase .bt{gap:5px;margin:0}
+  #clase .bt button{height:41px;padding:0 8px;font-size:12px;letter-spacing:0}
+  #clase-n{display:none}
+  #leer-paso{display:block;min-height:41px;font-size:12.5px;line-height:1.12;color:var(--gold2);text-decoration:underline;text-underline-offset:3px}
+  #leer-paso::after{content:' ▾'}
+  #leer-paso[aria-expanded="true"]::after{content:' ▴'}
+  #leer-paso[aria-expanded="false"] + p{display:none}
+  #clase .tx p{position:absolute;left:0;right:0;top:100%;margin:0;max-height:37vh;padding:11px 14px 13px;background:#211f1b;color:var(--fg);font-size:15px;line-height:1.35;overflow:auto;border-bottom:1px solid var(--gold)}
+  #clase #clase-x{width:40px;height:41px;top:3px;right:1px}
+}
+@media (max-height:700px) and (orientation:portrait){
+  .top .in{height:45px}.dock .in{padding:6px 10px;gap:5px}
+  .mat svg{width:21px;height:21px}.mat button{min-height:40px}
+  .mat span{font-size:10px}.pig b{font-size:13px}.pig small{font-size:9px}
+  .barra{padding-top:4px}.barra button{height:43px;font-size:11px}.barra #guardar{font-size:12px}.barra svg{height:19px}
+}
+@media (orientation:landscape) and (max-height:395px){
+  .dock .in{padding:4px 10px;gap:4px}.row1{display:flex;gap:4px}
+  .mat button{width:55px;min-height:40px}.mat span{font-size:9px}.mat svg{width:21px;height:21px}
+  .pig .t{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .pal{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain}
+  .sw{flex:0 0 40px;height:42px}.sw svg{width:31px;height:31px}
+  .sliders{gap:0}.sl{min-height:34px}
+  .barra{position:sticky;bottom:0;background:var(--panel);z-index:3}
+}
+@media (orientation:landscape) and (max-width:560px) and (max-height:520px){
+  .top,#clase{right:232px}.dock{width:232px}
+  #clase .in{grid-template-columns:1fr;gap:2px}
+  #clase .bt{flex-wrap:wrap;gap:2px}#clase .bt button{height:34px;padding-inline:4px}
+}
+
+#estado-guardado[data-storage="unavailable"]{color:var(--gold2);font-weight:600}
+#trazo-alternativo[hidden],.lista button[hidden]{display:none}
+.toast.largo{white-space:normal;width:min(88vw,400px);text-align:center;line-height:1.35}
+/* On a phone every colour is in sight, in two rows. */
+@media (orientation:portrait) and (max-width:559px){
+  .pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;overflow:visible;padding:0 0 4px;min-height:84px;align-content:start}
+  .sw{width:auto;height:40px}.sw svg{width:31px;height:31px}
+  .dock .in{gap:6px}
+}
+/* Held sideways, or on a tablet, the colours do not hide either. */
+@media (orientation:landscape) and (max-height:520px){
+  .pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;overflow:visible;padding:0;margin-inline:-6px}
+  .sw{width:auto;height:36px;flex:none}.sw svg{width:27px;height:27px}
+}
+@media (min-width:560px) and (max-width:1023px) and (min-height:521px){
+  .pal{flex-wrap:wrap;overflow:visible}
+}
+@media (min-width:1024px) and (min-height:521px){
+  .sw{flex:1 1 0;min-width:28px;max-width:42px}
 }

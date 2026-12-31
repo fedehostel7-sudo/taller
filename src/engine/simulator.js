@@ -4,7 +4,9 @@ var Simulator = (function () {
 
     var PRESSURE_JACOBI_ITERATIONS = 2;
 
-    var FRAMES_TO_SIMULATE = 60; //how many frames to simulate the area induced by each splat for
+    var FRAMES_TO_SIMULATE = 60; //how many frames to simulate the area induced by each splat for, at most
+    var STILL = 0.005; //Taller: an area rests once its velocity has decayed to this fraction. What is left moves the paint less than 0.02 texels
+    var FLOW_MARGIN = 20; //Taller: texels around the bristles where the wet paint may still flow
 
     var SPLAT_PADDING = 4.5; //approximately sqrt(BRISTLE_LENGTH * BRISTLE_LENGTH - BRUSH_HEIGHT * BRUSH_HEIGHT)
     var SPEED_PADDING = 1.1;
@@ -252,6 +254,15 @@ var Simulator = (function () {
         //we start in canvas space
         var area = new Rectangle(brush.positionX - brushPadding, brush.positionY - brushPadding, brushPadding * 2, brushPadding * 2);
         
+        //Taller: bristles that stray too far do not paint (see splat.vert), so only their real reach is simulated
+        if (brush.reach) {
+            var near = brush.reach + splatRadius + Math.ceil(brush.getFilteredSpeed() * SPEED_PADDING) + FLOW_MARGIN * paintingRectangle.width / this.resolutionWidth;
+            var backX = -(brush.headingX || 0) * brush.trail, backY = -(brush.headingY || 0) * brush.trail;
+            area.intersectRectangle(new Rectangle(
+                brush.positionX + Math.min(0, backX) - near, brush.positionY + Math.min(0, backY) - near,
+                Math.abs(backX) + near * 2, Math.abs(backY) + near * 2));
+        }
+
         //transform into simulation space
         area.translate(-paintingRectangle.left, -paintingRectangle.bottom);
         area.scale(this.resolutionWidth / paintingRectangle.width, this.resolutionHeight / paintingRectangle.height);
@@ -306,6 +317,7 @@ var Simulator = (function () {
             .uniformTexture('u_previousPositionsTexture', 1, wgl.TEXTURE_2D, brush.previousPositionsTexture)
             .uniform4f('u_reach', brush.positionX, brush.positionY, brush.reach || 1e9, brush.trail || 0)
             .uniform2f('u_heading', brush.headingX || 0, brush.headingY || 0)
+            .uniform4f('u_origins', brush.positionX, brush.positionY, brush.previousX, brush.previousY)
             .uniform1f('u_zThreshold', zThreshold);
 
         wgl.framebufferTexture2D(this.simulationFramebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, this.paintTexture, 0);
@@ -340,6 +352,7 @@ var Simulator = (function () {
             .uniformTexture('u_previousVelocitiesTexture', 3, wgl.TEXTURE_2D, brush.previousVelocitiesTexture)
             .uniform4f('u_reach', brush.positionX, brush.positionY, brush.reach || 1e9, brush.trail || 0)
             .uniform2f('u_heading', brush.headingX || 0, brush.headingY || 0)
+            .uniform4f('u_origins', brush.positionX, brush.positionY, brush.previousX, brush.previousY)
             .uniform1f('u_zThreshold', zThreshold)
             .uniform1f('u_velocityScale', velocityScale);
 
@@ -484,9 +497,9 @@ var Simulator = (function () {
         this.frameNumber += 1;
 
         //remove all of the splat areas we no longer need to simulate
-        var i = this.splatAreas.length;
+        var i = this.splatAreas.length, frames = Math.min(FRAMES_TO_SIMULATE, Math.ceil(Math.log(STILL) / Math.log(this.fluidity)));
         while (i--) {
-            if (this.frameNumber - this.splatAreas[i].frameNumber > FRAMES_TO_SIMULATE) {
+            if (this.frameNumber - this.splatAreas[i].frameNumber > frames) {
                 this.splatAreas.splice(i, 1);
             }
         }

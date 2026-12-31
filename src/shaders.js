@@ -152,6 +152,7 @@ void main () {
 shaders['shaders/brush.vert'] = raw`precision highp float;
 
 uniform vec2 u_canvasDimensions;
+uniform vec2 u_origin;
 uniform vec3 u_reach; // centro del pincel y hasta dónde se ven las cerdas
 
 uniform mat4 u_projectionViewMatrix;
@@ -162,6 +163,7 @@ uniform sampler2D u_positionsTexture;
 
 void main () {
     vec3 position = texture2D(u_positionsTexture, a_textureCoordinates).rgb;
+    position.xy += u_origin;
     // una cerda que quedó atrás no se dibuja como un alambre suelto
     vec2 away = position.xy - u_reach.xy;
     position.xy = u_reach.xy + away * min(1.0, u_reach.z / max(length(away), 0.001));
@@ -566,6 +568,7 @@ uniform sampler2D u_randomsTexture;
 
 uniform float u_damping;
 uniform float u_gravity;
+uniform vec2 u_shift; //Taller: positions are kept relative to the brush, which has moved
 
 uniform float u_verticesPerBristle;
 
@@ -583,7 +586,7 @@ void main () {
 
     velocity += vec3(0.0, 0.0, -u_gravity);
 
-    gl_FragColor = vec4(position + velocity, 1.0);
+    gl_FragColor = vec4(position + velocity + vec3(u_shift, 0.0), 1.0);
 }
 `;
 
@@ -917,6 +920,7 @@ uniform float u_splatRadius;
 uniform float u_zThreshold;
 uniform vec4 u_reach;   //brush x, y; how far a bristle may stray sideways or ahead; how far it may trail
 uniform vec2 u_heading; //direction of the stroke
+uniform vec4 u_origins; //where the brush is now (xy) and where it was (zw): bristle positions are relative to it
 
 uniform sampler2D u_positionsTexture;
 uniform sampler2D u_previousPositionsTexture;
@@ -952,6 +956,9 @@ void main () {
 
     vec3 position = sampleBristle(u_positionsTexture, a_splatCoordinates.xy).rgb;
     vec3 previousPosition = sampleBristle(u_previousPositionsTexture, a_splatCoordinates.xy).rgb;
+
+    position.xy += u_origins.xy;
+    previousPosition.xy += u_origins.zw;
 
     vec2 stray = position.xy - u_reach.xy;
     float along = dot(stray, u_heading);
@@ -1033,6 +1040,7 @@ shaders['shaders/updatevelocity.frag'] = raw`//updates velocity with projectedPo
 precision highp float;
 
 uniform vec2 u_resolution;
+uniform vec2 u_shift; //Taller: how far the origin of the positions moved
 
 uniform sampler2D u_positionsTexture; 
 uniform sampler2D u_projectedPositionsTexture;
@@ -1041,6 +1049,8 @@ void main () {
     vec2 coordinates = gl_FragCoord.xy / u_resolution;
 
     vec3 velocity = texture2D(u_projectedPositionsTexture, coordinates).rgb - texture2D(u_positionsTexture, coordinates).rgb;
+
+    velocity.xy -= u_shift;
 
     gl_FragColor = vec4(velocity, 1.0);
 }

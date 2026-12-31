@@ -183,6 +183,8 @@ var Brush = (function () {
         this.positionY = y;
         this.positionZ = z;
         
+        this.previousX = x;
+        this.previousY = y;
         this.scale = scale;
 
         this.speeds = []; //most recent speed is stored at the highest index
@@ -199,7 +201,7 @@ var Brush = (function () {
 
             .useProgram(this.setBristlesProgram)
             
-            .uniform3f('u_brushPosition', this.positionX, this.positionY, this.positionZ)
+            .uniform3f('u_brushPosition', 0, 0, this.positionZ)
             .uniform1f('u_brushScale', this.scale)
             .uniform1f('u_bristleCount', this.bristleCount)
             .uniform1f('u_bristleLength', BRISTLE_LENGTH)
@@ -239,7 +241,7 @@ var Brush = (function () {
 
                 .useProgram(this.setBristlesProgram)
                 
-                .uniform3f('u_brushPosition', this.positionX, this.positionY, this.positionZ)
+                .uniform3f('u_brushPosition', 0, 0, this.positionZ)
                 .uniform1f('u_brushScale', this.scale)
                 .uniform1f('u_bristleCount', this.bristleCount)
                 .uniform1f('u_bristleLength', BRISTLE_LENGTH)
@@ -274,6 +276,11 @@ var Brush = (function () {
         this.speeds.push(speed);
 
 
+        // Taller: many phones can only draw to half floats, which near the edge of a screen are a whole pixel apart, and the
+        // bristles stayed behind. Positions are kept relative to the brush, where a half float is a sixteenth of a pixel.
+        this.previousX = this.positionX;
+        this.previousY = this.positionY;
+
         this.positionX = x;
         this.positionY = y;
         this.positionZ = z;
@@ -295,6 +302,7 @@ var Brush = (function () {
             .uniformTexture('u_randomsTexture', 2, wgl.TEXTURE_2D, this.randomsTexture)
             
             .uniform1f('u_gravity', GRAVITY)
+            .uniform2f('u_shift', this.previousX - x, this.previousY - y)
 
             .uniform1f('u_damping', BRUSH_DAMPING)
             .uniform1f('u_verticesPerBristle', VERTICES_PER_BRISTLE)
@@ -314,7 +322,7 @@ var Brush = (function () {
 
             .useProgram(this.setBristlesProgram)
             
-            .uniform3f('u_brushPosition', this.positionX, this.positionY, this.positionZ)
+            .uniform3f('u_brushPosition', 0, 0, this.positionZ)
             .uniform1f('u_brushScale', this.scale)
             .uniform1f('u_bristleCount', this.bristleCount)
             .uniform1f('u_bristleLength', BRISTLE_LENGTH)
@@ -424,6 +432,7 @@ var Brush = (function () {
 
             .uniformTexture('u_positionsTexture', 0, wgl.TEXTURE_2D, this.positionsTexture)
             .uniformTexture('u_projectedPositionsTexture', 1, wgl.TEXTURE_2D, this.projectedPositionsTexture)
+            .uniform2f('u_shift', this.previousX - x, this.previousY - y)
             .uniform2f('u_resolution', this.maxBristleCount, VERTICES_PER_BRISTLE)
 
             .vertexAttribPointer(this.quadVertexBuffer, this.distanceConstraintProgram.getAttribLocation('a_position'), 2, wgl.FLOAT, false, 0, 0);

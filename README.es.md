@@ -4,7 +4,7 @@
 
 **Un taller de óleo y pastel que se abre en el navegador. Gratis, para cualquiera.**
 
-[**Pintar ahora**](https://federicorodriguezpaez.com/taller/) · [English](README.md) · [Ponerlo en tu web](#ponerlo-en-tu-web) · [Montepilatus](#de-dónde-viene)
+[**Pintar ahora**](https://fedehostel7-sudo.github.io/pleamar/taller.html) · [English](README.md) · [Ponerlo en tu web](#ponerlo-en-tu-web) · [Montepilatus](#de-dónde-viene)
 
 ![Un atardecer sobre el mar pintado en el Taller](docs/demo.gif)
 
@@ -14,6 +14,8 @@ Abrís la página en el teléfono o en la computadora y pintás: sin cuenta, sin
 
 Lo hizo un escultor, Federico Rodríguez Páez, para quien nunca agarró un pincel y para quien enseña. Una escuela, una biblioteca o un museo lo pueden poner en su propia web con un solo archivo. Está en línea desde octubre de 2026.
 
+Esta página describe la versión 2.3.0. En federicorodriguezpaez.com sigue la 2.2.1.
+
 ## Qué hace
 
 - **Cinco clases**, de un cielo a contraluz a un pasto de hierro. Una mano invisible muestra cada pincelada en tu tela y después te la deja a vos.
@@ -22,11 +24,11 @@ Lo hizo un escultor, Federico Rodríguez Páez, para quien nunca agarró un pinc
 - **Pastel seco** que se agarra al grano del papel.
 - **Difuminado** para los dos.
 - **13 colores**, 12 con su código del Colour Index, el que viene impreso en el pomo, y cualquier color propio.
-- **Lino o papel**, deshacer y rehacer, presión del lápiz, acercar con dos dedos y gotero.
-- **La tela te espera:** cerrás la página, volvés y el cuadro está donde lo dejaste, con su relieve.
+- **Lino o papel**, entre seis y veinte pasos para deshacer, presión del lápiz, acercar con dos dedos y gotero.
+- **La tela te espera:** cerrás la página, volvés y el cuadro está donde lo dejaste, con su relieve. El anterior se recupera desde el menú y, si el navegador no puede guardar, la página te avisa.
 - **Pintar a partir de una foto**, al lado o transparente sobre la tela, para calcar. La foto no sale de tu aparato.
 - **Firmá tu obra** con el dedo o escribiendo tu nombre. La firma queda en el cuadro y en la película.
-- **Guarda un PNG**, en Fotos o en Descargas.
+- **Guarda un PNG** de 2400 píxeles de lado largo, unos 20 cm impresos, en Fotos o en Descargas.
 - **Castellano, inglés y portugués**, según el navegador o desde el menú.
 
 | Aprender | Pintar | Volver a verla |
@@ -43,7 +45,7 @@ Mandás un enlace y la clase empieza ahí, con la tela limpia: `?lesson=contralu
 
 ## Ponerlo en tu web
 
-Entra todo en un archivo de unos 330 KB. Bajá [`docs/index.html`](docs/index.html) y subilo a tu sitio. Para cambiarle el nombre, el idioma, las imágenes o la firma, editá [`src/config.js`](src/config.js) y corré `npm run build`.
+Entra todo en un archivo de unos 360 KB. Bajá [`docs/index.html`](docs/index.html) y subilo a tu sitio. Para cambiarle el nombre, el idioma, las imágenes o la firma, editá [`src/config.js`](src/config.js) y corré `npm run build`.
 
 ## De dónde viene
 

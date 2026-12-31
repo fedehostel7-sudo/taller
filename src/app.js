@@ -79,13 +79,14 @@
     }
 
     var pickDone = null, toastT = null;
-    function toast(msg) {
+    function toast(msg, ms) {
         var t = $('toast');
         t.textContent = msg;
+        t.classList.toggle('largo', !!ms);
         t.style.bottom = (dock.offsetHeight + 14) + 'px';
         t.classList.add('on');
         clearTimeout(toastT);
-        toastT = setTimeout(function () { t.classList.remove('on'); }, 2400);
+        toastT = setTimeout(function () { t.classList.remove('on'); }, ms || 2400);
     }
     function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } return null; }
 
@@ -115,12 +116,13 @@
     }
     var pared = null, forge = null;
     if (CONFIG.room) { pared = new Image(); pared.src = CONFIG.room; pared.onload = function () { if (taller) taller.needsPresent = true; }; }
-    $('autor').value = store('taller-autor') || '';
+    var autorConfirmado = store('taller-autor') || '';
+    $('autor').value = autorConfirmado;
 
     /* ---------- la firma: la persona la dibuja con el dedo o la escribe; va sobre la obra, abajo ---------- */
     var firma = { trazos: [], tinta: '#14110f', lado: 'der' }, firmada = store('taller-firmada') === '1', capa = $('firma-capa');
     try { firma = Object.assign(firma, JSON.parse(store('taller-firma') || '{}')); } catch (e) { /* firma nueva */ }
-    function hayFirma() { return !!(firma.trazos.length || $('autor').value.trim()); }
+    function hayFirma() { return !!(firma.trazos.length || autorConfirmado); }
     function ink(c, trazos, k, dx, dy, grosor, tinta) {
         c.strokeStyle = c.fillStyle = tinta; c.lineCap = c.lineJoin = 'round';
         trazos.forEach(function (s) {
@@ -147,7 +149,7 @@
             var k = Math.min(maxW / Math.max(0.05, x1 - x0), maxH / Math.max(0.05, y1 - y0));
             ink(c, firma.trazos, k, (der ? w - mx - (x1 - x0) * k : mx) - x0 * k, h - my - y1 * k, Math.max(1.2, lado * 0.0052), tinta);
         } else {
-            var n = $('autor').value.trim(), px = lado * 0.06;
+            var n = autorConfirmado, px = lado * 0.06;
             c.font = 'italic 400 ' + px + 'px Fraunces, Georgia, serif';
             px *= Math.min(1, w * 0.5 / c.measureText(n).width);
             c.font = 'italic 400 ' + px.toFixed(1) + 'px Fraunces, Georgia, serif';
@@ -172,7 +174,7 @@
     function sign(on) { firmada = on; store('taller-firmada', on ? '1' : ''); showFirma(); }
     /* la franja de abajo lleva el nombre de quien pintó */
     function band() {
-        var s = CONFIG.signature, n = $('autor').value.trim();
+        var s = CONFIG.signature, n = autorConfirmado;
         return s && firmada && n ? { left: n + ' · ' + s.left, right: s.right } : s;
     }
     /* mientras la tela está vacía, los espejos ven la sala; trazo a trazo, ven la pintura */
@@ -216,7 +218,9 @@
     function barra() { var no = !taller || !taller.canReplay(); ['ver-pelicula', 'al-hierro'].forEach(function (id) { $(id).classList.toggle('vacia', no); }); }
     function vacia() { if (taller.canReplay()) return false; toast(t('Primero pintá algo')); return true; }
     var calco = $('calco'), flota = $('flota'), ring = $('ring'), rect = null;
+    var HOST = CONFIG.host || null;
     var ui = {
+        aspect: HOST && HOST.aspect,
         stageRect: function () { placeStage(); var r = stage.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; },
         onLayout: function (r) {
             rect = r;
@@ -228,7 +232,7 @@
         },
         onGround: function (g) { showWork(!!(g.work && WORK)); },
         onHistory: function (u, r) { $('deshacer').disabled = !u; $('rehacer').disabled = !r; barra(); },
-        onStroke: function () { if (flota.classList.contains('big')) flota.classList.remove('big'); },
+        onStroke: function () { if (hinting) { hinting = false; store('taller-pista', '1'); $('toast').classList.remove('on'); } if (flota.classList.contains('big')) flota.classList.remove('big'); },
         onChange: function () { saveSoon(); barra(); },
         onZoom: function (z) {
             $('lupa').hidden = z === 1;
@@ -237,6 +241,7 @@
         onPick: function (ryb) { pickDone(ryb); },
         onLost: function () {
             clearTimeout(saveT); saveT = null;
+            if (HOST) { HOST.lost(); return; }
             var back = function () {
                 if (document.hidden) return;
                 document.removeEventListener('visibilitychange', back);
@@ -259,53 +264,164 @@
 
     /* ---------- arranque del motor ---------- */
     var canvas = $('gl');
+    if (CONFIG.simple) { $('trazo-alternativo').href = CONFIG.simple; $('trazo-alternativo').hidden = false; }
     wgl = WrappedGL.create(canvas, { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
     if (!wgl || !Taller.setupFormats(wgl)) {
+        if (HOST) { HOST.unsupported(); return; }
         $('sinsoporte').hidden = false;
         dock.style.display = 'none';
+        document.querySelectorAll('.top,#gl').forEach(function (e) { e.inert = true; });
+        if (CONFIG.simple) $('trazo-alternativo').focus({ preventScroll: true });
         return;
     }
 
     /* ---------- la tela queda guardada en este aparato y vuelve al abrir ---------- */
+    /* La base queda abierta: cuando la página se está yendo no hay tiempo de abrirla de nuevo. */
     var DB = {
+        db: null,
         open: function () {
             return new Promise(function (ok, no) {
                 var q = indexedDB.open('taller', 1);
                 q.onupgradeneeded = function () { q.result.createObjectStore('tela'); };
-                q.onsuccess = function () { ok(q.result); };
+                q.onsuccess = function () {
+                    DB.db = q.result;
+                    DB.db.onclose = DB.db.onversionchange = function () { try { this.close(); } catch (e) { /* ya estaba */ } DB.db = null; };
+                    ok(DB.db);
+                };
                 q.onerror = q.onblocked = function () { no(q.error); };
             });
         },
-        run: function (mode, fn) {
-            return DB.open().then(function (db) {
-                return new Promise(function (ok, no) {
-                    var tx = db.transaction('tela', mode), q = fn(tx.objectStore('tela'));
-                    tx.oncomplete = function () { db.close(); ok(q.result); };
-                    tx.onerror = tx.onabort = function () { db.close(); no(tx.error); };
-                });
+        ask: function (db, mode, fn) {
+            return new Promise(function (ok, no) {
+                var tx = db.transaction('tela', mode), q = fn(tx.objectStore('tela'));
+                tx.oncomplete = function () { ok(q.result); };
+                tx.onerror = tx.onabort = function () { no(tx.error); };
+                if (mode === 'readwrite' && tx.commit) tx.commit();
             });
         },
-        load: function () { return DB.run('readonly', function (st) { return st.get('actual'); }); },
-        save: function (d) { return DB.run('readwrite', function (st) { return st.put(d, 'actual'); }); }
+        run: function (mode, fn) {
+            // iOS corta la conexión cuando la página estuvo atrás: se abre otra y se prueba una vez más
+            if (!DB.db) return DB.open().then(function (db) { return DB.ask(db, mode, fn); });
+            return DB.ask(DB.db, mode, fn).catch(function () { DB.db = null; return DB.open().then(function (db) { return DB.ask(db, mode, fn); }); });
+        },
+        load: function (key) { return DB.run('readonly', function (st) { return st.get(key || 'actual'); }); },
+        save: function (d, key) { return DB.run('readwrite', function (st) { return st.put(d, key || 'actual'); }); },
+        swap: function (now, before) { return DB.run('readwrite', function (st) { if (before) st.put(before, 'anterior'); else st.delete('anterior'); return st.put(now, 'actual'); }); }
     };
     var taller = null, saveT = null, filming = null, lesson = null;
-    function saveNow() {
-        clearTimeout(saveT); saveT = null;
-        if (!taller || taller.lost || wgl.gl.isContextLost()) return;
-        if (taller.film || taller.painting) return saveSoon();
-        try {
-            var copy = taller.serialize();
-            // una lectura vacía de un cuadro pintado es una falla del aparato: no se guarda encima del bueno
-            if (wgl.gl.isContextLost() || (taller.canReplay() && !copy.hi.some(Boolean) && !copy.lo.some(Boolean))) return;
-            DB.save(copy).catch(function () { /* navegación privada: se pinta igual */ }); } catch (e) { /* sin lugar */ }
+    var storageWarningShown = false;
+    function storageNotice(ok) {
+        if (HOST) return;
+        var msg = ok ? 'El navegador puede recordar tu cuadro si permite guardar datos. Descargá un PNG antes de cerrar. Tus fotos y pinturas no se suben.' : 'Este navegador no pudo guardar tu cuadro. Descargá un PNG antes de salir.';
+        var where = $('estado-guardado');
+        where.textContent = t(msg);
+        where.dataset.storage = ok ? 'available' : 'unavailable';
+        if (ok) storageWarningShown = false;
+        else if (!storageWarningShown && taller && taller.canReplay()) {
+            toast(t(msg), 8000);
+            storageWarningShown = true;
+        }
     }
-    function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveNow, 1600); }
-    document.addEventListener('visibilitychange', function () { if (document.hidden && saveT) saveNow(); });
+    /* Nada se guarda hasta saber qué había: un teléfono lento no puede pisar el cuadro de ayer con una tela vacía. */
+    var known = false, leaving = false, job = null, dirtySince = 0, kept = false;
+    function put(copy) {
+        // una lectura vacía de un cuadro pintado es una falla del aparato: no se guarda encima del bueno
+        if (wgl.gl.isContextLost() || (copy.ops.some(function (o) { return o.p; }) && taller.canReplay() && !copy.hi.some(Boolean) && !copy.lo.some(Boolean))) { storageNotice(false); return; }
+        var slow = setTimeout(function () { storageNotice(false); }, 8000);   // hay navegadores que no contestan ni sí ni no
+        DB.save(copy).then(function () {
+            clearTimeout(slow);
+            storageNotice(true);
+            // que el navegador no borre el cuadro para hacer lugar; Firefox lo preguntaría con un cartel
+            if (!kept && navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) { kept = true; navigator.storage.persist().catch(function () { /* queda como estaba */ }); }
+        }, function () { clearTimeout(slow); storageNotice(false); });
+    }
+    function saveNow(whole) {
+        clearTimeout(saveT); saveT = null;
+        if (!taller || leaving || taller.lost || wgl.gl.isContextLost()) return;
+        if (!known || taller.film || taller.painting) return saveSoon();
+        if (HOST) { dirtySince = 0; HOST.changed(taller.canReplay()); return; }
+        try {
+            if (job) job.drop();
+            var mine = job = taller.copyJob(), since = performance.now();
+            dirtySince = 0;
+            if (whole === true) { job = null; put(mine.rest()); return; }
+            // de a franjas y sin apuro: mientras la mano pinta, espera; si no para nunca, sigue igual
+            wgl.gl.flush();
+            requestAnimationFrame(function slice() {
+                if (job !== mine) return;
+                if (taller.lost || wgl.gl.isContextLost()) { job = null; return; }
+                try {
+                    var copy = null, from = performance.now();
+                    if (!taller.painting || from - since > 6000) do copy = mine.step(); while (!copy && performance.now() - from < 5);
+                    if (copy) { job = null; put(copy); } else requestAnimationFrame(slice);
+                } catch (e) { job = null; storageNotice(false); }
+            });
+        } catch (e) { job = null; storageNotice(false); }
+    }
+    /* Se guarda cuando la mano descansa y, si no descansa, igual cada cinco segundos. */
+    function saveSoon() {
+        var now = performance.now();
+        if (!dirtySince) dirtySince = now;
+        clearTimeout(saveT);
+        saveT = setTimeout(saveNow, now - dirtySince > 5000 ? 60 : 900);
+    }
+    function goodbye() {
+        if (!taller || leaving || taller.lost) return;
+        if (taller.painting && !taller.film) taller.finishStroke();
+        if (saveT) saveNow(true);
+        else if (job) { var j = job; job = null; try { put(j.rest()); } catch (e) { storageNotice(false); } }
+    }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) goodbye(); });
+    window.addEventListener('pagehide', goodbye);
+
+    /* El cuadro que estaba antes de una tela nueva no se pierde al cerrar: queda uno, y se vuelve desde el menú. */
+    function showPrevious() { $('volver-anterior').hidden = false; }
+    function keepPrevious() {
+        if (HOST || !taller.canReplay()) return;
+        try { DB.save(taller.serialize(), 'anterior').then(showPrevious, function () { storageNotice(false); }); } catch (e) { storageNotice(false); }
+    }
+    $('volver-anterior').addEventListener('click', function () {
+        if (!taller || leaving || taller.film) return;
+        DB.load('anterior').then(function (old) {
+            if (!old) { $('volver-anterior').hidden = true; return; }
+            leaving = true;
+            clearTimeout(saveT);
+            return DB.swap(old, taller.canReplay() ? taller.serialize() : null).then(function () { location.reload(); });
+        }).catch(function () { leaving = false; storageNotice(false); });
+    });
 
     var first = new Promise(function (ok) {
-        setTimeout(function () { ok(null); }, 2500);
-        try { DB.load().then(ok, function () { ok(null); }); } catch (e) { ok(null); }
+        var gaveUp = false;
+        setTimeout(function () { gaveUp = true; ok(null); }, 2500);
+        setTimeout(function () { known = true; }, 20000);
+        function none() { known = true; storageNotice(false); ok(null); }
+        if (HOST) { none(); return; }
+        try {
+            DB.load().then(function (saved) {
+                if (gaveUp && saved) late(saved);
+                known = true;
+                ok(saved);
+            }, none);
+            DB.load('anterior').then(function (old) { if (old) showPrevious(); }, function () { /* sin cuadro anterior */ });
+        } catch (e) { none(); }
     });
+    /* El cuadro guardado llegó cuando la tela ya estaba abierta. */
+    function late(saved) {
+        if (taller && !taller.canReplay() && !taller.film && taller.restore(saved)) {
+            if (saved.gs) taller.groundScale = saved.gs;
+            showWork(!!(taller.ground.work && WORK)); showFirma(); barra();
+            toast(t('Tu cuadro, donde lo dejaste'));
+            return;
+        }
+        DB.save(saved, 'anterior').then(function () { showPrevious(); toast(t('Tu cuadro anterior está en el Menú'), 6000); }, function () { storageNotice(false); });
+    }
+    /* Cómo se usa, una sola vez y sin decir qué pintar. Se va con la primera pincelada. */
+    var hinting = false;
+    function hint() {
+        if (store('taller-pista') || taller.canReplay()) return;
+        hinting = true;
+        toast(t(window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'Un dedo pinta. Dos acercan la tela.' : 'Pintá con el mouse. La rueda acerca la tela.'), 9000);
+    }
     first.then(function (saved) {
         try { taller = new Taller(canvas, FRP_SHADERS, ui, saved || null); } catch (e) {
             if (!saved) throw e;
@@ -346,7 +462,7 @@
     pickDone = function (ryb) {
         picking(false);
         if (!ryb) return;
-        choose(null, ryb, 'Color propio', 'Mezcla');
+        chooseOwn(ryb);
         if (tool === 'difuminar') showTool('oleo');
     };
     pal.appendChild(gota);
@@ -376,9 +492,31 @@
     more.innerHTML = '<svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="' + dabPath(41, 14.5) + '" fill="none" stroke="rgba(226,197,126,.75)" stroke-width="1" stroke-dasharray="2.2 2.4"/><path d="M0 -6v12M-6 0h12" stroke="#E2C57E" stroke-width="1.3" stroke-linecap="round"/></svg><input type="color" aria-label="' + t('Otro color') + '" value="#8a5a9c">';
     pal.appendChild(more);
     more.querySelector('input').addEventListener('input', function (e) {
-        var ryb = Taller.rgbToRyb(hexToRgb(e.target.value));
-        choose(null, ryb, 'Color propio', 'Mezcla');
+        chooseOwn(Taller.rgbToRyb(hexToRgb(e.target.value)));
     });
+    /* el último color propio queda en la paleta, también en la próxima visita */
+    var mine = document.createElement('button'), mineRyb = null;
+    mine.className = 'sw';
+    mine.id = 'color-propio';
+    mine.hidden = true;
+    mine.setAttribute('aria-pressed', 'false');
+    mine.setAttribute('aria-label', t('Color propio'));
+    mine.addEventListener('click', function () { choose(mine, mineRyb, 'Color propio', 'Mezcla'); });
+    pal.appendChild(mine);
+    function ownColour(ryb) {
+        mineRyb = ryb;
+        mine.innerHTML = '<svg viewBox="-20 -20 40 40" aria-hidden="true">' + dabSvg(47, cssOf(ryb)) + '</svg>';
+        mine.hidden = false;
+    }
+    function chooseOwn(ryb) {
+        ownColour(ryb);
+        store('taller-color', JSON.stringify(ryb));
+        choose(mine, ryb, 'Color propio', 'Mezcla');
+    }
+    try {
+        var was = JSON.parse(store('taller-color') || 'null');
+        if (Array.isArray(was) && was.length === 3 && was.every(function (v) { return v >= 0 && v <= 1; })) ownColour(was);
+    } catch (e) { /* sin color guardado */ }
 
     /* ---------- material y deslizadores ---------- */
     function setRange(r, v) { r.value = v; r.dispatchEvent(new Event('input')); }
@@ -444,6 +582,7 @@
         if (f) f.focus({ preventScroll: true });
     }
     function close(id) {
+        if (id === 'firma') { $('autor').value = autorConfirmado; trazo = null; draft = null; }
         $(id).hidden = true;
         if (document.querySelector('.modal:not([hidden])')) return;
         behind.forEach(function (e) { e.inert = false; });
@@ -459,11 +598,29 @@
     document.querySelectorAll('.idiomas button').forEach(function (b) {
         b.setAttribute('aria-pressed', b.lang === TallerI18n.lang ? 'true' : 'false');
         b.addEventListener('click', function () {
+            // Keep the live canvas, its undo stack and the lesson cursor.
+            // Reloading ?lesson= here would save a fresh, empty canvas.
             store('taller-lang', b.lang);
-            var go = function () { var u = new URL(location.href); u.searchParams.delete('lang'); if (u.href === location.href) location.reload(); else location.replace(u.href); };
-            var job = null;
-            try { job = taller.canReplay() ? DB.save(taller.serialize()) : null; } catch (e) { job = null; }
-            Promise.resolve(job).then(go, go);
+            TallerI18n.change(b.lang, document.body);
+            b.parentElement.querySelectorAll('button').forEach(function (item) {
+                item.setAttribute('aria-pressed', String(item.lang === b.lang));
+            });
+            if (lesson) {
+                $('clase-n').textContent = t('Paso') + ' ' + (lesson.i + 1) + '/' + lesson.L.steps.length;
+                $('clase-t').textContent = t(lesson.L.steps[lesson.i].text);
+                stepButton();
+            }
+            try {
+                var u = new URL(location.href);
+                u.searchParams.set('lang', b.lang);
+                u.searchParams.delete('lesson');
+                u.searchParams.delete('clase');
+                history.replaceState(history.state, '', u.href);
+            } catch (ignore) { /* Local previews may disallow URL changes. */ }
+            close('mas');
+            placeStage();
+            taller.layout(false);
+            if (taller.canReplay()) saveSoon();
         });
     });
 
@@ -475,6 +632,7 @@
     $('cancelar-nueva').addEventListener('click', function () { close('nueva'); });
     document.querySelectorAll('#nueva .opt').forEach(function (o) {
         o.addEventListener('click', function () {
+            keepPrevious();
             taller.newCanvas(o.dataset.ground);
             sign(false); sinFirma = false;
             close('nueva');
@@ -613,6 +771,7 @@
     }
     document.querySelectorAll('[data-tinta]').forEach(function (b) { b.style.background = b.dataset.tinta; b.addEventListener('click', function () { draft.tinta = b.dataset.tinta; paintPad(); }); });
     function openFirma(paraGuardar) {
+        $('autor').value = autorConfirmado;
         alFirmar = paraGuardar;
         draft = { trazos: firma.trazos.slice(), tinta: firma.tinta, lado: firma.lado };
         $('firma-ok').textContent = t(paraGuardar ? 'Firmar y guardar' : 'Firmar');
@@ -632,10 +791,12 @@
         paintPad();
     });
     ['pointerup', 'pointercancel'].forEach(function (n) { pad.addEventListener(n, function () { trazo = null; }); });
-    $('autor').addEventListener('input', function () { store('taller-autor', this.value.trim()); if (draft) paintPad(); });
+    $('autor').addEventListener('input', function () { if (draft) paintPad(); });
     $('firma-borrar').addEventListener('click', function () { draft.trazos = []; paintPad(); });
     $('firma-lado').addEventListener('click', function () { draft.lado = draft.lado === 'izq' ? 'der' : 'izq'; paintPad(); });
     $('firma-ok').addEventListener('click', function () {
+        autorConfirmado = $('autor').value.trim();
+        store('taller-autor', autorConfirmado);
         firma = draft;
         store('taller-firma', JSON.stringify(firma));
         sign(true);
@@ -680,7 +841,7 @@
             return new Promise(function (ok) {
                 (function step() {
                     var s = (performance.now() - from) / 1000, k = Math.max(0, Math.min(1, (s - 0.7) / 1.9));
-                    TallerWork.room(x, w, h, art, k * k * (3 - 2 * k), working ? null : WORK, brand.querySelector('.s').textContent, pared, $('autor').value.trim());
+                    TallerWork.room(x, w, h, art, k * k * (3 - 2 * k), working ? null : WORK, brand.querySelector('.s').textContent, pared, firmada ? autorConfirmado : '');
                     if (sig) Taller.drawBand(x, w, h, bh, sig);
                     if (s < 5.2) requestAnimationFrame(step); else ok();
                 }());
@@ -782,11 +943,24 @@
             return Object.assign({ tool: st.tool, size: st.size, load: st.load, force: st.force }, d, { color: d.mix || (c === undefined ? [0, 0, 0] : PALETA[c][2]) });
         });
     }
+    function stepButton() {
+        var button = $('leer-paso');
+        button.textContent = $('clase-n').textContent;
+        button.setAttribute('aria-label', $('clase-n').textContent + '. ' + $('clase-t').textContent);
+    }
+    $('leer-paso').addEventListener('click', function () {
+        this.setAttribute('aria-expanded', String(this.getAttribute('aria-expanded') !== 'true'));
+    });
+    function foldStep() { $('leer-paso').setAttribute('aria-expanded', 'false'); }
+    canvas.addEventListener('pointerdown', foldStep, true);
+    $('clase-ver').addEventListener('click', foldStep);
     function showStep() {
+        foldStep();
         lesson.from = taller.ops.length;
         var st = lesson.L.steps[lesson.i], last = lesson.i === lesson.L.steps.length - 1;
         $('clase-n').textContent = t('Paso') + ' ' + (lesson.i + 1) + '/' + lesson.L.steps.length;
         $('clase-t').textContent = t(st.text);
+        stepButton();
         $('clase-sig').textContent = t(last ? 'Terminar' : 'Siguiente');
         $('clase-ver').hidden = !st.demo;
         clase.hidden = false;
@@ -803,6 +977,7 @@
         closeAll();
         store('taller-welcome', '1');
         if (taller.dirty) toast(t('Tela nueva. La anterior vuelve con Deshacer'));
+        keepPrevious();
         taller.newCanvas(L.ground);
         sign(false); sinFirma = false;
         lesson = { L: L, i: 0 };
@@ -855,7 +1030,7 @@
     $('lupa').addEventListener('click', function () { taller.zoomReset(); });
 
     /* ---------- teclado ---------- */
-    var CLOSERS = { mas: 'cerrar-mas', nueva: 'cancelar-nueva', modelos: 'cerrar-modelos', resultado: 'cerrar-resultado', pelicula: 'cerrar-pelicula', clases: 'cerrar-clases', intro: 'empezar' };
+    var CLOSERS = { 'cambiar-cuadro': 'seguir-cuadro', mas: 'cerrar-mas', nueva: 'cancelar-nueva', modelos: 'cerrar-modelos', resultado: 'cerrar-resultado', pelicula: 'cerrar-pelicula', clases: 'cerrar-clases', intro: 'empezar' };
     function closeAll() { document.querySelectorAll('.modal').forEach(function (m) { if (!m.hidden) { if (m.id === 'intro') welcomeOff(); close(m.id); } }); }
     document.addEventListener('keydown', function (e) {
         var m = document.querySelector('.modal:not([hidden])'), k = e.key.toLowerCase(), cmd = e.ctrlKey || e.metaKey;
@@ -885,12 +1060,23 @@
         if (greeting) { greeting = false; taller.stopFilm(); taller.clearAll(); }
         store('taller-welcome', '1');
     }
-    $('empezar').addEventListener('click', function () { welcomeOff(); close('intro'); });
+    $('empezar').addEventListener('click', function () { welcomeOff(); close('intro'); hint(); });
     $('intro-clases').addEventListener('click', function () { welcomeOff(); open('clases'); });
     var wanted = new URLSearchParams(location.search).get('lesson') || new URLSearchParams(location.search).get('clase');
     var direct = LESSONS.filter(function (L) { return L.id === wanted; })[0];
     if (direct) {
-        startLesson(direct);
+        // Consume a deep link once so a normal refresh can reopen saved work.
+        try {
+            var route = new URL(location.href);
+            route.searchParams.delete('lesson');
+            route.searchParams.delete('clase');
+            history.replaceState(history.state, '', route.href);
+        } catch (ignore) { /* A sandboxed preview can still run a lesson. */ }
+        if (returning) {
+            $('seguir-cuadro').onclick = function () { close('cambiar-cuadro'); };
+            $('iniciar-clase').onclick = function () { startLesson(direct); };
+            open('cambiar-cuadro');
+        } else startLesson(direct);
     } else if (returning) {
         toast(t('Tu cuadro, donde lo dejaste'));
     } else if (WORK) {
@@ -901,9 +1087,15 @@
     } else if (CONFIG.intro !== false && !store('taller-welcome')) {
         open('intro');
         if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { greeting = true; taller.playDemo(DEMO); }
-    }
+    } else hint();
 
     window.__tallerUI = { DEMO: DEMO, PALETA: PALETA, saveNow: saveNow };
+    if (HOST) HOST.ready({
+        busy: function () { return !!(busy || taller.painting || taller.film || document.querySelector('.modal:not([hidden])')); },
+        empty: function () { return !taller.canReplay(); },
+        reference: setModelo,
+        picture: function (done, side) { taller.exportCanvas(band(), drawFirma, side).toBlob(done, 'image/png'); }
+    });
     window.addEventListener('resize', placeStage);
     }
 }());
