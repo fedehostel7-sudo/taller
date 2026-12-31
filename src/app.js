@@ -217,6 +217,57 @@
 
     function barra() { var no = !taller || !taller.canReplay(); ['ver-pelicula', 'al-hierro'].forEach(function (id) { $(id).classList.toggle('vacia', no); }); }
     function vacia() { if (taller.canReplay()) return false; toast(t('Primero pintá algo')); return true; }
+    /* ---------- pintar sin mouse: con la tela enfocada, flechas, Espacio y Esc ---------- */
+    var marco = $('marco'), puntero = $('puntero'), tecla = null;   // tecla: dónde está el pincel, de 0 a 1 desde arriba a la izquierda
+    function showKeys() {
+        marco.hidden = !tecla || !rect;
+        if (marco.hidden) return;
+        var px = taller ? Math.max(10, taller.size * (taller.tool === 'oleo' ? 1.15 : 1) * rect.width / (taller.baseWidth / taller.dpr)) : 20, st = stage.getBoundingClientRect();
+        var x0 = Math.max(rect.left, st.left), y0 = Math.max(rect.top, st.top), x1 = Math.min(rect.left + rect.width, st.right), y1 = Math.min(rect.top + rect.height, st.bottom);
+        marco.style.left = x0 + 'px'; marco.style.top = y0 + 'px'; marco.style.width = (x1 - x0) + 'px'; marco.style.height = (y1 - y0) + 'px';
+        // de cerca, el pincel no se sale de lo que se ve
+        tecla.u = Math.max((x0 - rect.left) / rect.width, Math.min((x1 - rect.left) / rect.width, tecla.u));
+        tecla.v = Math.max((y0 - rect.top) / rect.height, Math.min((y1 - rect.top) / rect.height, tecla.v));
+        puntero.style.left = (rect.left + tecla.u * rect.width - x0) + 'px'; puntero.style.top = (rect.top + tecla.v * rect.height - y0) + 'px';
+        puntero.style.width = puntero.style.height = px + 'px';
+        puntero.classList.toggle('abajo', !!taller && taller.pointerId === 'keys');
+    }
+    function liftKeys(say) {
+        if (!taller || taller.pointerId !== 'keys') return false;
+        taller.finishStroke();
+        if (say) toast(t('Pincel levantado.'));
+        showKeys();
+        return true;
+    }
+    function bindKeys() {
+        canvas.addEventListener('focus', function () {
+            if (!canvas.matches(':focus-visible')) return;
+            tecla = tecla || { u: 0.5, v: 0.5 };
+            showKeys();
+        });
+        canvas.addEventListener('blur', function () { liftKeys(false); tecla = null; showKeys(); });
+        canvas.addEventListener('pointerdown', function () { if (tecla && taller.pointerId !== 'keys') { tecla = null; showKeys(); } }, true);
+        window.addEventListener('blur', function () { liftKeys(false); });
+        canvas.addEventListener('keydown', function (e) {
+            var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], q;
+            if (e.ctrlKey || e.metaKey || e.altKey || taller.film || forge) return;
+            if (e.key === 'Escape') { if (liftKeys(true)) e.stopPropagation(); return; }
+            if (!d && e.key !== ' ') return;
+            e.preventDefault();
+            tecla = tecla || { u: 0.5, v: 0.5 };
+            if (d) {
+                q = e.shiftKey ? 3 : 14;   // píxeles de pantalla por toque
+                tecla.u += d[0] * q / rect.width; tecla.v += d[1] * q / rect.height;
+                showKeys();
+                taller.keyMove(tecla.u, tecla.v);
+            } else if (!e.repeat) {
+                if (liftKeys(true)) return;
+                showKeys();
+                if (taller.picking) { pickDone(taller.colorAt(taller.keyPoint(tecla.u, tecla.v))); return; }
+                if (taller.keyDown(tecla.u, tecla.v)) { toast(t('Pincel apoyado. Movelo con las flechas.')); showKeys(); }
+            }
+        });
+    }
     var calco = $('calco'), flota = $('flota'), ring = $('ring'), rect = null;
     var HOST = CONFIG.host || null;
     var ui = {
@@ -229,6 +280,7 @@
             flota.style.top = (r.top + 8) + 'px';
             drawIron();
             showFirma();
+            showKeys();
         },
         onGround: function (g) { showWork(!!(g.work && WORK)); },
         onHistory: function (u, r) { $('deshacer').disabled = !u; $('rehacer').disabled = !r; barra(); },
@@ -264,7 +316,11 @@
 
     /* ---------- arranque del motor ---------- */
     var canvas = $('gl');
-    if (CONFIG.simple) { $('trazo-alternativo').href = CONFIG.simple; $('trazo-alternativo').hidden = false; }
+    if (CONFIG.simple) {
+        var otra = CONFIG.simple;
+        try { otra = new URL(CONFIG.simple, document.baseURI); otra.searchParams.set('lang', TallerI18n.lang); otra = otra.href; } catch (e) { otra = CONFIG.simple; }   // llega en el mismo idioma
+        $('trazo-alternativo').href = otra; $('trazo-alternativo').hidden = false;
+    }
     wgl = WrappedGL.create(canvas, { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
     if (!wgl || !Taller.setupFormats(wgl)) {
         if (HOST) { HOST.unsupported(); return; }
@@ -432,6 +488,7 @@
 
     function start(returning) {
     window.__taller = taller;
+    bindKeys();
     showWork(!!(taller.ground.work && WORK));
     if (!returning) sign(false); else showFirma();
     barra();
@@ -555,7 +612,7 @@
         ringT = setTimeout(function () { ring.classList.remove('on'); }, 500);
     }
     rTam.addEventListener('input', function () {
-        cfg[tool].tam = +rTam.value; $('v-tam').textContent = rTam.value; taller.setSize(+rTam.value);
+        cfg[tool].tam = +rTam.value; $('v-tam').textContent = rTam.value; taller.setSize(+rTam.value); showKeys();
         showRing(tool === 'oleo' ? rTam.value * 1.15 : +rTam.value);
     });
     rCarga.addEventListener('input', function () { taller.setLoad(+rCarga.value); });

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.1
+
+- **Into iron without stains.** The thin rim of an oil stroke was taken for white pastel and turned into black and white patches. White pastel is now looked for only where a white pastel went, so a white touch does not bring the patches back.
+- **Paint without a mouse.** Tab to the canvas, arrow keys to move the brush, Space to put it down and lift it, Esc to let go. A brush at rest does not keep pouring paint.
+- Without WebGL, the link to the classroom keeps your language.
+- Whole links to the five lessons in both README files, and the two ways to install the studio.
+- The version is in the Menu, and the project page leads to the studio it describes.
+
 ## 2.3.0
 
 One version again: the fixes that had only reached the Pleamar room are now here.
@@ -30,7 +38,7 @@ One version again: the fixes that had only reached the Pleamar room are now here
 ## 2.1.0
 
 - **A sculpture on the canvas.** Set `work` in the configuration and the first screen is your piece, standing on blank linen, with no instructions. The paint goes behind it and its mirrors reflect what you paint. It is also in the saved picture and in the film.
-- **Into iron.** The painting turns to metal: grooves become weld, thin edges rust, the thickest paint polishes to a mirror, bare canvas is black plate. Each colour picks its metal: red rusts, yellow is brass, blue is blued steel, white is polished. No two paintings rust alike. Tilt the phone and the light moves.
+- **Into iron.** The painting turns to metal: grooves become weld, thin edges rust, the thickest paint polishes to a mirror, bare canvas is black plate. Each colour picks its metal: red rusts, yellow is brass, blue is blue metal, white is polished. No two paintings rust alike. Tilt the phone and the light moves.
 - Five new lessons, on contrast, mixed greens, reflections, edges and gesture. Old lesson links open the studio.
 - The film ends with the painting hanging in the gallery, on a photo of your own wall if you set `room`, with the painter's name on the plaque.
 - Smudge drags wet oil in strands and keeps its grooves.

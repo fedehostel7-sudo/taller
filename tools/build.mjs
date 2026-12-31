@@ -6,6 +6,7 @@ import { shaders } from '../src/shaders.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
+export const version = JSON.parse(read('package.json')).version;
 
 export function build() {
     const engine = ['wrappedgl', 'utilities', 'rectangle', 'brush', 'simulator'].map((n) => read(`src/engine/${n}.js`)).join('\n');
@@ -27,7 +28,7 @@ export function build() {
 ${read('src/style.css')}</style>
 </head>
 <body>
-${read('src/body.html')}
+${read('src/body.html').replace('{{VERSION}}', version)}
 ${scripts.map((s) => '<script>\n' + s.trim() + '\n</script>').join('\n')}
 </body>
 </html>

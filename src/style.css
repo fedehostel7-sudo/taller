@@ -41,6 +41,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,.sw.more:focus-within{o
 #calco{position:fixed;z-index:2;pointer-events:none;object-fit:cover;opacity:.32;display:none;mix-blend-mode:multiply}
 #ring{position:fixed;z-index:3;pointer-events:none;border:1px solid rgba(10,10,10,.55);box-shadow:0 0 0 1px rgba(255,255,255,.55);border-radius:50%;opacity:0;transition:opacity .35s}
 #ring.on{opacity:1;transition:none}
+#gl:focus{outline:none}
+#marco{position:fixed;z-index:3;pointer-events:none;overflow:hidden;outline:3px solid var(--gold2);outline-offset:2px}
+#marco[hidden]{display:none}
+#puntero{position:absolute;transform:translate(-50%,-50%);border:2px solid #fff;outline:2px solid #14110f;border-radius:50%}
+#puntero.abajo{border-style:double;border-width:4px}
+.oculto{position:absolute;clip-path:inset(50%);width:1px;height:1px;margin:0;overflow:hidden;white-space:nowrap}
 #flota{position:fixed;z-index:4;right:14px;width:30%;max-width:220px;padding:5px;background:#16130F;border:1px solid var(--hair);box-shadow:0 14px 34px rgba(0,0,0,.6);display:none;touch-action:none}
 #flota img{display:block;width:100%;height:auto}
 #flota.big{width:62%;max-width:460px}

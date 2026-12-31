@@ -693,7 +693,7 @@ void main () {
 shaders['shaders/iron.frag'] = raw`precision highp float;
 
 // Al hierro: la tela es chapa negra; el surco, cordón de soldadura; el borde junta óxido; lo más cargado se pule hasta espejo.
-// Cada color elige su metal: el rojo se oxida, el amarillo es latón, el azul es acero pavonado, el blanco se pule.
+// Cada color elige su metal: el rojo se oxida, el amarillo es latón, el azul es metal azulado, el blanco se pule.
 varying vec2 v_coordinates;
 
 uniform sampler2D u_paintTexture;
@@ -704,14 +704,22 @@ uniform float u_groundScale;
 uniform float u_iron;   // cuánto avanzó, de 0 a 1
 uniform vec2 u_seed;    // cada obra se oxida distinto
 uniform vec2 u_tilt;    // la inclinación del teléfono: mueve el reflejo, no la imagen
+uniform float u_chalk;  // 1 si en la obra hay pastel blanco
+uniform sampler2D u_chalkTexture;   // por dónde pasó
 
 //NOISE//
 
 vec2 px;
+// El pastel blanco casi no deja rastro: una pizca de cuerpo, sin pigmento. El borde del óleo, donde la capa se afina, deja la misma
+// pizca, y se leía como blanco pulido: manchas blancas y negras. Solo se busca por donde pasó el pastel blanco, y nunca junto a óleo con cuerpo.
+float alone = 0.0;
+float white (vec4 v) {
+    return alone * smoothstep(0.0004, 0.0014, v.a) * (1.0 - smoothstep(0.02, 0.12, v.a)) * (1.0 - smoothstep(0.35, 0.85, max(v.r, max(v.g, v.b))));
+}
 // el pastel no tiene cuerpo: pesa por el pigmento que agarró el grano
 float body (vec2 c) {
     vec4 v = texture2D(u_paintTexture, c);
-    float ink = max(v.r, max(v.g, v.b)), chalk = smoothstep(0.0004, 0.0014, v.a) * (1.0 - smoothstep(0.02, 0.12, v.a)) * (1.0 - smoothstep(0.35, 0.85, ink));
+    float chalk = white(v);
     return max(max(v.a / (v.a + 7.0), 0.70 * chalk), 0.40 * smoothstep(0.03, 0.75, max(v.r, max(v.g, v.b))) + 0.10 * v.r * v.b);
 }
 float around (vec2 c, float r) {
@@ -726,10 +734,10 @@ vec3 room (vec3 r) {
     vec2 a = r.xy / (0.45 + abs(r.z)) + u_tilt * 3.4;
     vec3 c = mix(vec3(0.20, 0.13, 0.08), vec3(0.50, 0.47, 0.43), smoothstep(-0.32, -0.26, a.y));
     c *= 0.75 + 0.35 * smoothstep(-0.8, 0.9, a.y);
-    float w = smoothstep(0.03, 0.0, abs(a.x + 0.62) - 0.2) + smoothstep(0.03, 0.0, abs(a.x - 0.5) - 0.16);
-    w *= smoothstep(-0.18, -0.13, a.y) * smoothstep(0.52, 0.47, a.y);
+    float w = 2.0 - smoothstep(0.0, 0.03, abs(a.x + 0.62) - 0.2) - smoothstep(0.0, 0.03, abs(a.x - 0.5) - 0.16);
+    w *= smoothstep(-0.18, -0.13, a.y) * (1.0 - smoothstep(0.47, 0.52, a.y));
     c = mix(c, vec3(0.80, 0.90, 1.0) * 1.25, w);
-    c += vec3(1.5, 1.25, 0.9) * exp(-60.0 * pow(a.y - 0.86, 2.0)) * (0.35 + 0.65 * step(0.5, fract(a.x * 2.4)));
+    c += vec3(1.5, 1.25, 0.9) * exp(-60.0 * (a.y - 0.86) * (a.y - 0.86)) * (0.35 + 0.65 * step(0.5, fract(a.x * 2.4)));
     return c;
 }
 
@@ -743,6 +751,12 @@ void main () {
     vec2 p = c * u_paintingResolution / u_groundScale;     // píxeles CSS
     float s = u_groundScale;
     vec4 paint = texture2D(u_paintTexture, c);
+    float passed = u_chalk > 0.5 ? texture2D(u_chalkTexture, c).r : 0.0;
+    if (passed > 0.0) {
+        vec2 d = px * 6.0 * s;
+        alone = passed - passed * smoothstep(0.06, 0.20, max(max(texture2D(u_paintTexture, c + vec2(d.x, 0.0)).a, texture2D(u_paintTexture, c - vec2(d.x, 0.0)).a),
+                                                 max(texture2D(u_paintTexture, c + vec2(0.0, d.y)).a, texture2D(u_paintTexture, c - vec2(0.0, d.y)).a)));
+    }
     float h = body(c), near = around(c, 2.5 * s), wide = around(c, 9.0 * s);
     vec2 q = p + u_seed;
     float n1 = fbm(q * 0.035), n2 = fbm(q * 0.13 + 3.0), n3 = fbm(q * 0.6 + 9.0), fine = frpNoise(q * 2.6);
@@ -765,14 +779,14 @@ void main () {
                   + smoothstep(0.86, 0.99, frpNoise(vec2(p.x * 1.3 + p.y * 0.9, p.y * 0.04 + 7.0))) * 0.35;
     vec3 plate = mix(vec3(0.055, 0.060, 0.068), vec3(0.125, 0.130, 0.140), n1) + scratch * 0.13 + (fine - 0.5) * 0.02;
 
-    // acero trabajado, con los colores del calor a los lados del cordón
-    vec3 steel = mix(vec3(0.20, 0.195, 0.19), vec3(0.42, 0.41, 0.40), clamp(h * 1.1 + (scales - 0.5) * 0.35, 0.0, 1.0));
-    steel *= mix(1.55, 0.40, dark);
-    steel *= mix(vec3(1.0), vec3(1.60, 0.66, 0.46), 0.8 * red) * mix(vec3(1.0), vec3(1.42, 1.02, 0.34), 0.9 * brass) * mix(vec3(1.0), vec3(0.62, 0.90, 1.55), 0.85 * blue);
+    // metal trabajado, con los colores del calor a los lados del cordón
+    vec3 forged = mix(vec3(0.20, 0.195, 0.19), vec3(0.42, 0.41, 0.40), clamp(h * 1.1 + (scales - 0.5) * 0.35, 0.0, 1.0));
+    forged *= mix(1.55, 0.40, dark);
+    forged *= mix(vec3(1.0), vec3(1.60, 0.66, 0.46), 0.8 * red) * mix(vec3(1.0), vec3(1.42, 1.02, 0.34), 0.9 * brass) * mix(vec3(1.0), vec3(0.62, 0.90, 1.55), 0.85 * blue);
     float heat = clamp(1.0 - abs(h - wide) * 7.0 + (n2 - 0.5) * 0.5, 0.0, 1.0) * (1.0 - ridge);
     vec3 temper = mix(vec3(0.52, 0.37, 0.16), vec3(0.33, 0.17, 0.33), smoothstep(0.25, 0.60, heat));
     temper = mix(temper, vec3(0.13, 0.23, 0.44), smoothstep(0.55, 0.9, heat));
-    steel = mix(steel, temper, (0.38 - 0.24 * full) * smoothstep(0.15, 0.6, heat) * smoothstep(0.15, 0.45, h));
+    forged = mix(forged, temper, (0.38 - 0.24 * full) * smoothstep(0.15, 0.6, heat) * smoothstep(0.15, 0.45, h));
 
     // óxido: nace en el borde y en lo flaco, se mete en lo hondo y chorrea hacia abajo
     float edge = clamp(wide * 1.7, 0.0, 1.0) * (1.0 - smoothstep(0.16, 0.50, h));
@@ -786,10 +800,10 @@ void main () {
     oxide = mix(oxide, vec3(0.13, 0.065, 0.045), smoothstep(0.52, 0.86, age));
     oxide *= 0.72 + 0.55 * fine;
 
-    vec3 metal = mix(plate, steel, cover);
+    vec3 metal = mix(plate, forged, cover);
     // lo más alto, pulido
     float polish = smoothstep(0.62, 0.76, near * 0.6 + wide * 0.4 + (n1 - 0.5) * 0.12 + 0.17 * (1.0 - dark) * full) * smoothstep(0.46, 0.62, h);
-    float chalk = smoothstep(0.0002, 0.0010, paint.a) * (1.0 - smoothstep(0.02, 0.12, paint.a));
+    float chalk = white(paint);
     rust *= (1.0 - polish) * (1.0 - chalk);
 
     vec3 l = normalize(vec3(-0.45 + u_tilt.x * 3.2, 0.85 + u_tilt.y * 3.2, 0.75)), v = vec3(0.0, 0.0, 1.0), hv = normalize(l + v);
@@ -798,7 +812,7 @@ void main () {
     lit += room(reflect(-v, normalize(vec3(n.xy * 1.2, 1.0)))) * 0.10 * cover;
     lit = mix(lit, oxide * (0.42 + 0.85 * diff), rust * 0.94);
     vec3 mirror = room(reflect(-v, normalize(vec3(n.xy * 0.55 + (c - 0.5) * 0.7, 1.0))));
-    lit = mix(lit, mirror * mix(vec3(0.95, 0.98, 1.0), clamp(steel * 2.2, 0.0, 1.0), clamp(0.15 + dark * 1.1 + brass * 0.5, 0.0, 0.92)) + pow(nh, 160.0) * 0.8, polish);
+    lit = mix(lit, mirror * mix(vec3(0.95, 0.98, 1.0), clamp(forged * 2.2, 0.0, 1.0), clamp(0.15 + dark * 1.1 + brass * 0.5, 0.0, 0.92)) + pow(nh, 160.0) * 0.8, polish);
 
     lit = pow(max(lit, 0.0), vec3(0.86)) * 1.12;
 

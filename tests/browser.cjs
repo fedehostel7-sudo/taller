@@ -232,6 +232,78 @@ const tests = {
         assert.match(await text(p, 'clase-n'), /1\/\d/);
         assert.deepEqual(p.problems, []);
     },
+    async 'into iron: thin oil leaves no black and white patches, and white pastel still polishes'() {
+        // how much of the picture is bright grey, the colour of polished white
+        const polished = (p) => p.evaluate(() => { const t = window.__taller; t.setIron(1); const c = t.exportCanvas(null), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; t.setIron(null); let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.min(d[i], d[i + 1], d[i + 2]) > 120 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) < 36) n++; return n / (d.length / 4) * 100; });
+        const set = (p, id, v) => p.evaluate(([i, x]) => { const r = document.getElementById(i); r.value = x; r.dispatchEvent(new Event('input')); }, [id, v]);
+        const p = await open(phone);
+        await p.getByRole('button', { name: 'Rojo cadmio' }).click(); await set(p, 'r-tam', 60); await set(p, 'r-carga', 0);   // red, wide and almost dry
+        await finger(p, [.2, .3], [.8, .35]); await finger(p, [.8, .5], [.2, .6]); await settled(p);
+        const red = await polished(p); assert.ok(red < 2, 'red has no white patches: ' + red.toFixed(2) + ' %');
+        const q = await open(phone);
+        await q.click('[data-tool=pastel]'); await q.getByRole('button', { name: 'Blanco de titanio' }).click(); await finger(q, [.2, .3], [.8, .35]); await settled(q);
+        const white = await polished(q); assert.ok(white > .4, 'white pastel is polished: ' + white.toFixed(2) + ' %');
+        await p.click('[data-tool=pastel]'); await p.getByRole('button', { name: 'Blanco de titanio' }).click(); await finger(p, [.25, .85], [.75, .88]); await settled(p);
+        const both = await polished(p); assert.ok(both < red + white + 1, 'one white touch does not bring the patches back to the red: ' + both.toFixed(2) + ' %'); assert.ok(both > red + .2, 'and it is polished itself');
+        assert.deepEqual([...p.problems, ...q.problems], []);
+    },
+    async 'keyboard only: paint, lift, undo and save'() {
+        const p = await open(desk);
+        const down = () => p.evaluate(() => window.__taller.painting), key = async (k, n = 1) => { for (let i = 0; i < n; i++) { await p.keyboard.press(k); await wait(16); } };
+        assert.ok(await p.locator('#marco').isHidden());
+        await key('Tab'); assert.equal(await p.evaluate(() => document.activeElement.id), 'gl'); assert.ok(await p.locator('#marco').isVisible(), 'the canvas shows that it has the focus');
+        await key('ArrowLeft', 12); assert.equal(await strokes(p), 0, 'moving does not paint');
+        await key('Space'); assert.ok(await down()); assert.match(await text(p, 'toast'), /flechas/);
+        await key('ArrowRight', 20); await p.waitForFunction(() => window.__taller.rest > 10);
+        const n = await p.evaluate(() => window.__taller.op.p.length); await wait(700); assert.equal(await p.evaluate(() => window.__taller.op.p.length), n, 'a brush at rest pours nothing');
+        await key('Space'); assert.ok(!(await down())); assert.equal(await strokes(p), 1); await settled(p);
+        assert.ok(await covered(p, .33, .6) > .9, 'there is paint along the way');
+        await key('ArrowDown', 6); await key('Space'); await key('ArrowLeft', 6); await key('Escape'); assert.ok(!(await down())); assert.equal(await strokes(p), 2, 'Esc lets go and keeps the stroke');
+        await key('Control+z'); assert.equal(await strokes(p), 1);
+        await key('2'); await key('Space'); await key('ArrowRight', 5); await key('Space'); assert.equal(await p.evaluate(() => window.__taller.ops.at(-1).t), 'pastel');
+        await key('Space'); await key('ArrowUp', 3); await key('Tab'); assert.ok(!(await down()), 'leaving the canvas lifts the brush'); assert.ok(await p.locator('#marco').isHidden()); assert.equal(await strokes(p), 3);
+        await stored(p, 3);
+        await key('Control+s'); assert.ok(await p.locator('#firma').isVisible()); await p.focus('#firma-no');
+        const [file] = await Promise.all([p.waitForEvent('download'), p.keyboard.press('Enter')]); assert.match(file.suggestedFilename(), /\.png$/);
+        await p.mouse.move(640, 300); await p.mouse.down(); await p.mouse.move(700, 320, { steps: 4 }); await p.mouse.up(); await calm(p); assert.equal(await strokes(p), 4, 'the mouse paints as before'); assert.ok(await p.locator('#marco').isHidden());
+        assert.deepEqual(p.problems, []);
+    },
+    async 'the film repeats what was painted with the keyboard'() {
+        const p = await open(desk); await p.keyboard.press('Tab'); await p.keyboard.press('Space');
+        for (let i = 0; i < 12; i++) { await p.keyboard.press('ArrowRight'); await wait(i === 6 ? 600 : 20); }
+        await p.keyboard.press('Space'); await settled(p);
+        const off = await p.evaluate(() => new Promise((done) => {
+            const t = window.__taller, was = t.serialize().hi, put = t.putPaint;
+            t.putPaint = function (x) { const now = t.serialize().hi; let sum = 0; for (let i = 0; i < was.length; i++) sum += Math.abs(was[i] - now[i]); t.putPaint = put; put.call(t, x); done(sum / was.length); };
+            t.replay(4);
+        }));
+        assert.ok(off < .3, 'mean difference ' + off + ' of 255');
+    },
+    async 'the links in the README files open each lesson in its language'() {
+        for (const [readme, other] of [['README.md', 'es-UY'], ['README.es.md', 'en-GB']]) {
+            const links = [...fs.readFileSync(path.join(__dirname, '..', readme), 'utf8').matchAll(/\| ([^|]+) \| <https:[^?]+(\?lesson=[^>]+)>/g)];
+            assert.equal(links.length, 5);
+            for (const [, , query] of links) {
+                const p = await open({ ...phone, locale: other }, { link: query }), id = new URLSearchParams(query).get('lesson');
+                assert.ok(await p.locator('#clase').isVisible(), query); assert.equal(await p.getAttribute('html', 'lang'), new URLSearchParams(query).get('lang'));
+                assert.equal(await text(p, 'clase-t'), await p.evaluate((i) => TallerI18n.t(TALLER_LESSONS.find((l) => l.id === i).steps[0].text), id), query);
+                await p.context().close();
+            }
+        }
+    },
+    async 'the way out without WebGL keeps the language'() {
+        for (const [locale, link, lang, label] of [['en-GB', '?lang=es', 'es', 'Seguir en Aula con trazo simple'], ['en-GB', '?lang=pt', 'pt', 'Continuar na Aula com traço simples'], ['es-UY', '?lang=en', 'en', 'Go on in the classroom with the simple brush'], ['pt-BR', '', 'pt', 'Continuar na Aula com traço simples']]) {
+            const context = await browser.newContext({ ...phone, locale }), p = await context.newPage();
+            await p.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; window.TALLER_CONFIG = { simple: 'aula/index.html?modo=trazo' }; });
+            await p.goto(base + link);
+            assert.equal(await p.locator('#trazo-alternativo').evaluate((a) => a.href), base + 'aula/index.html?modo=trazo&lang=' + lang); assert.equal(await text(p, 'trazo-alternativo'), label);
+            await context.close();
+        }
+    },
+    async 'the menu says which version it is'() {
+        const p = await open(phone); await p.click('#abrir-mas');
+        assert.equal(await text(p, 'version'), 'Taller ' + JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'))).version); assert.ok(await p.locator('#version').isVisible());
+    },
     async 'without WebGL the page explains itself'() {
         const context = await browser.newContext({ locale: 'en-GB', ...phone }), p = await context.newPage();
         await p.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });

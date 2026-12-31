@@ -463,6 +463,16 @@ var Taller = (function () {
         if (this.ui.onHistory) this.ui.onHistory(this.canUndo(), this.canRedo());
     };
 
+    /* el pincel toca la tela, con la mano o con el teclado */
+    Taller.prototype.press = function (p) {
+        this.before = { undoing: this.undoing, max: this.maxRedoIndex, ops: this.redoOps };
+        this.saveSnapshot();
+        this.strokeStart = Date.now();
+        this.beginStroke(p);
+        this.startOp();
+        if (this.ui.onStroke) this.ui.onStroke();
+    };
+
     Taller.prototype.bindEvents = function () {
         var self = this, c = this.canvas, touches = {}, pinch = null, penAt = 0, start = null, strayed = false;
         function pinchState() {
@@ -497,14 +507,9 @@ var Taller = (function () {
             try { c.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
             self.penActive = e.pointerType === 'pen';
             self.pressure = self.penActive ? (e.pressure || 0.5) : 0.5;
-            self.before = { undoing: self.undoing, max: self.maxRedoIndex, ops: self.redoOps };
-            self.saveSnapshot();
-            self.strokeStart = Date.now();
             start = { x: e.clientX, y: e.clientY };
             strayed = false;   // un dedo apoyado que todavía no se movió puede ser el primero de dos
-            self.beginStroke(p);
-            self.startOp();
-            if (self.ui.onStroke) self.ui.onStroke();
+            self.press(p);
         });
         c.addEventListener('pointermove', function (e) {
             if (touches[e.pointerId]) {
@@ -575,6 +580,23 @@ var Taller = (function () {
         this.op = null;
         if (this.ui.onChange) this.ui.onChange();
     };
+
+    /* Pintar con el teclado. El pincel apoyado y quieto no sigue echando pintura: unos cuadros para dejar el toque y espera. */
+    var REST = 10;
+    Taller.prototype.keyPoint = function (u, v) { var r = this.paintingRectangle; return { x: r.left + u * r.width, y: r.bottom + (1 - v) * r.height }; };
+    Taller.prototype.keyDown = function (u, v) {
+        if (this.film || this.painting || this.pointerId !== null) return false;
+        this.pointerId = 'keys';
+        this.penActive = false; this.pressure = 0.5; this.rest = 0;
+        this.press(this.keyPoint(u, v));
+        return true;
+    };
+    Taller.prototype.keyMove = function (u, v) {
+        if (this.pointerId !== 'keys') return;
+        this.rest = 0;
+        if (this.moveStroke(this.keyPoint(u, v))) { this.recordPoint(); this.moves += 1; }
+    };
+    Taller.prototype.waiting = function () { return this.pointerId === 'keys' && this.tool === 'oleo' && !this.path.length && ++this.rest > REST; };
 
     Taller.prototype.pathLength = function () {
         for (var i = 0, x = this.brushX, y = this.brushY, L = 0; i < this.path.length; i++) { L += Math.hypot(this.path[i][0] - x, this.path[i][1] - y); x = this.path[i][0]; y = this.path[i][1]; }
@@ -871,7 +893,7 @@ var Taller = (function () {
         if (!steps) return;
         if (this.film) {
             for (n = this.film.speed * steps; n > 0 && this.film; n--) { this.stepFilm(); this.advance(); }
-        } else {
+        } else if (!this.waiting()) {
             this.followPath(steps, 8);
         }
         var brushLive = this.tool === 'oleo' && this.brushInitialized && this.painting && !this.picking;   // al levantar, el aro alcanza
@@ -971,15 +993,39 @@ var Taller = (function () {
             .uniform1f('u_groundScale', this.groundScale)
             .uniform1f('u_iron', this.iron.at)
             .uniform2f('u_tilt', this.iron.x, this.iron.y)
+            .uniform1f('u_chalk', this.iron.chalk ? 1 : 0)
             .uniform2f('u_seed', this.iron.seed, this.iron.seed * 0.37 + 11)
-            .uniformTexture('u_paintTexture', 0, wgl.TEXTURE_2D, this.simulator.paintTexture);
+            .uniformTexture('u_paintTexture', 0, wgl.TEXTURE_2D, this.simulator.paintTexture)
+            .uniformTexture('u_chalkTexture', 1, wgl.TEXTURE_2D, this.iron.map);
     };
     Taller.prototype.setIron = function (at, x, y) {
         var was = this.iron, seed = was ? was.seed : 0, o;
         // el óxido depende de cómo se pintó: la misma obra se oxida siempre igual y dos obras, distinto
         if (!was) for (o = 0; o < this.ops.length; o++) if (this.ops[o].p) seed = (seed * 31 + Math.abs(this.ops[o].p[0] * 7919 + this.ops[o].p[1] * 6007 + this.ops[o].z * 9973 + this.ops[o].c[0] * 613 + this.ops[o].c[1] * 419 + this.ops[o].c[2] * 283)) % 997;
-        this.iron = at === null ? null : { at: at, x: x || 0, y: y || 0, seed: seed };
+        if (at === null) { if (was) wgl.deleteTexture(was.map); this.iron = null; }
+        else this.iron = { at: at, x: x || 0, y: y || 0, seed: seed, chalk: was ? was.chalk : this.hasChalk(), map: was ? was.map : this.chalkMap() };
         this.needsRedraw = true;
+    };
+
+    /* Hay pastel blanco en la obra. El umbral es el mismo con que se pinta: ver drawPastel. */
+    function isChalk(o) { return o.t === 'pastel' && !!o.p && Math.max(o.c[0], o.c[1], o.c[2]) < 0.08; }
+    Taller.prototype.hasChalk = function () { return this.currentOps().some(isChalk); };
+
+    /* Por dónde pasó el pastel blanco. Sin esto, un solo trazo blanco devolvía las manchas a los bordes de todo el óleo. */
+    Taller.prototype.chalkMap = function () {
+        var ops = this.currentOps().filter(isChalk), c = document.createElement('canvas'), g, i, j, p, w, h;
+        w = c.width = ops.length ? Math.min(1024, this.simW) : 1; h = c.height = ops.length ? Math.max(1, Math.round(w * this.simH / this.simW)) : 1;
+        g = c.getContext('2d');
+        g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+        g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
+        for (i = 0; i < ops.length; i++) {
+            p = ops[i].p;
+            g.lineWidth = Math.max(3, ops[i].z * w * 1.25);   // el borde del pastel es irregular y sale un poco del radio
+            g.beginPath(); g.moveTo(p[0] * w, p[1] * h); g.lineTo(p[0] * w + 0.01, p[1] * h);
+            for (j = 3; j < p.length; j += 3) g.lineTo(p[j] * w, p[j + 1] * h);
+            g.stroke();
+        }
+        return wgl.buildTexture(wgl.RGBA, wgl.UNSIGNED_BYTE, w, h, new Uint8Array(g.getImageData(0, 0, w, h).data.buffer), wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.LINEAR, wgl.LINEAR);
     };
 
     /* ---------- la mano invisible: pinceladas que se pintan solas ---------- */

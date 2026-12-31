@@ -14,7 +14,7 @@ Open the page on a phone or a computer and paint: no account, no install, and yo
 
 It was made by a sculptor, Federico Rodríguez Páez, for people who have never held a brush and for those who teach them. A school, a library or a museum can put it on its own site with one file. It has been online since October 2026.
 
-This page describes version 2.3.0. The studio at federicorodriguezpaez.com still runs 2.2.1.
+This page describes version 2.3.1, the one that opens in the links here. The studio at federicorodriguezpaez.com is updated separately and may be a version behind; its version is in the Menu since 2.3.1.
 
 ## What it does
 
@@ -30,12 +30,13 @@ This page describes version 2.3.0. The studio at federicorodriguezpaez.com still
 - **Sign your work** with a finger or by typing your name. The signature stays in the picture and in the film.
 - **Saves a PNG** 2400 pixels on its long side, about 20 cm in print, to Photos on a phone and to Downloads on a computer.
 - **English, Spanish and Portuguese**, chosen from the browser or from the menu.
+- **Without a mouse:** Tab to the canvas, move the brush with the arrow keys, more slowly with Shift, and press Space to put it down and to lift it. Esc lets go. Undo is Ctrl+Z and save is Ctrl+S, or ⌘ on a Mac.
 
 | Learn | Paint | Watch it again |
 |---|---|---|
 | ![A lesson: the sky in three passes](docs/lesson.jpg) | ![Zoomed in on wet oil](docs/zoom.jpg) | ![The painting paints itself again](docs/film.jpg) |
 
-**Into iron.** The painting turns to metal: red rusts, yellow is brass, blue is blued steel, white is polished.
+**Into iron.** The painting turns to metal: red rusts, yellow is brass, blue is blue metal, white is polished.
 
 ![Three paintings turned to iron](docs/iron.jpg)
 
@@ -45,20 +46,27 @@ Send a link and the class starts there, on a fresh canvas:
 
 | Lesson | Link |
 |---|---|
-| Against the light | `?lesson=contraluz` |
-| Three greens | `?lesson=verdes` |
-| Afternoon sea | `?lesson=mar` |
-| A pear in pastel | `?lesson=pera` |
-| Iron grass | `?lesson=varillas` |
+| Against the light | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=contraluz&lang=en> |
+| Three greens | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=verdes&lang=en> |
+| Afternoon sea | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=mar&lang=en> |
+| A pear in pastel | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=pera&lang=en> |
+| Iron grass | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=varillas&lang=en> |
 
-Add `&lang=en`, `es` or `pt` to choose the language. A lesson is a short list of strokes in [`src/lessons.js`](src/lessons.js): you can write your own, or [propose one](https://github.com/fedehostel7-sudo/taller/issues/new?template=lesson.yml) without touching code.
+Copy the link from this table and not from the browser: once the lesson starts, the address no longer carries it. For another language change the end to `lang=es` or `lang=pt`; the links in Spanish are in the [Spanish page](README.es.md#para-quien-enseña). A lesson is a short list of strokes in [`src/lessons.js`](src/lessons.js): you can write your own, or [propose one](https://github.com/fedehostel7-sudo/taller/issues/new?template=lesson.yml) without touching code.
 
 ## Put it on your own site
 
-Everything fits in one file of about 360 KB with no external requests.
+It needs WebGL, which most phones and computers have. Where there is none, oil and pastel cannot run and the page says so. That is why there are two ways to install it.
+
+**One file.** Everything fits in about 370 KB with no external requests. Without WebGL, the person has no way to paint.
 
 1. Download [`docs/index.html`](docs/index.html).
-2. Upload it to your site.
+2. Upload it to your site, or open it from a folder with no connection.
+
+**With the classroom, for schools.** Without WebGL, the page offers to go on with a simple brush, in the same language. Nothing leaves your site.
+
+1. Download [Pleamar](https://github.com/fedehostel7-sudo/pleamar/archive/refs/heads/main.zip) and unzip it.
+2. Keep `taller.html` and the `aula` folder side by side, and upload both, or open `taller.html` with no connection. It already carries `simple: 'aula/index.html?modo=trazo'` in its configuration.
 
 To embed it in a page:
 
