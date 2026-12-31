@@ -253,3 +253,14 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
   .sw{width:auto;height:40px}.sw svg{width:31px;height:31px}
   .dock .in{gap:6px}
 }
+/* Held sideways, or on a tablet, the colours do not hide either. */
+@media (orientation:landscape) and (max-height:520px){
+  .pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;overflow:visible;padding:0;margin-inline:-6px}
+  .sw{width:auto;height:36px;flex:none}.sw svg{width:27px;height:27px}
+}
+@media (min-width:560px) and (max-width:1023px) and (min-height:521px){
+  .pal{flex-wrap:wrap;overflow:visible}
+}
+@media (min-width:1024px) and (min-height:521px){
+  .sw{flex:1 1 0;min-width:28px;max-width:42px}
+}

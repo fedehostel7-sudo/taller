@@ -1,7 +1,8 @@
-// Paints with real touch and mouse events. Needs Playwright:  node tests/browser.cjs [part of a test name]
+// Paints with real touch and mouse events. Needs Playwright:  node tests/browser.cjs [--webkit] [part of a test name]
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-const { chromium, devices } = require('playwright');
-const file = path.resolve(process.env.TALLER_PAGE || path.join(__dirname, '../docs/index.html')), only = process.argv[2];
+const { chromium, webkit, devices } = require('playwright');
+const args = process.argv.slice(2), safari = args.includes('--webkit');   // Safari's engine
+const file = path.resolve(process.env.TALLER_PAGE || path.join(__dirname, '../docs/index.html')), only = args.find((a) => a[0] !== '-');
 const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(q.url === '/favicon.ico' ? '' : fs.readFileSync(file)); });
 const { defaultBrowserType, ...phone } = devices['iPhone 13'], desk = { viewport: { width: 1280, height: 800 } };
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -17,7 +18,7 @@ async function open(options, { context, link = '', setup, welcome = false } = {}
     if (setup) await page.addInitScript(setup);
     await page.goto(base + link);
     await ready(page);
-    page.cdp = await context.newCDPSession(page);
+    if (!safari) page.cdp = await context.newCDPSession(page);
     return page;
 }
 async function ready(p) { await p.waitForFunction(() => window.__tallerUI); await wait(500); }
@@ -37,7 +38,18 @@ async function stored(p, n, key = 'actual') {
     throw new Error('never stored ' + n + ' strokes in ' + key);
 }
 async function at(p, u, v, id = 1) { const r = await p.evaluate(() => window.__taller.cssRect); return { x: r.left + u * r.width, y: r.top + v * r.height, id }; }
-const touch = (p, type, ...points) => p.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+// Chromium gets real touch. Playwright has none for WebKit, so there the page receives the same pointer events a finger sends.
+async function touch(p, type, ...points) {
+    if (p.cdp) return p.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    const down = p.fingers || {}, now = Object.fromEntries(points.map((q) => [q.id, q])), send = [];
+    for (const id in down) if (!now[id]) send.push(['pointerup', down[id]]);
+    for (const id in now) send.push([down[id] ? 'pointermove' : 'pointerdown', now[id]]);
+    p.fingers = now;
+    await p.evaluate((all) => new Promise((done) => {
+        for (const [name, q] of all) document.elementFromPoint(q.x, q.y).dispatchEvent(new PointerEvent(name, { pointerId: 10 + q.id, pointerType: 'touch', isPrimary: q.id === 1, clientX: q.x, clientY: q.y, bubbles: true, cancelable: true }));
+        requestAnimationFrame(done);
+    }), send);
+}
 async function finger(p, from, to, { lift = true, ms = 25 } = {}) {
     const a = await at(p, ...from), b = await at(p, ...to);
     await touch(p, 'touchStart', a);
@@ -52,6 +64,10 @@ async function pinch(p, pause) {
     await touch(p, 'touchEnd');
 }
 const paint = (p) => p.evaluate(() => { const d = window.__taller.serialize(); let h = 0, n = 0; for (let i = 0; i < d.hi.length; i++) { h = (h * 31 + d.hi[i]) | 0; if (d.hi[i]) n++; } return { h, n }; });
+// how much of the way from one side to the other has paint in it
+const covered = (p, from, to) => p.evaluate(([a, b]) => { const t = window.__taller, d = t.serialize(); let n = 0; for (let k = 0; k <= 60; k++) { const x = Math.round((a + (b - a) * k / 60) * (d.w - 1)); let full = false; for (let y = 0; y < d.h && !full; y++) full = d.hi[(y * d.w + x) * 4 + 1] > 40; if (full) n++; } return n / 61; }, [from, to]);
+// what many phones do: float textures can be read but not drawn to
+const halfFloats = () => { const real = WebGLRenderingContext.prototype.texImage2D, made = new WeakSet(), bind = WebGLRenderingContext.prototype.bindTexture, attach = WebGLRenderingContext.prototype.framebufferTexture2D, check = WebGLRenderingContext.prototype.checkFramebufferStatus; let now = null, on = null; WebGLRenderingContext.prototype.bindTexture = function (k, t) { now = t; return bind.call(this, k, t); }; WebGLRenderingContext.prototype.texImage2D = function (...a) { if (now && a[7] === this.FLOAT) made.add(now); return real.apply(this, a); }; WebGLRenderingContext.prototype.framebufferTexture2D = function (...a) { on = a[3]; return attach.apply(this, a); }; WebGLRenderingContext.prototype.checkFramebufferStatus = function (k) { return on && made.has(on) ? this.FRAMEBUFFER_UNSUPPORTED : check.call(this, k); }; };
 const text = (p, id) => p.locator('#' + id).textContent();
 
 const tests = {
@@ -93,6 +109,26 @@ const tests = {
         const o = await p.evaluate(() => window.__taller.ops.at(-1).p);
         assert.ok(Math.abs(o.at(-3) - .8) < .01, 'it reaches the end');
         assert.ok(Math.max(...o.filter((_, i) => i % 3 === 1)) > .55, 'it follows the curve and not the chord');
+        await settled(p);
+        assert.ok(await covered(p, .2, .7) > .9, 'and there is paint all along');
+    },
+    async 'the bristles follow the finger, also where the graphics chip only draws half floats'() {
+        for (const setup of [null, halfFloats]) {
+            const p = await open(phone, { setup });
+            if (setup) assert.notEqual(await p.evaluate(() => window.FRP_GL.brushType), 5126);
+            await finger(p, [.2, .5], [.8, .5]); await settled(p);
+            assert.ok(await covered(p, .2, .7) > .9, setup ? 'half floats' : 'floats');
+        }
+    },
+    async 'the film repeats the painting'() {
+        const p = await open(phone);
+        await finger(p, [.2, .3], [.8, .4], { ms: 1 }); await finger(p, [.8, .6], [.2, .5]); await settled(p);
+        const off = await p.evaluate(() => new Promise((done) => {
+            const t = window.__taller, was = t.serialize().hi, put = t.putPaint;
+            t.putPaint = function (x) { const now = t.serialize().hi; let sum = 0; for (let i = 0; i < was.length; i++) sum += Math.abs(was[i] - now[i]); t.putPaint = put; put.call(t, x); done(sum / was.length); };
+            t.replay(4);
+        }));
+        assert.ok(off < .3, 'mean difference ' + off + ' of 255');
     },
     async 'leaving in the middle of a stroke keeps it'() {
         const p = await open(phone);
@@ -160,6 +196,12 @@ const tests = {
         const boxes = await p.locator('.sw:not([hidden])').evaluateAll((all) => all.map((b) => b.getBoundingClientRect().toJSON()));
         assert.equal(boxes.length, 15);
         for (const b of boxes) assert.ok(b.left >= 0 && b.right <= 390 && b.width >= 40 && b.height >= 40, JSON.stringify(b));
+        for (const viewport of [{ width: 750, height: 342 }, { width: 820, height: 1106 }, { width: 1280, height: 800 }]) {
+            await p.setViewportSize(viewport); await wait(200);
+            const hidden = await p.evaluate(() => { const pal = document.getElementById('pal').getBoundingClientRect(); return [...document.querySelectorAll('.sw:not([hidden])')].filter((b) => { const r = b.getBoundingClientRect(); return r.right > pal.right + 7 || r.left < pal.left - 7 || r.right > innerWidth || r.bottom > innerHeight; }).length; });
+            assert.equal(hidden, 0, 'at ' + viewport.width);
+        }
+        await p.setViewportSize(phone.viewport);
         await p.locator('.sw.more input').fill('#7a3fa0');
         const mine = await p.evaluate(() => window.__taller.color);
         await p.locator('.sw').nth(2).click();
@@ -202,7 +244,7 @@ const tests = {
 (async () => {
     await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
     base = 'http://127.0.0.1:' + server.address().port + '/';
-    browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+    browser = safari ? await webkit.launch() : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     let failed = 0;
     for (const [name, run] of Object.entries(tests)) {
         if (only && !name.includes(only)) continue;

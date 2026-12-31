@@ -433,7 +433,7 @@ var Taller = (function () {
             t: this.tool, c: this.color.slice(), z: this.size * this.dpr / r.width, a: 1, r: [r.left, r.bottom, r.width, r.height], l: this.load, f: this.fluidity,
             k: this.tool === 'pastel' ? this.pastelPressure : this.smudgeStrength, n: this.penActive ? 1 : 0, g: Math.min(SETTLE, this.idle), p: []
         };
-        if (this.tool !== 'oleo') { this.op.q = []; this.moves = 0; }   // cuántos puntos entraron en cada cuadro
+        if (this.tool !== 'oleo') { this.op.q = []; this.moves = 0; } else this.op.u = [];   // cuántos puntos entraron en cada cuadro
         this.recordPoint();
         this.ops.push(this.op);
     };
@@ -567,8 +567,9 @@ var Taller = (function () {
     Taller.prototype.finishStroke = function () {
         if (this.pointerId === null) return;
         this.pointerId = null;
-        if (this.painting && this.tool === 'oleo' && this.path.length && !this.lost) this.followPath(Math.min(4, Math.max(1, Math.ceil(this.pathLength() / (this.size * this.dpr * 1.5)))));
+        if (this.painting && this.tool === 'oleo' && this.path.length && !this.lost) this.followPath(1, 40);
         if (this.op && this.op.q) this.op.q.push(this.moves);
+        if (this.op && this.op.u && this.op.u.every(function (n) { return n === 1; })) delete this.op.u;
         this.endStroke();
         this.op = null;
         if (this.ui.onChange) this.ui.onChange();
@@ -578,21 +579,24 @@ var Taller = (function () {
         for (var i = 0, x = this.brushX, y = this.brushY, L = 0; i < this.path.length; i++) { L += Math.hypot(this.path[i][0] - x, this.path[i][1] - y); x = this.path[i][0]; y = this.path[i][1]; }
         return L;
     };
-    /* El pincel recorre el camino del dedo, no la recta entre dos cuadros: en un teléfono lento las curvas siguen siendo curvas. */
-    Taller.prototype.followPath = function (steps) {
-        var pts = [[this.brushX, this.brushY]].concat(this.path), total = this.pathLength(), i = 1, gone = 0, n, want, d;
+    /* El pincel recorre el camino del dedo, no la recta entre dos cuadros: en un teléfono lento las curvas siguen siendo curvas.
+       Un movimiento rápido se parte en tramos de medio pincel: de un salto más largo las cerdas quedan atrás y no pintan. */
+    Taller.prototype.followPath = function (steps, most) {
+        var pts = [[this.brushX, this.brushY]].concat(this.path), oil = this.painting && this.tool === 'oleo', total = oil ? this.pathLength() : 0;
+        var parts = Math.max(1, Math.min(most, Math.ceil(total / steps / (this.size * this.dpr * 0.5)))), all = steps * parts, i = 1, gone = 0, n, want, d;
         this.path = [];
-        for (n = 1; n <= steps; n++) {
-            want = total * n / steps;
+        for (n = 1; n <= all; n++) {
+            want = total * n / all;
             while (i < pts.length - 1 && gone + (d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])) < want) { gone += d; i += 1; }
             if (pts.length > 1) {
                 d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-                d = n === steps || d === 0 ? 1 : Math.min(1, (want - gone) / d);
+                d = n === all || d === 0 ? 1 : Math.min(1, (want - gone) / d);
                 this.brushX = pts[i][0] * d + pts[i - 1][0] * (1 - d);
                 this.brushY = pts[i][1] * d + pts[i - 1][1] * (1 - d);
             }
-            this.advance();
+            this.advance(n % parts !== 0);
         }
+        if (oil && this.op && this.op.u) for (n = 0; n < steps; n++) this.op.u.push(parts);
     };
 
     /* gotero: el pigmento que hay en ese punto de la tela */
@@ -806,7 +810,8 @@ var Taller = (function () {
     /* ---------- cuadro por cuadro ---------- */
 
     /* un paso: el pincel, la mancha y la pintura que se mueve */
-    Taller.prototype.advance = function () {
+    /* light: solo el pincel y su mancha, para los tramos intermedios de un movimiento rápido; la pintura corre una vez por paso */
+    Taller.prototype.advance = function (light) {
         var oil = this.tool === 'oleo';
         if (oil && this.painting) {
             var mx = this.brushX - this.lastX, my = this.brushY - this.lastY, md = Math.hypot(mx, my), hn;
@@ -826,6 +831,7 @@ var Taller = (function () {
             this.splatOil();
             this.recordPoint();
         }
+        if (light) return;
         if (this.painting && this.op && this.op.q) { this.op.q.push(this.moves); this.moves = 0; }
         this.drawPastel();
         this.drawSmudge();
@@ -865,7 +871,7 @@ var Taller = (function () {
         if (this.film) {
             for (n = this.film.speed * steps; n > 0 && this.film; n--) { this.stepFilm(); this.advance(); }
         } else {
-            this.followPath(steps);
+            this.followPath(steps, 8);
         }
         var brushLive = this.tool === 'oleo' && this.brushInitialized && this.painting && !this.picking;   // al levantar, el aro alcanza
 
@@ -890,6 +896,7 @@ var Taller = (function () {
                 .useProgram(this.brushProgram)
                 .bindIndexBuffer(this.brush.brushIndexBuffer)
                 .uniform4f('u_color', 0.55, 0.55, 0.55, 1.0)
+                .uniform2f('u_origin', this.brush.positionX, this.brush.positionY)
                 .uniform3f('u_reach', this.brushX, this.brushY, this.brushScale() * 1.12)
                 .uniformMatrix4fv('u_projectionViewMatrix', false, this.projection)
                 .enable(wgl.DEPTH_TEST)
@@ -1101,6 +1108,7 @@ var Taller = (function () {
             d.k = 1;
             d.f = 0;
         }
+        if (o.u) n = d.f < o.u.length ? o.u[d.f++] : 1;
         if (o.q) {
             // los cuadros sin movimiento solo importan mientras haya pintura asentándose
             while (d.f < o.q.length - 1 && o.q[d.f] === 0 && !this.simulator.splatAreas.length) d.f += 1;
@@ -1111,7 +1119,7 @@ var Taller = (function () {
             p = this.fromCanvas(o.p[d.k * 3], o.p[d.k * 3 + 1]);
             this.moveStroke(p);
             d.k += 1;
-            if (o.t === 'oleo') return;
+            if (o.t === 'oleo') { if (n > 0 && d.k < len) this.advance(true); else return; }
         }
         if (o.q ? d.f >= o.q.length : d.k >= len) { this.endStroke(); d.i += 1; d.k = 0; d.wait = -1; d.cut = o.s; }
     };
@@ -1130,7 +1138,7 @@ var Taller = (function () {
         return this.ops.slice();
     };
     Taller.prototype.filmFrames = function () {
-        return this.currentOps().reduce(function (n, o) { return n + (o.p ? o.g + (o.q ? o.q.length : o.p.length / (o.t === 'oleo' ? 3 : 18)) : 0); }, SETTLE);
+        return this.currentOps().reduce(function (n, o) { return n + (o.p ? o.g + (o.q || o.u ? (o.q || o.u).length : o.p.length / (o.t === 'oleo' ? 3 : 18)) : 0); }, SETTLE);
     };
     Taller.prototype.canReplay = function () { return this.currentOps().some(function (o) { return o.p; }); };
 

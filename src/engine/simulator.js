@@ -317,6 +317,7 @@ var Simulator = (function () {
             .uniformTexture('u_previousPositionsTexture', 1, wgl.TEXTURE_2D, brush.previousPositionsTexture)
             .uniform4f('u_reach', brush.positionX, brush.positionY, brush.reach || 1e9, brush.trail || 0)
             .uniform2f('u_heading', brush.headingX || 0, brush.headingY || 0)
+            .uniform4f('u_origins', brush.positionX, brush.positionY, brush.previousX, brush.previousY)
             .uniform1f('u_zThreshold', zThreshold);
 
         wgl.framebufferTexture2D(this.simulationFramebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, this.paintTexture, 0);
@@ -351,6 +352,7 @@ var Simulator = (function () {
             .uniformTexture('u_previousVelocitiesTexture', 3, wgl.TEXTURE_2D, brush.previousVelocitiesTexture)
             .uniform4f('u_reach', brush.positionX, brush.positionY, brush.reach || 1e9, brush.trail || 0)
             .uniform2f('u_heading', brush.headingX || 0, brush.headingY || 0)
+            .uniform4f('u_origins', brush.positionX, brush.positionY, brush.previousX, brush.previousY)
             .uniform1f('u_zThreshold', zThreshold)
             .uniform1f('u_velocityScale', velocityScale);
 

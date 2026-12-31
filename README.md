@@ -71,7 +71,7 @@ To make it yours, edit [`src/config.js`](src/config.js) and build again: name, l
 ```sh
 npm run build   # writes docs/index.html
 npm test
-npm run test:browser   # paints with touch and mouse in a real browser (needs Playwright)
+npm run test:browser   # paints with touch and mouse in a real browser (needs Playwright; add -- --webkit for Safari's engine)
 ```
 
 Node 20 or later. The studio has no dependencies.
