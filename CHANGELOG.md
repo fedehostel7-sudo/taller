@@ -15,7 +15,7 @@ One version again: the fixes that had only reached the Pleamar room are now here
 - **Larger pictures.** 2400 pixels on the long side, with light and weave drawn at that size.
 - One line on how it works, on the first visit, gone with the first stroke.
 - Changing the language keeps the painting. A lesson link asks before it replaces saved work.
-- `simple` in the configuration offers a link to devices without WebGL.
+- `simple` in the configuration offers a link to devices without WebGL, and `host` lets another page embed the studio and keep the painting itself.
 - Tests that paint in Chrome and in Safari's engine, with touch and mouse.
 
 ## 2.2.1

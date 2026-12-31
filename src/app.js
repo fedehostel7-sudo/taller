@@ -218,7 +218,9 @@
     function barra() { var no = !taller || !taller.canReplay(); ['ver-pelicula', 'al-hierro'].forEach(function (id) { $(id).classList.toggle('vacia', no); }); }
     function vacia() { if (taller.canReplay()) return false; toast(t('Primero pintá algo')); return true; }
     var calco = $('calco'), flota = $('flota'), ring = $('ring'), rect = null;
+    var HOST = CONFIG.host || null;
     var ui = {
+        aspect: HOST && HOST.aspect,
         stageRect: function () { placeStage(); var r = stage.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; },
         onLayout: function (r) {
             rect = r;
@@ -239,6 +241,7 @@
         onPick: function (ryb) { pickDone(ryb); },
         onLost: function () {
             clearTimeout(saveT); saveT = null;
+            if (HOST) { HOST.lost(); return; }
             var back = function () {
                 if (document.hidden) return;
                 document.removeEventListener('visibilitychange', back);
@@ -264,6 +267,7 @@
     if (CONFIG.simple) { $('trazo-alternativo').href = CONFIG.simple; $('trazo-alternativo').hidden = false; }
     wgl = WrappedGL.create(canvas, { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
     if (!wgl || !Taller.setupFormats(wgl)) {
+        if (HOST) { HOST.unsupported(); return; }
         $('sinsoporte').hidden = false;
         dock.style.display = 'none';
         document.querySelectorAll('.top,#gl').forEach(function (e) { e.inert = true; });
@@ -307,6 +311,7 @@
     var taller = null, saveT = null, filming = null, lesson = null;
     var storageWarningShown = false;
     function storageNotice(ok) {
+        if (HOST) return;
         var msg = ok ? 'El navegador puede recordar tu cuadro si permite guardar datos. Descargá un PNG antes de cerrar. Tus fotos y pinturas no se suben.' : 'Este navegador no pudo guardar tu cuadro. Descargá un PNG antes de salir.';
         var where = $('estado-guardado');
         where.textContent = t(msg);
@@ -334,6 +339,7 @@
         clearTimeout(saveT); saveT = null;
         if (!taller || leaving || taller.lost || wgl.gl.isContextLost()) return;
         if (!known || taller.film || taller.painting) return saveSoon();
+        if (HOST) { dirtySince = 0; HOST.changed(taller.canReplay()); return; }
         try {
             if (job) job.drop();
             var mine = job = taller.copyJob(), since = performance.now();
@@ -371,7 +377,7 @@
     /* El cuadro que estaba antes de una tela nueva no se pierde al cerrar: queda uno, y se vuelve desde el menú. */
     function showPrevious() { $('volver-anterior').hidden = false; }
     function keepPrevious() {
-        if (!taller.canReplay()) return;
+        if (HOST || !taller.canReplay()) return;
         try { DB.save(taller.serialize(), 'anterior').then(showPrevious, function () { storageNotice(false); }); } catch (e) { storageNotice(false); }
     }
     $('volver-anterior').addEventListener('click', function () {
@@ -389,6 +395,7 @@
         setTimeout(function () { gaveUp = true; ok(null); }, 2500);
         setTimeout(function () { known = true; }, 20000);
         function none() { known = true; storageNotice(false); ok(null); }
+        if (HOST) { none(); return; }
         try {
             DB.load().then(function (saved) {
                 if (gaveUp && saved) late(saved);
@@ -1083,6 +1090,12 @@
     } else hint();
 
     window.__tallerUI = { DEMO: DEMO, PALETA: PALETA, saveNow: saveNow };
+    if (HOST) HOST.ready({
+        busy: function () { return !!(busy || taller.painting || taller.film || document.querySelector('.modal:not([hidden])')); },
+        empty: function () { return !taller.canReplay(); },
+        reference: setModelo,
+        picture: function (done, side) { taller.exportCanvas(band(), drawFirma, side).toBlob(done, 'image/png'); }
+    });
     window.addEventListener('resize', placeStage);
     }
 }());

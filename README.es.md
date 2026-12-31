@@ -4,7 +4,7 @@
 
 **Un taller de óleo y pastel que se abre en el navegador. Gratis, para cualquiera.**
 
-[**Pintar ahora**](https://federicorodriguezpaez.com/taller/) · [English](README.md) · [Ponerlo en tu web](#ponerlo-en-tu-web) · [Montepilatus](#de-dónde-viene)
+[**Pintar ahora**](https://fedehostel7-sudo.github.io/pleamar/taller.html) · [English](README.md) · [Ponerlo en tu web](#ponerlo-en-tu-web) · [Montepilatus](#de-dónde-viene)
 
 ![Un atardecer sobre el mar pintado en el Taller](docs/demo.gif)
 
@@ -14,7 +14,7 @@ Abrís la página en el teléfono o en la computadora y pintás: sin cuenta, sin
 
 Lo hizo un escultor, Federico Rodríguez Páez, para quien nunca agarró un pincel y para quien enseña. Una escuela, una biblioteca o un museo lo pueden poner en su propia web con un solo archivo. Está en línea desde octubre de 2026.
 
-Esta página describe la versión 2.3.0, que [se abre acá](https://fedehostel7-sudo.github.io/pleamar/taller.html). En federicorodriguezpaez.com sigue la 2.2.1.
+Esta página describe la versión 2.3.0. En federicorodriguezpaez.com sigue la 2.2.1.
 
 ## Qué hace
 

@@ -4,7 +4,7 @@
 
 **An oil and pastel studio that opens in the browser. Free, for anyone.**
 
-[**Paint now**](https://federicorodriguezpaez.com/taller/) · [Español](README.es.md) · [Put it on your site](#put-it-on-your-own-site) · [Montepilatus](#where-it-comes-from)
+[**Paint now**](https://fedehostel7-sudo.github.io/pleamar/taller.html) · [Español](README.es.md) · [Put it on your site](#put-it-on-your-own-site) · [Montepilatus](#where-it-comes-from)
 
 ![Painting a sunset over the sea in Taller](docs/demo.gif)
 
@@ -14,7 +14,7 @@ Open the page on a phone or a computer and paint: no account, no install, and yo
 
 It was made by a sculptor, Federico Rodríguez Páez, for people who have never held a brush and for those who teach them. A school, a library or a museum can put it on its own site with one file. It has been online since October 2026.
 
-This page describes version 2.3.0, which [opens here](https://fedehostel7-sudo.github.io/pleamar/taller.html). The studio at federicorodriguezpaez.com still runs 2.2.1.
+This page describes version 2.3.0. The studio at federicorodriguezpaez.com still runs 2.2.1.
 
 ## What it does
 
@@ -92,6 +92,22 @@ work: {
 The mirrors are convex and live: [`src/work.js`](src/work.js) redraws them from the painting on every frame.
 
 `room` takes a photo of your wall, lamp at the top centre, for the last shot of the film. Without it the wall is drawn.
+
+### Inside another page
+
+`host` hands the painting to the page that embeds the studio. Nothing is stored on the device, and the page decides what to keep:
+
+```js
+host: {
+    aspect: 1.5,                    // proportion of the canvas
+    ready(api) {},                  // api.picture(done, side), api.reference(url), api.busy(), api.empty()
+    changed(hasPaint) {},           // after each stroke, once the hand rests
+    lost() {},                      // the device took the graphics memory away
+    unsupported() {}                // no WebGL
+}
+```
+
+The [Pleamar classroom](https://github.com/fedehostel7-sudo/pleamar) works this way.
 
 ## How it is built
 

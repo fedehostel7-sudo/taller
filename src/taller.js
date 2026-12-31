@@ -263,7 +263,7 @@ var Taller = (function () {
         var m = st.width < 500 ? 10 : 22;
         var availW = Math.max(40, (st.width - 2 * m) * dpr);
         var availH = Math.max(40, (st.height - 2 * m) * dpr);
-        if (initial) this.aspect = Math.min(1.6, Math.max(0.62, availW / availH));
+        if (initial) this.aspect = this.ui.aspect || Math.min(1.6, Math.max(0.62, availW / availH));
         var w = availW, h = w / this.aspect;
         if (h > availH) { h = availH; w = h * this.aspect; }
         w = Math.round(w); h = Math.round(h);
@@ -548,6 +548,7 @@ var Taller = (function () {
         };
         c.addEventListener('pointerup', end);
         c.addEventListener('pointercancel', end);
+        c.addEventListener('lostpointercapture', end);
         c.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && self.pointerId === null) { self.hovering = false; self.needsPresent = true; } });
         // iOS puede quitarle la memoria gráfica a la página: ahí no se pinta ni se guarda más, y se vuelve a la copia
         c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); self.lost = true; if (self.ui.onLost) self.ui.onLost(); });
@@ -1312,9 +1313,9 @@ var Taller = (function () {
     Taller.bandHeight = bandHeight;
     Taller.drawBand = drawBand;
 
-    Taller.prototype.exportCanvas = function (band, over) {
+    Taller.prototype.exportCanvas = function (band, over, side) {
         // la luz y la trama se calculan de nuevo a mayor tamaño; no es la foto de la pantalla estirada
-        var k = Math.max(1, Math.min(4, EXPORT_SIDE / Math.max(this.simW, this.simH), wgl.getParameter(wgl.MAX_TEXTURE_SIZE) / Math.max(this.simW, this.simH)));
+        var k = Math.max(1, Math.min(4, (side || EXPORT_SIDE) / Math.max(this.simW, this.simH), wgl.getParameter(wgl.MAX_TEXTURE_SIZE) / Math.max(this.simW, this.simH)));
         var w = Math.round(this.simW * k), h = Math.round(this.simH * k);
         var tex = wgl.buildTexture(wgl.RGBA, wgl.UNSIGNED_BYTE, w, h, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.NEAREST, wgl.NEAREST);
         var fb = wgl.createFramebuffer();
