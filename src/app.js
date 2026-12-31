@@ -115,12 +115,13 @@
     }
     var pared = null, forge = null;
     if (CONFIG.room) { pared = new Image(); pared.src = CONFIG.room; pared.onload = function () { if (taller) taller.needsPresent = true; }; }
-    $('autor').value = store('taller-autor') || '';
+    var autorConfirmado = store('taller-autor') || '';
+    $('autor').value = autorConfirmado;
 
     /* ---------- la firma: la persona la dibuja con el dedo o la escribe; va sobre la obra, abajo ---------- */
     var firma = { trazos: [], tinta: '#14110f', lado: 'der' }, firmada = store('taller-firmada') === '1', capa = $('firma-capa');
     try { firma = Object.assign(firma, JSON.parse(store('taller-firma') || '{}')); } catch (e) { /* firma nueva */ }
-    function hayFirma() { return !!(firma.trazos.length || $('autor').value.trim()); }
+    function hayFirma() { return !!(firma.trazos.length || autorConfirmado); }
     function ink(c, trazos, k, dx, dy, grosor, tinta) {
         c.strokeStyle = c.fillStyle = tinta; c.lineCap = c.lineJoin = 'round';
         trazos.forEach(function (s) {
@@ -147,7 +148,7 @@
             var k = Math.min(maxW / Math.max(0.05, x1 - x0), maxH / Math.max(0.05, y1 - y0));
             ink(c, firma.trazos, k, (der ? w - mx - (x1 - x0) * k : mx) - x0 * k, h - my - y1 * k, Math.max(1.2, lado * 0.0052), tinta);
         } else {
-            var n = $('autor').value.trim(), px = lado * 0.06;
+            var n = autorConfirmado, px = lado * 0.06;
             c.font = 'italic 400 ' + px + 'px Fraunces, Georgia, serif';
             px *= Math.min(1, w * 0.5 / c.measureText(n).width);
             c.font = 'italic 400 ' + px.toFixed(1) + 'px Fraunces, Georgia, serif';
@@ -172,7 +173,7 @@
     function sign(on) { firmada = on; store('taller-firmada', on ? '1' : ''); showFirma(); }
     /* la franja de abajo lleva el nombre de quien pintó */
     function band() {
-        var s = CONFIG.signature, n = $('autor').value.trim();
+        var s = CONFIG.signature, n = autorConfirmado;
         return s && firmada && n ? { left: n + ' · ' + s.left, right: s.right } : s;
     }
     /* mientras la tela está vacía, los espejos ven la sala; trazo a trazo, ven la pintura */
@@ -259,10 +260,17 @@
 
     /* ---------- arranque del motor ---------- */
     var canvas = $('gl');
+    // The project includes the classroom next to the studio. In a single-file
+    // download the two HTML files may also be kept together.
+    if (location.protocol === 'file:' && (location.pathname.endsWith('/Taller.html') || location.pathname.endsWith('/Taller-Estudio.html'))) {
+        $('trazo-alternativo').href = 'Del-metal-al-cuadro.html?modo=trazo';
+    }
     wgl = WrappedGL.create(canvas, { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
     if (!wgl || !Taller.setupFormats(wgl)) {
         $('sinsoporte').hidden = false;
         dock.style.display = 'none';
+        document.querySelectorAll('.top,#gl').forEach(function (e) { e.inert = true; });
+        $('trazo-alternativo').focus({preventScroll:true});
         return;
     }
 
@@ -289,6 +297,18 @@
         save: function (d) { return DB.run('readwrite', function (st) { return st.put(d, 'actual'); }); }
     };
     var taller = null, saveT = null, filming = null, lesson = null;
+    var storageWarningShown = false;
+    function storageNotice(ok) {
+        var msg = ok ? 'El navegador puede recordar tu cuadro si permite guardar datos. Descargá un PNG antes de cerrar. Tus fotos y pinturas no se suben.' : 'Este navegador no pudo guardar tu cuadro. Descargá un PNG antes de salir.';
+        var where = $('estado-guardado');
+        where.textContent = t(msg);
+        where.dataset.storage = ok ? 'available' : 'unavailable';
+        if (ok) storageWarningShown = false;
+        else if (!storageWarningShown && taller && taller.canReplay()) {
+            toast(t(msg));
+            storageWarningShown = true;
+        }
+    }
     function saveNow() {
         clearTimeout(saveT); saveT = null;
         if (!taller || taller.lost || wgl.gl.isContextLost()) return;
@@ -296,15 +316,16 @@
         try {
             var copy = taller.serialize();
             // una lectura vacía de un cuadro pintado es una falla del aparato: no se guarda encima del bueno
-            if (wgl.gl.isContextLost() || (taller.canReplay() && !copy.hi.some(Boolean) && !copy.lo.some(Boolean))) return;
-            DB.save(copy).catch(function () { /* navegación privada: se pinta igual */ }); } catch (e) { /* sin lugar */ }
+            if (wgl.gl.isContextLost() || (taller.canReplay() && !copy.hi.some(Boolean) && !copy.lo.some(Boolean))) { storageNotice(false); return; }
+            DB.save(copy).then(function () { storageNotice(true); }, function () { storageNotice(false); });
+        } catch (e) { storageNotice(false); }
     }
     function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveNow, 1600); }
     document.addEventListener('visibilitychange', function () { if (document.hidden && saveT) saveNow(); });
 
     var first = new Promise(function (ok) {
         setTimeout(function () { ok(null); }, 2500);
-        try { DB.load().then(ok, function () { ok(null); }); } catch (e) { ok(null); }
+        try { DB.load().then(ok, function () { storageNotice(false); ok(null); }); } catch (e) { storageNotice(false); ok(null); }
     });
     first.then(function (saved) {
         try { taller = new Taller(canvas, FRP_SHADERS, ui, saved || null); } catch (e) {
@@ -444,6 +465,7 @@
         if (f) f.focus({ preventScroll: true });
     }
     function close(id) {
+        if (id === 'firma') { $('autor').value = autorConfirmado; trazo = null; draft = null; }
         $(id).hidden = true;
         if (document.querySelector('.modal:not([hidden])')) return;
         behind.forEach(function (e) { e.inert = false; });
@@ -459,11 +481,29 @@
     document.querySelectorAll('.idiomas button').forEach(function (b) {
         b.setAttribute('aria-pressed', b.lang === TallerI18n.lang ? 'true' : 'false');
         b.addEventListener('click', function () {
+            // Keep the live canvas, its undo stack and the lesson cursor.
+            // Reloading ?lesson= here would save a fresh, empty canvas.
             store('taller-lang', b.lang);
-            var go = function () { var u = new URL(location.href); u.searchParams.delete('lang'); if (u.href === location.href) location.reload(); else location.replace(u.href); };
-            var job = null;
-            try { job = taller.canReplay() ? DB.save(taller.serialize()) : null; } catch (e) { job = null; }
-            Promise.resolve(job).then(go, go);
+            TallerI18n.change(b.lang, document.body);
+            b.parentElement.querySelectorAll('button').forEach(function (item) {
+                item.setAttribute('aria-pressed', String(item.lang === b.lang));
+            });
+            if (lesson) {
+                $('clase-n').textContent = t('Paso') + ' ' + (lesson.i + 1) + '/' + lesson.L.steps.length;
+                $('clase-t').textContent = t(lesson.L.steps[lesson.i].text);
+                stepButton();
+            }
+            try {
+                var u = new URL(location.href);
+                u.searchParams.set('lang', b.lang);
+                u.searchParams.delete('lesson');
+                u.searchParams.delete('clase');
+                history.replaceState(history.state, '', u.href);
+            } catch (ignore) { /* Local previews may disallow URL changes. */ }
+            close('mas');
+            placeStage();
+            taller.layout(false);
+            if (taller.canReplay()) saveSoon();
         });
     });
 
@@ -613,6 +653,7 @@
     }
     document.querySelectorAll('[data-tinta]').forEach(function (b) { b.style.background = b.dataset.tinta; b.addEventListener('click', function () { draft.tinta = b.dataset.tinta; paintPad(); }); });
     function openFirma(paraGuardar) {
+        $('autor').value = autorConfirmado;
         alFirmar = paraGuardar;
         draft = { trazos: firma.trazos.slice(), tinta: firma.tinta, lado: firma.lado };
         $('firma-ok').textContent = t(paraGuardar ? 'Firmar y guardar' : 'Firmar');
@@ -632,10 +673,12 @@
         paintPad();
     });
     ['pointerup', 'pointercancel'].forEach(function (n) { pad.addEventListener(n, function () { trazo = null; }); });
-    $('autor').addEventListener('input', function () { store('taller-autor', this.value.trim()); if (draft) paintPad(); });
+    $('autor').addEventListener('input', function () { if (draft) paintPad(); });
     $('firma-borrar').addEventListener('click', function () { draft.trazos = []; paintPad(); });
     $('firma-lado').addEventListener('click', function () { draft.lado = draft.lado === 'izq' ? 'der' : 'izq'; paintPad(); });
     $('firma-ok').addEventListener('click', function () {
+        autorConfirmado = $('autor').value.trim();
+        store('taller-autor', autorConfirmado);
         firma = draft;
         store('taller-firma', JSON.stringify(firma));
         sign(true);
@@ -680,7 +723,7 @@
             return new Promise(function (ok) {
                 (function step() {
                     var s = (performance.now() - from) / 1000, k = Math.max(0, Math.min(1, (s - 0.7) / 1.9));
-                    TallerWork.room(x, w, h, art, k * k * (3 - 2 * k), working ? null : WORK, brand.querySelector('.s').textContent, pared, $('autor').value.trim());
+                    TallerWork.room(x, w, h, art, k * k * (3 - 2 * k), working ? null : WORK, brand.querySelector('.s').textContent, pared, firmada ? autorConfirmado : '');
                     if (sig) Taller.drawBand(x, w, h, bh, sig);
                     if (s < 5.2) requestAnimationFrame(step); else ok();
                 }());
@@ -782,11 +825,24 @@
             return Object.assign({ tool: st.tool, size: st.size, load: st.load, force: st.force }, d, { color: d.mix || (c === undefined ? [0, 0, 0] : PALETA[c][2]) });
         });
     }
+    function stepButton() {
+        var button = $('leer-paso');
+        button.textContent = $('clase-n').textContent;
+        button.setAttribute('aria-label', $('clase-n').textContent + '. ' + $('clase-t').textContent);
+    }
+    $('leer-paso').addEventListener('click', function () {
+        this.setAttribute('aria-expanded', String(this.getAttribute('aria-expanded') !== 'true'));
+    });
+    function foldStep() { $('leer-paso').setAttribute('aria-expanded', 'false'); }
+    canvas.addEventListener('pointerdown', foldStep, true);
+    $('clase-ver').addEventListener('click', foldStep);
     function showStep() {
+        foldStep();
         lesson.from = taller.ops.length;
         var st = lesson.L.steps[lesson.i], last = lesson.i === lesson.L.steps.length - 1;
         $('clase-n').textContent = t('Paso') + ' ' + (lesson.i + 1) + '/' + lesson.L.steps.length;
         $('clase-t').textContent = t(st.text);
+        stepButton();
         $('clase-sig').textContent = t(last ? 'Terminar' : 'Siguiente');
         $('clase-ver').hidden = !st.demo;
         clase.hidden = false;
@@ -855,7 +911,7 @@
     $('lupa').addEventListener('click', function () { taller.zoomReset(); });
 
     /* ---------- teclado ---------- */
-    var CLOSERS = { mas: 'cerrar-mas', nueva: 'cancelar-nueva', modelos: 'cerrar-modelos', resultado: 'cerrar-resultado', pelicula: 'cerrar-pelicula', clases: 'cerrar-clases', intro: 'empezar' };
+    var CLOSERS = { 'cambiar-cuadro': 'seguir-cuadro', mas: 'cerrar-mas', nueva: 'cancelar-nueva', modelos: 'cerrar-modelos', resultado: 'cerrar-resultado', pelicula: 'cerrar-pelicula', clases: 'cerrar-clases', intro: 'empezar' };
     function closeAll() { document.querySelectorAll('.modal').forEach(function (m) { if (!m.hidden) { if (m.id === 'intro') welcomeOff(); close(m.id); } }); }
     document.addEventListener('keydown', function (e) {
         var m = document.querySelector('.modal:not([hidden])'), k = e.key.toLowerCase(), cmd = e.ctrlKey || e.metaKey;
@@ -890,7 +946,18 @@
     var wanted = new URLSearchParams(location.search).get('lesson') || new URLSearchParams(location.search).get('clase');
     var direct = LESSONS.filter(function (L) { return L.id === wanted; })[0];
     if (direct) {
-        startLesson(direct);
+        // Consume a deep link once so a normal refresh can reopen saved work.
+        try {
+            var route = new URL(location.href);
+            route.searchParams.delete('lesson');
+            route.searchParams.delete('clase');
+            history.replaceState(history.state, '', route.href);
+        } catch (ignore) { /* A sandboxed preview can still run a lesson. */ }
+        if (returning) {
+            $('seguir-cuadro').onclick = function () { close('cambiar-cuadro'); };
+            $('iniciar-clase').onclick = function () { startLesson(direct); };
+            open('cambiar-cuadro');
+        } else startLesson(direct);
     } else if (returning) {
         toast(t('Tu cuadro, donde lo dejaste'));
     } else if (WORK) {

@@ -14,7 +14,7 @@
 </div></header>
 
 <section id="clase" aria-label="Clase" hidden><div class="in">
-  <div class="tx" aria-live="polite"><span class="eyebrow" id="clase-n"></span><p id="clase-t"></p></div>
+  <div class="tx" aria-live="polite"><span class="eyebrow" id="clase-n"></span><button id="leer-paso" aria-controls="clase-t" aria-expanded="false"></button><p id="clase-t"></p></div>
   <div class="bt"><button id="clase-ver">Mostrame</button><button id="clase-sig" class="oro">Siguiente</button></div>
   <button class="ib" id="clase-x" aria-label="Dejar la clase"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
 </div></section>
@@ -74,7 +74,7 @@
     <button id="abrir-clases"><b>Clases</b><span>Cinco cuadros, paso a paso. La mano invisible te muestra cada uno.</span></button>
   </div>
   <div class="idiomas" role="group" aria-label="Idioma"><button lang="es">Español</button><button lang="en">English</button><button lang="pt">Português</button></div>
-  <p class="small">Tu cuadro queda guardado en este aparato. Ni la pintura ni las fotos se suben a ningún lado.</p>
+  <p class="small" id="estado-guardado" role="status">El navegador puede recordar tu cuadro si permite guardar datos. Descargá un PNG antes de cerrar. Tus fotos y pinturas no se suben.</p>
   <p class="small teclas">Teclado: 1, 2 y 3 cambian el material; [ y ] el tamaño; I el gotero; 0 muestra la tela entera. La rueda acerca.</p>
   <p class="small">Motor de óleo: Fluid Paint, de David Li (licencia MIT).</p>
   <button class="btn ghost" id="cerrar-mas">Seguir pintando</button>
@@ -134,10 +134,18 @@
   <button class="btn ghost" id="cerrar-resultado">Seguir pintando</button>
 </div></div>
 
+<div class="modal" id="cambiar-cuadro" role="dialog" aria-modal="true" aria-labelledby="h-cambiar" hidden><div class="card">
+  <h2 id="h-cambiar">¿Seguir con el cuadro guardado?</h2>
+  <p>Empezar la clase abre una tela nueva. Si querés conservar tu cuadro, guardalo primero.</p>
+  <button class="btn" id="seguir-cuadro">Seguir pintando</button>
+  <button class="btn ghost" id="iniciar-clase">Empezar la clase</button>
+</div></div>
+
 <div class="modal" id="sinsoporte" role="dialog" aria-modal="true" aria-labelledby="h-sinsoporte" hidden><div class="card">
   <div class="eyebrow">Taller</div>
   <h2 id="h-sinsoporte">Este navegador no puede mover la pintura</h2>
   <p>El taller necesita gráficos de punto flotante (WebGL). Probá con Safari o Chrome actualizados, en el teléfono o en la computadora.</p>
+  <a class="btn" id="trazo-alternativo" href="aula/index.html?modo=trazo">Seguir en Aula con trazo simple</a>
 </div></div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
