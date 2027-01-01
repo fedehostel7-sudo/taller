@@ -14,7 +14,7 @@ Abrís la página en el teléfono o en la computadora y pintás: sin cuenta, sin
 
 Lo hizo un escultor, Federico Rodríguez Páez, para quien nunca agarró un pincel y para quien enseña. Una escuela, una biblioteca o un museo lo pueden poner en su propia web con un solo archivo. Está en línea desde octubre de 2026.
 
-Esta página describe la versión 2.3.0. En federicorodriguezpaez.com sigue la 2.2.1.
+Esta página describe la versión 2.3.1, la que se abre en los enlaces de acá. El de federicorodriguezpaez.com se actualiza aparte y puede ir una versión atrás; desde la 2.3.1, el número está en el Menú.
 
 ## Qué hace
 
@@ -30,22 +30,39 @@ Esta página describe la versión 2.3.0. En federicorodriguezpaez.com sigue la 2
 - **Firmá tu obra** con el dedo o escribiendo tu nombre. La firma queda en el cuadro y en la película.
 - **Guarda un PNG** de 2400 píxeles de lado largo, unos 20 cm impresos, en Fotos o en Descargas.
 - **Castellano, inglés y portugués**, según el navegador o desde el menú.
+- **Sin mouse:** con Tab llegás a la tela, las flechas mueven el pincel, con Mayús más despacio, y Espacio lo apoya y lo levanta. Esc lo suelta. Deshacer es Ctrl+Z y guardar, Ctrl+S, o ⌘ en una Mac.
 
 | Aprender | Pintar | Volver a verla |
 |---|---|---|
 | ![Una clase: el cielo en tres pasadas](docs/lesson.jpg) | ![El óleo de cerca](docs/zoom.jpg) | ![El cuadro se vuelve a pintar solo](docs/film.jpg) |
 
-**Al hierro.** El cuadro se vuelve metal: el rojo se oxida, el amarillo es latón, el azul es acero pavonado y el blanco se pule.
+**Al hierro.** El cuadro se vuelve metal: el rojo se oxida, el amarillo es latón, el azul es metal azulado y el blanco se pule.
 
 ![Tres cuadros vueltos hierro](docs/iron.jpg)
 
 ## Para quien enseña
 
-Mandás un enlace y la clase empieza ahí, con la tela limpia: `?lesson=contraluz`, `?lesson=verdes`, `?lesson=mar`, `?lesson=pera` o `?lesson=varillas`. Con `&lang=es`, `en` o `pt` elegís el idioma. Podés escribir tus propias clases en [`src/lessons.js`](src/lessons.js) o [proponer una](https://github.com/fedehostel7-sudo/taller/issues/new?template=lesson.yml) sin programar.
+Mandás un enlace y la clase empieza ahí, con la tela limpia:
+
+| Clase | Enlace |
+|---|---|
+| Contraluz | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=contraluz&lang=es> |
+| Tres verdes | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=verdes&lang=es> |
+| Mar de tarde | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=mar&lang=es> |
+| Pera a contraluz | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=pera&lang=es> |
+| Pasto de hierro | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=varillas&lang=es> |
+
+Copiá el enlace de esta tabla y no del navegador: cuando la clase empieza, la dirección ya no lo lleva. Para otro idioma, cambiá el final por `lang=en` o `lang=pt`. Podés escribir tus propias clases en [`src/lessons.js`](src/lessons.js) o [proponer una](https://github.com/fedehostel7-sudo/taller/issues/new?template=lesson.yml) sin programar.
 
 ## Ponerlo en tu web
 
-Entra todo en un archivo de unos 360 KB. Bajá [`docs/index.html`](docs/index.html) y subilo a tu sitio. Para cambiarle el nombre, el idioma, las imágenes o la firma, editá [`src/config.js`](src/config.js) y corré `npm run build`.
+Necesita WebGL, que casi todos los teléfonos y computadoras tienen. Donde falta, el óleo y el pastel no pueden andar y la página lo dice. Por eso hay dos instalaciones.
+
+**Un solo archivo.** Son unos 370 KB y no pide nada afuera. Bajá [`docs/index.html`](docs/index.html) y subilo a tu sitio, o abrilo desde una carpeta, sin conexión. Si falta WebGL, no hay con qué pintar.
+
+**Con el Aula, para escuelas.** Si falta WebGL, ofrece seguir con un trazo simple, en el mismo idioma y sin salir de tu sitio. Bajá [Pleamar](https://github.com/fedehostel7-sudo/pleamar/archive/refs/heads/main.zip), descomprimilo y dejá juntos `taller.html` y la carpeta `aula`. Se suben los dos, o se abre `taller.html` sin conexión. Ya trae `simple: 'aula/index.html?modo=trazo'` en su configuración.
+
+Para cambiarle el nombre, el idioma, las imágenes o la firma, editá [`src/config.js`](src/config.js) y corré `npm run build`.
 
 ## De dónde viene
 

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
-import { build } from '../tools/build.mjs';
+import { build, version } from '../tools/build.mjs';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const ctx = vm.createContext({ window: {}, document: {}, Math, Object, Float32Array, Uint16Array });
@@ -41,7 +41,7 @@ test('every interface text exists in every language', () => {
     const labels = [...body.matchAll(/(?:aria-label|alt)="([^"]+)"/g)].map((m) => m[1]);
     const ignore = new Set(['Taller', 'Montepilatus', 'PB29']);
     for (const [lang, table] of Object.entries(c.I.TABLES)) {
-        const missing = [...texts, ...labels].filter((s) => !ignore.has(s) && !(s in table));
+        const missing = [...texts, ...labels].filter((s) => !ignore.has(s) && !/\{\{VERSION\}\}/.test(s) && !(s in table));
         assert.equal(missing.join(' | '), '', lang);
         assert.equal(Object.keys(table).length, Object.keys(c.I.TABLES.en).length, lang);
     }
@@ -84,6 +84,31 @@ test('the film starts at the last new canvas', () => {
     s.ops.push(stroke, stroke);
     assert.equal(s.currentOps().length, 3);
     assert.equal(s.canReplay(), true);
+});
+
+test('the lessons have whole links, in the language of each README', () => {
+    const c = vm.createContext({ window: { TALLER_CONFIG: { lang: 'en' } }, navigator: {}, document: { documentElement: {} }, Math, Object });
+    vm.runInContext(read('src/i18n.js') + read('src/lessons.js') + ';this.L = TALLER_LESSONS;', c);
+    const home = JSON.parse(read('package.json')).homepage;
+    for (const [file, lang] of [['README.md', 'en'], ['README.es.md', 'es']]) {
+        const links = [...read(file).matchAll(/<(https:[^>]+lesson=[^>]+)>/g)].map((m) => m[1]);
+        assert.deepEqual(links, Array.from(c.L, (l) => `${home}?lesson=${l.id}&lang=${lang}`), file);
+    }
+});
+
+test('the README files, the package and the page speak of the same version', () => {
+    assert.match(build(), new RegExp('<span id="version">Taller ' + version.replaceAll('.', '\\.') + '</span>'));
+    assert.ok(read('README.md').includes('version ' + version + ',')); assert.ok(read('README.es.md').includes('versión ' + version + ','));
+    assert.ok(read('CHANGELOG.md').startsWith('# Changelog\n\n## ' + version + '\n'));
+});
+
+test('white pastel is known by what was painted', () => {
+    const has = (...ops) => Object.assign(Object.create(ctx.T.prototype), { ops }).hasChalk();
+    const white = { t: 'pastel', c: [0, 0, 0], p: [0, 0, 1] };
+    assert.equal(has({ t: 'oleo', c: [0, 0, 0], p: [0, 0, 1] }), false);
+    assert.equal(has({ ...white, c: [1, 0, 0] }), false);
+    assert.equal(has(white), true);
+    assert.equal(has(white, { t: 'tela', ground: 'tela' }), false, 'it stays on the canvas before');
 });
 
 test('a sculpture stands on the canvas only when it is configured', () => {

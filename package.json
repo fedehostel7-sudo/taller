@@ -1,10 +1,10 @@
 {
   "name": "taller-oil-pastel",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "A free oil and pastel painting studio that runs in the browser (WebGL), in English, Spanish and Portuguese.",
   "license": "MIT",
   "author": "Federico Rodríguez Páez (https://federicorodriguezpaez.com)",
-  "homepage": "https://federicorodriguezpaez.com/taller/",
+  "homepage": "https://fedehostel7-sudo.github.io/pleamar/taller.html",
   "type": "module",
   "private": true,
   "scripts": {
