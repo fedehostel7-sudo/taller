@@ -573,7 +573,7 @@ var Taller = (function () {
     Taller.prototype.finishStroke = function () {
         if (this.pointerId === null) return;
         this.pointerId = null;
-        if (this.painting && this.tool === 'oleo' && this.path.length && !this.lost) this.followPath(1, 40);
+        if (this.painting && this.tool === 'oleo' && !this.lost && (this.path.length || this.dwell === 0)) this.followPath(1, 40);
         if (this.op && this.op.q) this.op.q.push(this.moves);
         if (this.op && this.op.u && this.op.u.every(function (n) { return n === 1; })) delete this.op.u;
         this.endStroke();
@@ -646,12 +646,16 @@ var Taller = (function () {
             .uniform1f('u_heightMax', HEIGHT_MAX)
             .vertexAttribPointer(this.quad, 0, 2, wgl.FLOAT, wgl.FALSE, 0, 0);
         wgl.drawArrays(st, wgl.TRIANGLE_STRIP, 0, 4);
+        // WebKit can discard the displayed buffer after this offscreen draw.
+        // Present the existing texture again without changing the stroke history.
+        this.needsPresent = true;
         return tex;
     };
     Taller.prototype.readTexture = function (tex, x, y, w, h, px) {
         wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, tex, 0);
         wgl.readPixels(wgl.createReadState().bindFramebuffer(this.framebuffer), x, y, w, h, wgl.RGBA, wgl.UNSIGNED_BYTE, px);
         wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, this.canvasTexture, 0);
+        this.needsPresent = true;
         return px;
     };
     Taller.prototype.packed = function (part, x, y, w, h) {
@@ -665,6 +669,9 @@ var Taller = (function () {
     Taller.prototype.copyJob = function () {
         var self = this, w = this.simW, h = this.simH, tex = [this.packTexture(0), this.packTexture(1)], part = 0, y = 0;
         var d = { v: 1, w: w, h: h, gs: this.groundScale, ground: this.groundName, hi: new Uint8Array(w * h * 4), lo: new Uint8Array(w * h * 4), ops: this.ops.slice() };
+        // Freeze lesson and canvas on the same frame, before the incremental read.
+        if (this.ui.lessonState) d.lesson = this.ui.lessonState();
+        if (this.ui.signatureState) d.signature = this.ui.signatureState();
         function step(rows) {
             var n = Math.min(rows, h - y);
             self.readTexture(tex[part], 0, y, w, n, (part ? d.lo : d.hi).subarray(y * w * 4, (y + n) * w * 4));
@@ -1286,6 +1293,7 @@ var Taller = (function () {
             if (this.ops.length) {
                 var group = [this.ops.pop()];
                 while (group[0].h && this.ops.length && this.ops[this.ops.length - 1].h === group[0].h) group.unshift(this.ops.pop());
+                if (group[0].t === 'tela' && this.ui.exchangeSignature) this.ui.exchangeSignature(group[0]);
                 this.redoOps.push(group);
             }
             this.settledAt(this.idles[this.snapshotIndex]);
@@ -1301,7 +1309,11 @@ var Taller = (function () {
             this.simulator.applyPaintTexture(this.snapshots[this.snapshotIndex + 1]);
             this.setGround(this.grounds[this.snapshotIndex + 1]);
             this.snapshotIndex += 1;
-            if (this.redoOps.length) this.ops = this.ops.concat(this.redoOps.pop());
+            if (this.redoOps.length) {
+                var group = this.redoOps.pop();
+                if (group[0].t === 'tela' && this.ui.exchangeSignature) this.ui.exchangeSignature(group[0]);
+                this.ops = this.ops.concat(group);
+            }
             this.settledAt(this.idles[this.snapshotIndex]);
         }
         this.needsRedraw = true;
@@ -1318,6 +1330,7 @@ var Taller = (function () {
         // la película de la obra anterior solo hace falta mientras se pueda volver a ella
         for (var i = this.ops.length - this.history; i > 0; i--) if (this.ops[i].t === 'tela') { this.ops = this.ops.slice(i); break; }
         this.ops.push({ t: 'tela', ground: this.groundName });
+        if (this.ui.exchangeSignature) this.ui.exchangeSignature(this.ops[this.ops.length - 1]);
         this.zoomReset();
         this.dirty = false;
         this.needsRedraw = true;

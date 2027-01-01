@@ -26,6 +26,19 @@ const strokes = (p) => p.evaluate(() => window.__taller.currentOps().filter((o) 
 const settled = (p) => p.waitForFunction(() => !window.__taller.painting && window.__taller.idle > 62, null, { timeout: 60000 });
 const calm = (p) => p.waitForFunction(() => !window.__taller.painting);
 const strokesOf = (ops) => ops.slice(ops.map((o) => o.t).lastIndexOf('tela') + 1).filter((o) => o.p).length;
+async function visibleLinen(p, u=.5, v=.5) {
+    const r=await p.evaluate(()=>window.__taller.cssRect);
+    const x=Math.round(r.left+r.width*u), y=Math.round(r.top+r.height*v);
+    // A texture read is insufficient. Sample the composited page itself.
+    const png=await p.screenshot({clip:{x:x-4,y:y-4,width:8,height:8},scale:'css'});
+    const brightness=await p.evaluate(async data=>{
+        const im=new Image(); im.src='data:image/png;base64,'+data; await im.decode();
+        const ctx=document.createElement('canvas').getContext('2d'); ctx.drawImage(im,0,0);
+        const px=ctx.getImageData(0,0,8,8).data;
+        return px.reduce((sum,n,i)=>sum+(i%4===3?0:n),0)/(8*8*3);
+    },png.toString('base64'));
+    assert.ok(brightness>120, 'unpainted linen must be light at '+p.viewportSize().width+'px, got '+brightness);
+}
 async function stored(p, n, key = 'actual') {
     for (let i = 0, got; i < 100; i++) {
         got = await p.evaluate((k) => new Promise((ok) => {
@@ -71,6 +84,231 @@ const halfFloats = () => { const real = WebGLRenderingContext.prototype.texImage
 const text = (p, id) => p.locator('#' + id).textContent();
 
 const tests = {
+    async 'minimal tap paints before the next frame, undoes, replays and reloads'() {
+        const p = await open(phone, { link:'?lesson=verdes&lang=es' });
+        // Pointer down/up in the same task guarantees zero intervening animation frames.
+        await p.evaluate(() => {
+            const canvas = document.getElementById('gl'), r = window.__taller.cssRect;
+            for (const type of ['pointerdown','pointerup']) canvas.dispatchEvent(new PointerEvent(type, {
+                pointerId: 23, pointerType:'touch', isPrimary:true, bubbles:true, cancelable:true,
+                clientX:r.left + .28*r.width, clientY:r.top + .38*r.height
+            }));
+        });
+        assert.equal(await strokes(p),1);
+        assert.ok((await paint(p)).n > 0, 'a quick oil dot must coat the canvas');
+        await p.click('#deshacer'); assert.equal(await strokes(p),0);
+        await p.click('#rehacer'); assert.equal(await strokes(p),1);
+        await p.evaluate(() => {
+            const c = document.getElementById('gl'); c.focus();
+            for (let i = 0; i < 2; i++) c.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true,cancelable:true}));
+        });
+        assert.equal(await strokes(p),2);
+        assert.ok(await p.evaluate(() => window.__taller.currentOps().filter(o => o.p).every(o => o.p.length >= 6)));
+        await stored(p,2); await settled(p);
+        assert.equal(await p.getAttribute('#estado-guardado','data-storage'),'available');
+        const count = await p.evaluate(() => new Promise(resolve => {
+            const t = window.__taller, put = t.putPaint;
+            t.putPaint = function (x) { const has = t.serialize().hi.some(Boolean); t.putPaint=put; put.call(t,x); resolve(has); };
+            t.replay(4);
+        }));
+        assert.ok(count, 'the replay actually deposits pigment');
+        await p.reload(); await ready(p); assert.equal(await strokes(p),2); assert.ok((await paint(p)).n > 0);
+        assert.deepEqual(p.problems, []);
+    },
+    async 'lesson resumes the same step, colour and tool, and stays closed after exit'() {
+        const p = await open(phone, {link:'?lesson=verdes&lang=es'});
+        await finger(p,[.23,.48],[.7,.62]); await p.click('#clase-sig');
+        const save = async i => {
+            await p.evaluate(() => window.__tallerUI.saveNow(true));
+            await p.waitForFunction(want => new Promise(resolve => {
+                const q=indexedDB.open('taller',1);
+                q.onsuccess=()=>{const g=q.result.transaction('tela').objectStore('tela').get('actual');
+                    g.onsuccess=()=>{q.result.close();resolve((g.result?.lesson?.i ?? -1)===want);};};
+            }),i);
+        };
+        const values = () => p.evaluate(() => ['clase-n','clase-t','pig-name','r-tam','r-carga','r-fluidez'].map(id => {
+            const e=document.getElementById(id); return e.value || e.textContent;
+        }).concat(window.__taller.tool,window.__taller.serialize().lesson?.from));
+        assert.equal(await text(p,'clase-n'),'Paso 2/5'); assert.equal(await text(p,'pig-name'),'Amarillo limón');
+        await p.evaluate(() => { const e = document.getElementById('r-tam'); e.value=37; e.dispatchEvent(new Event('input',{bubbles:true})); });
+        await save(1); const prior=await values(); await p.reload(); await ready(p);
+        assert.deepEqual(await values(),prior); assert.equal(await strokes(p),1);
+        assert.ok(await p.isVisible('#clase')); assert.equal(new URL(p.url()).searchParams.get('lesson'),null);
+        await p.click('#clase-x'); await save(-1); await p.reload(); await ready(p);
+        assert.equal(await p.isVisible('#clase'),false); assert.equal(await strokes(p),1);
+        assert.deepEqual(p.problems, []);
+    },
+    async 'compact lesson shows instructions without covering the canvas'() {
+        for (const [lang,read] of [['es','Leer paso'],['pt','Ler passo'],['en','Read step']]) {
+            const p = await open({ ...phone, viewport:{width:320,height:568} }, {link:'?lesson=verdes&lang='+lang});
+            assert.match(await text(p,'leer-paso'),new RegExp('^'+read+' 1/5'));
+            for (const [width,height] of [[320,568],[360,640],[390,664],[667,375]]) {
+                await p.setViewportSize({width,height}); await wait(400);
+                const box=await p.locator('#clase-t').boundingBox();
+                assert.ok(box && box.height>0 && box.x+box.width<=width+1);
+                const area=await p.evaluate(()=>window.__taller.cssRect);
+                assert.ok(box.y+box.height <= area.top+1, JSON.stringify({box,area}));
+                assert.equal(await p.getAttribute('#leer-paso','aria-expanded'),'true');
+            }
+            await p.click('#leer-paso'); assert.equal(await p.isVisible('#clase-t'),false);
+            await p.click('#leer-paso'); assert.ok(await p.isVisible('#clase-t'));
+            await finger(p,[.25,.5],[.7,.5]); assert.equal(await p.isVisible('#clase-t'),false);
+            assert.deepEqual(p.problems, []); await p.context().close();
+        }
+    },
+    async 'the lesson has a localized opening before the graphics engine arrives'() {
+        const c = await browser.newContext({ ...phone, locale:'fr-FR' }), p = await c.newPage();
+        const source = fs.readFileSync(file,'utf8').split('var TallerI18n =')[0];
+        await p.route('**/*',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:source}));
+        await p.goto(base+'?lesson=mar&lang=pt');
+        assert.match(await p.innerText('#opening'),/Abrindo a aula/);
+        assert.ok(await p.evaluate(()=>document.getElementById('workspace').inert));
+        assert.equal(await p.locator('#gl').isVisible(),false);
+    },
+    async 'lesson demonstration cannot outlive the lesson, even during the final pause'() {
+        const p = await open(phone, { link:'?lesson=verdes&lang=es' });
+        await finger(p,[.2,.32],[.75,.66]); await p.click('#clase-sig');
+        assert.equal(await text(p,'clase-n'),'Paso 2/5');
+        const demo = async () => {
+            await p.click('#clase-ver'); await p.waitForFunction(() => !!window.__taller.film);
+            assert.ok(await p.evaluate(() => !!document.getElementById('abrir-mas').closest('[inert]')));
+            await p.keyboard.press('n'); assert.equal(await p.isVisible('#nueva'),false);
+        };
+        await demo(); await p.keyboard.press('Escape');
+        assert.equal(await text(p,'clase-ver'),'Mostrame');
+        await demo();
+        // Reach the actual post-film timeout deterministically, then dismiss it.
+        await p.evaluate(() => window.__taller.stopFilm(true));
+        assert.ok(await p.isDisabled('#clase-sig'));
+        await p.click('#clase-ver'); await p.click('#abrir-mas'); await p.click('#abrir-clases');
+        await p.locator('#lista-clases button').filter({hasText:'Pera a contraluz'}).click();
+        await wait(1200); assert.equal(await text(p,'clase-n'),'Paso 1/6');
+        assert.equal(await strokes(p),0); assert.equal((await paint(p)).n,0);
+        assert.ok(!await p.isDisabled('#clase-sig')); assert.equal(await text(p,'clase-ver'),'Mostrame');
+        await stored(p,0); await p.reload(); await ready(p);
+        assert.equal(await text(p,'clase-n'),'Paso 1/6'); assert.equal((await paint(p)).n,0);
+        assert.deepEqual(p.problems, []);
+    },
+    async 'lesson after undo keeps the step and counts the next stroke once'() {
+        const p = await open(phone,{link:'?lesson=verdes&lang=es'});
+        await finger(p,[.2,.4],[.7,.5]); await p.click('#clase-sig'); await p.click('#deshacer');
+        assert.equal(await strokes(p),0);
+        assert.equal(await p.evaluate(()=>{const t=window.__taller;return t.serialize().lesson.from === t.ops.length;}),true);
+        await p.evaluate(()=>window.__tallerUI.saveNow(true)); await stored(p,0);
+        await p.reload(); await ready(p); assert.ok(await p.isVisible('#clase')); assert.equal(await text(p,'clase-n'),'Paso 2/5');
+        assert.equal(await text(p,'pig-name'),'Amarillo limón');
+        await finger(p,[.25,.4],[.7,.6]); await p.click('#clase-sig'); await wait(250);
+        assert.equal(await text(p,'clase-n'),'Paso 3/5'); assert.equal(await strokes(p),1);
+        assert.deepEqual(p.problems, []);
+    },
+    async 'the previous canvas keeps its author during an in-flight autosave and a round trip'() {
+        const p = await open(phone);
+        const sign = async name => {
+            await p.click('#firmar'); await p.fill('#autor',name); await p.click('#firma-ok');
+        };
+        const identity = () => p.evaluate(() => {
+            const t=window.__taller, s=t.serialize();
+            return [s.ground,s.signature?.name || null,!document.getElementById('firma-capa').hidden,t.currentOps().filter(o=>o.p).length];
+        });
+        const swap = async () => {
+            await p.click('#abrir-mas'); await Promise.all([p.waitForEvent('load'),p.click('#volver-anterior')]); await ready(p);
+        };
+        await finger(p,[.16,.3],[.76,.49]); await sign('Ana');
+        const a=await identity(); assert.deepEqual(a,['tela','Ana',true,1]);
+        await p.click('#abrir-mas'); await p.click('#abrir-nueva'); await p.click('#nueva [data-ground="papel"]');
+        assert.deepEqual(await identity(),['papel',null,false,0]);
+        await p.click('#deshacer'); assert.deepEqual(await identity(),a);
+        await p.click('#rehacer'); assert.deepEqual(await identity(),['papel',null,false,0]);
+        await finger(p,[.2,.58],[.78,.49]); await sign('Beatriz');
+        const b=await identity(); assert.deepEqual(b,['papel','Beatriz',true,1]);
+        await stored(p,1,'anterior');
+        // Start an incremental copy and request a swap in the very same task.
+        await p.click('#abrir-mas');
+        const load=p.waitForEvent('load');
+        await p.evaluate(() => {
+            window.__tallerUI.saveNow();
+            document.getElementById('volver-anterior').click();
+        });
+        await load; await ready(p);
+        assert.deepEqual(await identity(),a);
+        await swap(); assert.deepEqual(await identity(),b);
+        await p.click('#firmar'); await p.click('#firma-no');
+        await p.evaluate(() => window.__tallerUI.saveNow(true));
+        await p.waitForFunction(() => new Promise(resolve => {
+            const q=indexedDB.open('taller',1);
+            q.onsuccess=()=>{const g=q.result.transaction('tela').objectStore('tela').get('actual');
+                g.onsuccess=()=>{q.result.close();resolve(g.result?.signature===null);};};
+        }));
+        await p.reload(); await ready(p); assert.deepEqual(await identity(),['papel',null,false,1]);
+        assert.deepEqual(p.problems, []);
+    },
+    async 'a direct lesson actually shows the canvas before the first touch'() {
+        for(const [width,height,dpr] of [[320,568,1],[390,664,3]]) {
+            const p=await open({...phone,locale:'es-UY',viewport:{width,height},deviceScaleFactor:dpr}, {link:'?lang=pt&lesson=mar',welcome:true});
+            await wait(1300);
+            await visibleLinen(p);
+            assert.equal(await strokes(p),0); assert.deepEqual(p.problems,[]); await p.context().close();
+        }
+    },
+    async 'rotating the screen shows the linen again, including after a saved dot'() {
+        const landscape={width:640,height:540}, portrait={width:320,height:568};
+        const p=await open({...phone,viewport:landscape}, {link:'?lang=es&lesson=pera'});
+        await wait(1200); await p.setViewportSize(portrait); await wait(1200);
+        await visibleLinen(p); assert.equal(await strokes(p),0);
+        await p.setViewportSize(landscape); await wait(1000);
+        const {x,y}=await at(p,.5,.5); await p.mouse.click(x,y); await calm(p); await stored(p,1);
+        await p.reload(); await ready(p); await wait(1300);
+        await p.setViewportSize(portrait); await wait(1250);
+        await visibleLinen(p,.3,.3); assert.equal(await strokes(p),1);
+        assert.ok((await paint(p)).n>0); assert.deepEqual(p.problems,[]);
+    },
+    async 'a blank step asks first, lets you skip or add the demonstration deliberately'() {
+        const p = await open(phone,{link:'?lang=es&lesson=verdes'});
+        await p.click('#clase-sig'); assert.ok(await p.isVisible('#sin-pintar'));
+        assert.equal(await strokes(p),0); await p.keyboard.press('Escape'); assert.equal(await text(p,'clase-n'),'Paso 1/5');
+        await p.click('#clase-sig'); await p.click('#omitir-ejemplo');
+        assert.equal(await text(p,'clase-n'),'Paso 2/5'); assert.equal(await strokes(p),0);
+        await p.click('#clase-sig'); await p.click('#sumar-ejemplo');
+        await p.waitForFunction(()=>!!window.__taller.film);
+        await p.waitForFunction(()=>document.getElementById('clase-n').textContent==='Paso 3/5',null,{timeout:300000});
+        assert.ok(await strokes(p)>0); assert.deepEqual(p.problems,[]);
+    },
+    async 'a short landscape window leaves the painting clear of the tools'() {
+        const p=await open({...phone,viewport:{width:640,height:540}}, {link:'?lang=es&lesson=verdes'});
+        for (const [width,height] of [[640,540],[641,521],[680,588],[760,530],[1024,640]]) {
+            await p.setViewportSize({width,height}); await wait(400);
+            const rect=await p.evaluate(()=>window.__taller.cssRect), dock=await p.locator('.dock').boundingBox(), instructions=await p.locator('#clase').boundingBox();
+            assert.ok(rect.width>=195 && rect.height>=190,JSON.stringify(rect));
+            assert.ok(rect.top>=instructions.y+instructions.height-1 && rect.left+rect.width<=dock.x+1);
+            if (width===640) assert.ok(await p.isVisible('#leer-paso'));
+        }
+        assert.deepEqual(p.problems,[]);
+    },
+    async 'standalone ink works without a GPU and exports a drawing offline'() {
+        const c=await browser.newContext({...phone,locale:'en-US',acceptDownloads:true});
+        await c.addInitScript(()=>{ const ctx=HTMLCanvasElement.prototype.getContext;
+            HTMLCanvasElement.prototype.getContext=function(kind,...rest){return kind==='2d'?ctx.call(this,kind,...rest):null;};
+        });
+        const p=await c.newPage(),issues=[];
+        p.on('pageerror',e=>issues.push(e.message));
+        p.on('request',r=>{ if (!/^(file|blob|data|about):/.test(r.url())) issues.push(r.url()); });
+        // WebKit also blocks local files in offline mode. Reject any network request in both.
+        await c.route('http**://**',r=>r.abort());
+        if (!safari) await c.setOffline(true);
+        await p.goto(require('node:url').pathToFileURL(file).href+'?lang=en');
+        assert.equal(await p.textContent('#open2d'),'Paint with ink');
+        await p.click('#open2d'); await p.focus('#paper2d');
+        const mark=()=>p.evaluate(()=>document.getElementById('paper2d').getContext('2d').getImageData(600,400,1,1).data[0]);
+        await p.keyboard.press('Space'); await p.keyboard.press('ArrowRight');await p.keyboard.press('Space');
+        assert.ok(await mark()<210); await p.click('#undo2d'); assert.ok(await mark()>230);
+        await p.click('#redo2d'); assert.ok(await mark()<210);
+        const box=await p.locator('#paper2d').boundingBox();
+        await p.mouse.click(box.x+box.width*.25,box.y+box.height*.25);
+        assert.ok(await p.evaluate(()=>document.getElementById('paper2d').getContext('2d').getImageData(300,200,1,1).data[0]<210));
+        const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#png2d')]);
+        const bytes=fs.readFileSync(await dl.path()); assert.equal(bytes.readUInt32BE(16),1200); assert.equal(bytes.readUInt32BE(20),800);
+        assert.deepEqual(issues,[]);
+    },
     async 'phone: paint, save itself, reload, turn to iron'() {
         const p = await open(phone);
         await finger(p, [.2, .3], [.8, .4]); await finger(p, [.2, .6], [.8, .5]);

@@ -12,9 +12,9 @@ export function build() {
     const engine = ['wrappedgl', 'utilities', 'rectangle', 'brush', 'simulator'].map((n) => read(`src/engine/${n}.js`)).join('\n');
     const licence = '/*\n' + read('LICENSE').trim() + '\n*/\n';
     const scripts = [
-        read('src/config.js'), read('src/i18n.js'), licence + engine,
+        read('src/i18n.js'), licence + engine,
         'var FRP_SHADERS = ' + JSON.stringify(shaders).replace(/</g, '\\u003c') + ';',
-        read('src/taller.js'), read('src/work.js'), read('src/lessons.js'), read('src/app.js')
+        read('src/taller.js'), read('src/work.js'), read('src/lessons.js'), read('src/flat.js'), read('src/app.js')
     ];
     return `<!DOCTYPE html>
 <html lang="en">
@@ -28,7 +28,15 @@ export function build() {
 ${read('src/style.css')}</style>
 </head>
 <body>
+<noscript>Taller necesita JavaScript. / Taller needs JavaScript. / O Taller precisa de JavaScript.</noscript>
+<div id="opening" hidden role="status"><strong>Taller</strong><span></span><button hidden></button></div>
+<script>
+${read('src/config.js')}
+${read('src/opening.js')}
+</script>
+<div id="workspace" inert style="display:contents;visibility:hidden">
 ${read('src/body.html').replace('{{VERSION}}', version)}
+</div>
 ${scripts.map((s) => '<script>\n' + s.trim() + '\n</script>').join('\n')}
 </body>
 </html>
