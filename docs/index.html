@@ -76,7 +76,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,.sw.more:focus-within{o
 .barra #guardar:active{background:var(--gold2)}
 .barra #firmar.puesta{background:rgba(196,162,74,.2)}
 @media (max-width:759px) and (orientation:portrait){.modal:not(#intro){place-items:end center;padding:0}.modal:not(#intro) .card{max-width:none;border-width:1px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));max-height:92vh;max-height:92dvh}.top .ib{width:48px;height:48px}.top .ib svg{width:24px;height:24px}}
-@media (orientation:landscape) and (max-height:520px){.barra #guardar{font-size:10.5px}#firma h2{display:none}#firma .card{gap:9px;padding:14px 18px;max-width:520px}#firma .pad{height:96px}#firma .btn{height:38px}.barra{padding-top:4px}.barra button{height:42px;gap:3px;font-size:10px}.barra svg{width:17px;height:17px}}
+@media (orientation:landscape) and (max-height:700px){.barra #guardar{font-size:10.5px}#firma h2{display:none}#firma .card{gap:9px;padding:14px 18px;max-width:520px}#firma .pad{height:96px}#firma .btn{height:38px}.barra{padding-top:4px}.barra button{height:42px;gap:3px;font-size:10px}.barra svg{width:17px;height:17px}}
 #firma-capa{position:fixed;z-index:3;pointer-events:none}
 #firma-capa[hidden]{display:none}
 .pad{position:relative;height:150px;background:#ece6d9;border:1px solid var(--hair);touch-action:none}
@@ -203,10 +203,10 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
 @media (prefers-reduced-motion:reduce){.sw svg{transition:none}}
 
 /* teléfono acostado: las herramientas al costado, la tela a lo alto */
-@media (orientation:landscape) and (max-height:520px){
+@media (orientation:landscape) and (max-height:700px){
   .top .in{height:46px;max-width:none}
   .top{right:264px}
-  .dock{left:auto;top:0;width:264px;overflow-y:auto;padding-right:env(safe-area-inset-right,0px)}
+  .dock{--side:1;left:auto;top:0;width:264px;overflow-y:auto;padding-right:env(safe-area-inset-right,0px)}
   .dock .in{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:6px 12px}
   .row1{display:grid;gap:2px}
   .mat button{width:74px}
@@ -226,7 +226,7 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
 
 /* A compact, expandable instruction keeps the paper available on short screens. */
 #leer-paso{display:none}
-@media (orientation:portrait) and (max-height:700px), (orientation:landscape) and (max-height:520px) and (max-width:760px){
+@media (orientation:portrait) and (max-height:700px), (orientation:landscape) and (max-height:700px) and (max-width:880px){
   #clase .in{grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:center;padding:3px 42px 3px 7px}
   #clase .bt{gap:5px;margin:0}
   #clase .bt button{height:41px;padding:0 8px;font-size:12px;letter-spacing:0}
@@ -235,7 +235,11 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
   #leer-paso::after{content:' ▾'}
   #leer-paso[aria-expanded="true"]::after{content:' ▴'}
   #leer-paso[aria-expanded="false"] + p{display:none}
-  #clase .tx p{position:absolute;left:0;right:0;top:100%;margin:0;max-height:37vh;padding:11px 14px 13px;background:#211f1b;color:var(--fg);font-size:15px;line-height:1.35;overflow:auto;border-bottom:1px solid var(--gold)}
+  #clase .tx{display:contents}
+  #clase .bt{grid-column:2;grid-row:1}
+  #clase .tx p{grid-column:1/-1;grid-row:2;margin:0;max-height:min(21vh,86px);padding:4px 6px 8px;color:var(--fg);font-size:14px;line-height:1.35;overflow:auto;text-wrap:pretty}
+  #clase .tx p:focus-visible{outline:1px solid var(--gold)}
+  #leer-paso{grid-column:1;grid-row:1;min-width:0;overflow-wrap:anywhere}
   #clase #clase-x{width:40px;height:41px;top:3px;right:1px}
 }
 @media (max-height:700px) and (orientation:portrait){
@@ -253,12 +257,35 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
   .sliders{gap:0}.sl{min-height:34px}
   .barra{position:sticky;bottom:0;background:var(--panel);z-index:3}
 }
-@media (orientation:landscape) and (max-width:560px) and (max-height:520px){
+@media (orientation:landscape) and (max-width:560px) and (max-height:700px){
   .top,#clase{right:232px}.dock{width:232px}
-  #clase .in{grid-template-columns:1fr;gap:2px}
+  #clase .in{grid-template-columns:minmax(0,1fr) auto;gap:2px}
+  .dock .in{padding-inline:6px}
+  .mat button{max-width:69px}
+  .barra #guardar{padding-inline:3px}
   #clase .bt{flex-wrap:wrap;gap:2px}#clase .bt button{height:34px;padding-inline:4px}
 }
 
+@media (orientation:landscape) and (max-width:510px){
+  .top,#clase{right:188px}.dock{width:188px}
+  .dock .row1{display:grid;gap:2px}.mat button{max-width:56px}
+  .dock .sl{grid-template-columns:66px 1fr}.sw svg{max-width:23px}
+  .barra{grid-template-columns:repeat(3,minmax(0,1fr));position:static}
+  #clase .in{grid-template-columns:1fr}
+  #clase .bt{grid-row:2;grid-column:1}
+  #clase .tx p{grid-row:3}
+  #leer-paso{text-align:left}
+  .top .in{padding-inline:6px}
+  .brand .w{font-size:20px}
+}
+@media (orientation:portrait) and (max-height:520px){
+  .dock .in{gap:3px;padding-block:4px}
+  .dock .pal{min-height:68px}
+  .dock .sw{height:32px}
+  .sl{gap:0}
+  .barra button{height:38px}
+  #clase .tx p{max-height:65px}
+}
 #estado-guardado[data-storage="unavailable"]{color:var(--gold2);font-weight:600}
 #trazo-alternativo[hidden],.lista button[hidden]{display:none}
 .toast.largo{white-space:normal;width:min(88vw,400px);text-align:center;line-height:1.35}
@@ -269,20 +296,97 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
   .dock .in{gap:6px}
 }
 /* Held sideways, or on a tablet, the colours do not hide either. */
-@media (orientation:landscape) and (max-height:520px){
+@media (orientation:landscape) and (max-height:700px){
   .pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;overflow:visible;padding:0;margin-inline:-6px}
   .sw{width:auto;height:36px;flex:none}.sw svg{width:27px;height:27px}
 }
 @media (min-width:560px) and (max-width:1023px) and (min-height:521px){
   .pal{flex-wrap:wrap;overflow:visible}
 }
-@media (min-width:1024px) and (min-height:521px){
+@media (min-width:1024px) and (min-height:701px){
   .sw{flex:1 1 0;min-width:28px;max-width:42px}
+}
+
+#opening:not([hidden]){position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:16px;z-index:99;background:var(--bg);color:var(--soft);font-size:15px}
+#opening strong{font:italic 400 clamp(38px,9vw,58px)/1.1 var(--display);color:var(--gold2)}
+#opening button{border:1px solid var(--gold);min-height:44px;border-radius:3px;padding:10px 16px}
+
+#clase.viendo #clase-ver{border-color:var(--gold);color:var(--gold2)}
+body:has(#clase.viendo) :is(.top,.dock){opacity:.45}
+
+#flat:not([hidden]){position:fixed;inset:0;z-index:90;overflow:auto;touch-action:pan-y;text-align:center;background:#141311;padding:12px;color:var(--fg)}
+#flat h2{font:italic 27px var(--display);margin:10px 0;color:var(--gold2)}
+#flat p{max-width:510px;font-size:15px;line-height:1.4;margin:10px auto}
+#flat .sheet{position:relative;width:min(100%,92vh,1020px);margin:16px auto}
+#paper2d{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;background:#faf6eb}
+#cursor2d{position:absolute;pointer-events:none;border:2px solid black;box-shadow:0 0 0 1px white;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%}
+.tools2d{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:8px auto}
+.tools2d :is(button,label){font-size:14px;border:1px solid var(--line);border-radius:3px;padding:8px;min-height:44px}
+.tools2d label{display:grid;justify-items:center;gap:6px}
+.tools2d input{touch-action:auto;width:96px;min-height:26px}
+#png2d{background:var(--gold2);color:#141311}
+.tools2d button:disabled{opacity:.5}
+#open2d[hidden]{display:none}
+@media(max-height:700px) and (orientation:portrait){
+ #clase .bt button:not(.oro){border-color:transparent}
+ #clase .tx p{color:#fff8e9;font-size:15px;line-height:1.25}
+ #clase .in{background:#14120f}
+ #clase .bt button.oro{border-color:var(--line)}
 }
 </style>
 </head>
 <body>
-<noscript><p style="color:#EFEAE0;font:16px/1.6 Georgia,serif;padding:24px">Taller needs JavaScript to paint. · El Taller necesita JavaScript para pintar.</p></noscript>
+<noscript>Taller necesita JavaScript. / Taller needs JavaScript. / O Taller precisa de JavaScript.</noscript>
+<div id="opening" hidden role="status"><strong>Taller</strong><span></span><button hidden></button></div>
+<script>
+/* Edit this file to make the studio yours. Every field is optional.
+   Editá este archivo para que el taller sea tuyo. Todo es opcional. */
+window.TALLER_CONFIG = window.TALLER_CONFIG || {
+    lang: 'auto',            // 'auto' | 'en' | 'es' | 'pt'
+    name: 'Taller',          // top left / arriba a la izquierda
+    place: '',               // small text next to the name / texto chico al lado
+    home: '',                // link of the name / a dónde lleva el nombre
+    filePrefix: 'taller',    // saved file name / nombre del archivo guardado
+    signature: null,         // { left: 'My school', right: 'example.org' } adds a band under the saved painting
+    intro: true,             // false opens straight on the blank canvas / false abre directo en la tela blanca
+    work: null,              // a sculpture standing on the first canvas, see README / una escultura parada sobre la primera tela
+    simple: '',              // link offered when the device has no WebGL / enlace que se ofrece si el aparato no tiene WebGL; se le agrega el idioma
+    host: null,              // for a page that embeds the studio and keeps the painting itself, see README / para una página que lo lleva adentro
+    room: '',                // a photo of your wall, lamp at the top centre, for the last shot / una foto de tu pared, con la lámpara arriba al medio
+    models: []               // [{ src: 'photo.jpg', alt: 'What it shows' }] reference images, same domain
+    // lessons: [...]        // your own lessons instead of the five; same shape as src/lessons.js / tus propias clases
+};
+
+// Run before the embedded paint engine is parsed. The full page still works offline.
+(function () {
+    var node = document.getElementById('opening'), line = node.querySelector('span'), retry = node.querySelector('button');
+    var text = {
+        es: ['Preparando la tela…', 'Abriendo la clase…', 'Volver a intentar'],
+        en: ['Preparing the canvas…', 'Opening the lesson…', 'Try again'],
+        pt: ['Preparando a tela…', 'Abrindo a aula…', 'Tentar novamente']
+    };
+    var params = new URLSearchParams(location.search), kept;
+    try { kept = localStorage.getItem('taller-lang'); } catch (e) { /* storage is optional */ }
+    var lang = [params.get('lang'), kept, window.TALLER_CONFIG.lang, navigator.language.slice(0, 2)]
+        .find(function (key) { return Object.hasOwn(text, key); }) || 'en';
+    document.documentElement.lang = lang;
+    node.querySelector('strong').textContent = window.TALLER_CONFIG.name || 'Taller';
+    line.textContent = text[lang][params.has('lesson') || params.has('clase') ? 1 : 0];
+    retry.textContent = text[lang][2];
+    retry.onclick = function () { location.reload(); };
+    node.hidden = false;
+    var timer = setTimeout(function () { retry.hidden = false; }, 15000);
+    window.tallerLoaded = function () {
+        clearTimeout(timer);
+        node.remove();
+        var app = document.getElementById('workspace');
+        app.inert = false;
+        app.style.visibility = '';
+    };
+}());
+
+</script>
+<div id="workspace" inert style="display:contents;visibility:hidden">
 <svg class="defs" aria-hidden="true" focusable="false"><defs>
   <radialGradient id="dabLuz" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></radialGradient>
 </defs></svg>
@@ -347,7 +451,7 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
 <div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="h-intro" hidden><div class="card">
   <div class="eyebrow">Óleo y pastel en el navegador</div>
   <h2 id="h-intro">Taller de pintura</h2>
-  <p><b>Óleo con cuerpo y pastel seco.</b> El pincel tiene cerdas y los colores se mezclan húmedos sobre el lino, como en la paleta. Pintá con el dedo, el lápiz o el mouse; lo que pintes, te lo llevás.</p>
+  <p><b>Óleo con cuerpo y pastel seco.</b> Pintá con el dedo o el mouse. Después tocá «Al hierro» para ver cómo tu pincelada toma el óxido y el brillo de una escultura.</p>
   <button class="btn" id="empezar">Empezar a pintar</button>
   <button class="btn ghost" id="intro-clases">Aprender con una clase</button>
 </div></div>
@@ -364,7 +468,7 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
   <p class="small" id="estado-guardado" role="status">El navegador puede recordar tu cuadro si permite guardar datos. Descargá un PNG antes de cerrar. Tus fotos y pinturas no se suben.</p>
   <p class="small teclas">Teclado: 1, 2 y 3 cambian el material; [ y ] el tamaño; I el gotero; 0 muestra la tela entera. La rueda acerca.</p>
   <p class="small teclas">Con el teclado: las flechas mueven el pincel, con Mayús más despacio; Espacio lo apoya y lo levanta; Esc lo suelta.</p>
-  <p class="small">Motor de óleo: Fluid Paint, de David Li (licencia MIT). <span id="version">Taller 2.3.1</span></p>
+  <p class="small">Motor de óleo: Fluid Paint, de David Li (licencia MIT). <span id="version">Taller 2.3.2</span></p>
   <button class="btn ghost" id="cerrar-mas">Seguir pintando</button>
 </div></div>
 
@@ -432,36 +536,47 @@ body.mirando .dock .in,body.mirando .top .acts{opacity:.12;transition:opacity .4
 <div class="modal" id="sinsoporte" role="dialog" aria-modal="true" aria-labelledby="h-sinsoporte" hidden><div class="card">
   <div class="eyebrow">Taller</div>
   <h2 id="h-sinsoporte">Este navegador no puede mover la pintura</h2>
-  <p>El taller necesita gráficos de punto flotante (WebGL). Probá con Safari o Chrome actualizados, en el teléfono o en la computadora.</p>
+  <p>El óleo y el pastel necesitan WebGL. Podés probar otro navegador para usarlos.</p>
+  <button class="btn" id="open2d" hidden>Pintar con tinta</button>
   <a class="btn" id="trazo-alternativo" hidden>Seguir en Aula con trazo simple</a>
 </div></div>
 
 <div class="toast" id="toast" role="status"></div>
+<div id="sin-pintar" class="modal" role="dialog" aria-modal="true" aria-labelledby="sin-pintar-t" hidden><div class="card">
+  <h2 id="sin-pintar-t">Este paso está en blanco</h2>
+  <p>Podés seguir sin pintar o sumar las pinceladas del ejemplo a tu cuadro.</p>
+  <button class="btn" id="pintar-yo">Volver a pintar</button>
+  <button class="btn ghost" id="omitir-ejemplo">Seguir sin pintar</button>
+  <button class="btn ghost" id="sumar-ejemplo">Sumar el ejemplo</button>
+</div></div>
+<section id="flat" hidden aria-labelledby="flat-title">
+  <h2 id="flat-title">Tinta sobre papel</h2>
+  <p id="flat-help">Dibujá con el dedo o el mouse. Con teclado usá las flechas y Espacio. Guardá el PNG antes de cerrar.</p>
+  <div class="sheet"><canvas id="paper2d" width="1200" height="800" tabindex="0" aria-label="Tinta sobre papel" aria-describedby="flat-help"></canvas><i id="cursor2d" hidden></i></div>
+  <div class="tools2d"><label>Color de tinta<input type="color" id="ink2d" value="#963e27"></label><label>Ancho del trazo<input type="range" min="2" max="100" value="24" id="width2d"></label></div>
+  <div class="tools2d"><button id="undo2d">Deshacer</button><button id="redo2d">Rehacer</button><button id="png2d">Descargar PNG</button></div>
+</section>
 
-<script>
-/* Edit this file to make the studio yours. Every field is optional.
-   Editá este archivo para que el taller sea tuyo. Todo es opcional. */
-window.TALLER_CONFIG = window.TALLER_CONFIG || {
-    lang: 'auto',            // 'auto' | 'en' | 'es' | 'pt'
-    name: 'Taller',          // top left / arriba a la izquierda
-    place: '',               // small text next to the name / texto chico al lado
-    home: '',                // link of the name / a dónde lleva el nombre
-    filePrefix: 'taller',    // saved file name / nombre del archivo guardado
-    signature: null,         // { left: 'My school', right: 'example.org' } adds a band under the saved painting
-    intro: true,             // false opens straight on the blank canvas / false abre directo en la tela blanca
-    work: null,              // a sculpture standing on the first canvas, see README / una escultura parada sobre la primera tela
-    simple: '',              // link offered when the device has no WebGL / enlace que se ofrece si el aparato no tiene WebGL; se le agrega el idioma
-    host: null,              // for a page that embeds the studio and keeps the painting itself, see README / para una página que lo lleva adentro
-    room: '',                // a photo of your wall, lamp at the top centre, for the last shot / una foto de tu pared, con la lámpara arriba al medio
-    models: []               // [{ src: 'photo.jpg', alt: 'What it shows' }] reference images, same domain
-    // lessons: [...]        // your own lessons instead of the five; same shape as src/lessons.js / tus propias clases
-};
-</script>
+</div>
 <script>
 /* Spanish is the source language. To add another, write its table and list it in TABLES. */
 var TallerI18n = (function () {
     'use strict';
     var EN = {
+        "Pintá con el dedo o el mouse. Después tocá «Al hierro» para ver cómo tu pincelada toma el óxido y el brillo de una escultura.": "Paint with a finger or mouse. Then choose “Into iron” to see your brushstroke take on the rust and gleam of a sculpture.",
+        "El óleo y el pastel necesitan WebGL. Podés probar otro navegador para usarlos.": "Oil and pastel need WebGL. You can try another browser to use them.",
+        "Pintar con tinta": "Paint with ink",
+        "Tinta sobre papel": "Ink on paper",
+        "Dibujá con el dedo o el mouse. Con teclado usá las flechas y Espacio. Guardá el PNG antes de cerrar.": "Draw with a finger or mouse. Or use the arrows and Space. Save the PNG before closing.",
+        "Color de tinta": "Ink colour",
+        "Ancho del trazo": "Stroke width",
+        "Descargar PNG": "Download PNG",
+        "Este paso está en blanco": "This step is still blank",
+        "Podés seguir sin pintar o sumar las pinceladas del ejemplo a tu cuadro.": "You can skip this step or add the example strokes to your painting.",
+        "Volver a pintar": "Back to painting",
+        "Seguir sin pintar": "Skip this step",
+        "Sumar el ejemplo": "Add example strokes",
+
         'Este navegador no pudo guardar tu cuadro. Descargá un PNG antes de salir.': 'The browser could not save your painting. Download a PNG before leaving.',
         '¿Seguir con el cuadro guardado?': 'Continue your saved painting?',
         'Empezar la clase abre una tela nueva. Tu cuadro queda en el Menú, en «El cuadro anterior».': 'Starting a lesson opens a new canvas. Your painting stays in the Menu, under “The previous painting”.',
@@ -537,7 +652,7 @@ var TallerI18n = (function () {
         'Azul cerúleo': 'Cerulean blue', 'Verde viridián': 'Viridian', 'Verde oliva': 'Olive green', 'Negro marfil': 'Ivory black',
         'Clase': 'Lesson',
         'Clases': 'Lessons',
-        'Paso': 'Step',
+        'Paso': 'Step', 'Leer paso': 'Read step',
         'Mostrame': 'Show me',
         'Siguiente': 'Next',
         'Terminar': 'Finish',
@@ -603,6 +718,20 @@ var TallerI18n = (function () {
         "Tres filos de blanco, finos, donde pega la luz. Después tocá «Al hierro».": "Three thin edges of white where the light hits. Then tap “Into iron”.",
     };
     var PT = {
+        "Pintá con el dedo o el mouse. Después tocá «Al hierro» para ver cómo tu pincelada toma el óxido y el brillo de una escultura.": "Pinte com o dedo ou o mouse. Depois toque em “Em ferro” para ver a pincelada assumir a ferrugem e o brilho de uma escultura.",
+        "El óleo y el pastel necesitan WebGL. Podés probar otro navegador para usarlos.": "O óleo e o pastel exigem WebGL. Você pode tentar outro navegador para usá-los.",
+        "Pintar con tinta": "Pintar com tinta",
+        "Tinta sobre papel": "Tinta sobre papel",
+        "Dibujá con el dedo o el mouse. Con teclado usá las flechas y Espacio. Guardá el PNG antes de cerrar.": "Desenhe com o dedo ou o mouse. Ou use as setas e Espaço. Salve o PNG antes de fechar.",
+        "Color de tinta": "Cor da tinta",
+        "Ancho del trazo": "Espessura do traço",
+        "Descargar PNG": "Baixar PNG",
+        "Este paso está en blanco": "Esta etapa está em branco",
+        "Podés seguir sin pintar o sumar las pinceladas del ejemplo a tu cuadro.": "Você pode pular esta etapa ou somar as pinceladas do exemplo à sua pintura.",
+        "Volver a pintar": "Voltar a pintar",
+        "Seguir sin pintar": "Pular esta etapa",
+        "Sumar el ejemplo": "Adicionar o exemplo",
+
         'Este navegador no pudo guardar tu cuadro. Descargá un PNG antes de salir.': 'O navegador não conseguiu salvar o quadro. Baixe um PNG antes de sair.',
         '¿Seguir con el cuadro guardado?': 'Continuar o quadro salvo?',
         'Empezar la clase abre una tela nueva. Tu cuadro queda en el Menú, en «El cuadro anterior».': 'A aula começa com uma tela nova. Seu quadro fica no Menu, em “O quadro anterior”.',
@@ -706,7 +835,7 @@ var TallerI18n = (function () {
         'Negro marfil': 'Preto marfim',
         'Clase': 'Aula',
         'Clases': 'Aulas',
-        'Paso': 'Passo',
+        'Paso': 'Passo', 'Leer paso': 'Ler passo',
         'Mostrame': 'Me mostra',
         'Siguiente': 'Próximo',
         'Terminar': 'Terminar',
@@ -4066,7 +4195,7 @@ var Taller = (function () {
     Taller.prototype.finishStroke = function () {
         if (this.pointerId === null) return;
         this.pointerId = null;
-        if (this.painting && this.tool === 'oleo' && this.path.length && !this.lost) this.followPath(1, 40);
+        if (this.painting && this.tool === 'oleo' && !this.lost && (this.path.length || this.dwell === 0)) this.followPath(1, 40);
         if (this.op && this.op.q) this.op.q.push(this.moves);
         if (this.op && this.op.u && this.op.u.every(function (n) { return n === 1; })) delete this.op.u;
         this.endStroke();
@@ -4139,12 +4268,16 @@ var Taller = (function () {
             .uniform1f('u_heightMax', HEIGHT_MAX)
             .vertexAttribPointer(this.quad, 0, 2, wgl.FLOAT, wgl.FALSE, 0, 0);
         wgl.drawArrays(st, wgl.TRIANGLE_STRIP, 0, 4);
+        // WebKit can discard the displayed buffer after this offscreen draw.
+        // Present the existing texture again without changing the stroke history.
+        this.needsPresent = true;
         return tex;
     };
     Taller.prototype.readTexture = function (tex, x, y, w, h, px) {
         wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, tex, 0);
         wgl.readPixels(wgl.createReadState().bindFramebuffer(this.framebuffer), x, y, w, h, wgl.RGBA, wgl.UNSIGNED_BYTE, px);
         wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, this.canvasTexture, 0);
+        this.needsPresent = true;
         return px;
     };
     Taller.prototype.packed = function (part, x, y, w, h) {
@@ -4158,6 +4291,9 @@ var Taller = (function () {
     Taller.prototype.copyJob = function () {
         var self = this, w = this.simW, h = this.simH, tex = [this.packTexture(0), this.packTexture(1)], part = 0, y = 0;
         var d = { v: 1, w: w, h: h, gs: this.groundScale, ground: this.groundName, hi: new Uint8Array(w * h * 4), lo: new Uint8Array(w * h * 4), ops: this.ops.slice() };
+        // Freeze lesson and canvas on the same frame, before the incremental read.
+        if (this.ui.lessonState) d.lesson = this.ui.lessonState();
+        if (this.ui.signatureState) d.signature = this.ui.signatureState();
         function step(rows) {
             var n = Math.min(rows, h - y);
             self.readTexture(tex[part], 0, y, w, n, (part ? d.lo : d.hi).subarray(y * w * 4, (y + n) * w * 4));
@@ -4779,6 +4915,7 @@ var Taller = (function () {
             if (this.ops.length) {
                 var group = [this.ops.pop()];
                 while (group[0].h && this.ops.length && this.ops[this.ops.length - 1].h === group[0].h) group.unshift(this.ops.pop());
+                if (group[0].t === 'tela' && this.ui.exchangeSignature) this.ui.exchangeSignature(group[0]);
                 this.redoOps.push(group);
             }
             this.settledAt(this.idles[this.snapshotIndex]);
@@ -4794,7 +4931,11 @@ var Taller = (function () {
             this.simulator.applyPaintTexture(this.snapshots[this.snapshotIndex + 1]);
             this.setGround(this.grounds[this.snapshotIndex + 1]);
             this.snapshotIndex += 1;
-            if (this.redoOps.length) this.ops = this.ops.concat(this.redoOps.pop());
+            if (this.redoOps.length) {
+                var group = this.redoOps.pop();
+                if (group[0].t === 'tela' && this.ui.exchangeSignature) this.ui.exchangeSignature(group[0]);
+                this.ops = this.ops.concat(group);
+            }
             this.settledAt(this.idles[this.snapshotIndex]);
         }
         this.needsRedraw = true;
@@ -4811,6 +4952,7 @@ var Taller = (function () {
         // la película de la obra anterior solo hace falta mientras se pueda volver a ella
         for (var i = this.ops.length - this.history; i > 0; i--) if (this.ops[i].t === 'tela') { this.ops = this.ops.slice(i); break; }
         this.ops.push({ t: 'tela', ground: this.groundName });
+        if (this.ui.exchangeSignature) this.ui.exchangeSignature(this.ops[this.ops.length - 1]);
         this.zoomReset();
         this.dirty = false;
         this.needsRedraw = true;
@@ -5238,6 +5380,88 @@ var TALLER_LESSONS = (function () {
 if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = window.TALLER_CONFIG.lessons;
 </script>
 <script>
+// The one-file studio still offers ink on paper when the oil engine cannot start.
+function offerPaper() {
+    var by = function (id) { return document.getElementById(id); };
+    var canvas = by('paper2d'), draw = canvas.getContext('2d');
+    if (!draw) return;
+    var strokes = [], future = [], active, key = {x:600,y:400};
+    function dot(line, i) {
+        var a = line.points[Math.max(0,i-1)], b = line.points[i];
+        draw.fillStyle = draw.strokeStyle = line.color;
+        draw.lineCap = draw.lineJoin = 'round';
+        draw.lineWidth = line.width;
+        draw.beginPath();
+        if (!i) { draw.arc(b.x,b.y,line.width/2,0,Math.PI*2); draw.fill(); }
+        else { draw.moveTo(a.x,a.y); draw.lineTo(b.x,b.y); draw.stroke(); }
+    }
+    function buttons() {
+        by('undo2d').disabled = !strokes.length;
+        by('redo2d').disabled = !future.length;
+        by('png2d').disabled = !strokes.length;
+    }
+    function render() {
+        draw.fillStyle = '#faf6eb';
+        draw.fillRect(0,0,canvas.width,canvas.height);
+        strokes.forEach(function (s) { s.points.forEach(function (_,i) { dot(s,i); }); });
+        buttons();
+    }
+    function mark(p) {
+        active.points.push(p);
+        dot(active,active.points.length-1);
+    }
+    function begin(id,p) {
+        if (active) return;
+        active = {id:id,color:by('ink2d').value,width:+by('width2d').value,points:[]};
+        mark(p);
+    }
+    function end() {
+        if (!active) return;
+        strokes.push(active); future=[]; active=null; buttons();
+    }
+    function pointer(e) {
+        var r=canvas.getBoundingClientRect();
+        return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
+    }
+    canvas.onpointerdown=function (e) {
+        if (active || !e.isPrimary || e.button!==0) return;
+        e.preventDefault(); by('cursor2d').hidden=true; canvas.setPointerCapture(e.pointerId); begin(e.pointerId,pointer(e));
+    };
+    canvas.onpointermove=function (e) { if (active && e.pointerId===active.id) mark(pointer(e)); };
+    canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=function (e) { if (active && e.pointerId===active.id) end(); };
+    function indicator() {
+        var c=by('cursor2d'); c.hidden=false;
+        c.style.left=key.x / 12 + '%'; c.style.top=key.y / 8 + '%';
+    }
+    canvas.onfocus=indicator;
+    canvas.onblur=function () { end(); by('cursor2d').hidden=true; };
+    window.addEventListener('blur',end);
+    canvas.onkeydown=function (e) {
+        if (active && active.id!=='key') return;
+        var d={ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowRight:[1,0],ArrowDown:[0,1]}[e.key];
+        if (e.key==='Escape') { end(); return; }
+        if (e.key===' ') { e.preventDefault(); if (!e.repeat) { if (active) end(); else begin('key',{...key}); } }
+        else if (d) {
+            e.preventDefault(); var step=e.shiftKey ? 4 : 20;
+            key.x=Math.max(0,Math.min(1200,key.x+step*d[0])); key.y=Math.max(0,Math.min(800,key.y+step*d[1]));
+            if (active) mark({...key});
+        } else return;
+        indicator();
+    };
+    by('undo2d').onclick=function () { if (strokes.length && !active) { future.push(strokes.pop()); render(); } };
+    by('redo2d').onclick=function () { if (future.length && !active) { strokes.push(future.pop()); render(); } };
+    by('png2d').onclick=function () {
+        end();
+        var link=document.createElement('a');
+        link.download='Taller.png'; link.href=canvas.toDataURL('image/png'); link.click();
+    };
+    var open=by('open2d');
+    open.hidden=false;
+    open.onclick=function () { by('sinsoporte').hidden=true; by('flat').hidden=false; render(); canvas.focus(); };
+    open.focus();
+}
+</script>
+<script>
 (function () {
     'use strict';
 
@@ -5323,7 +5547,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         var t = $('toast');
         t.textContent = msg;
         t.classList.toggle('largo', !!ms);
-        t.style.bottom = (dock.offsetHeight + 14) + 'px';
+        t.style.bottom = ((sideDock() ? 0 : dock.offsetHeight) + 14) + 'px';
         t.classList.add('on');
         clearTimeout(toastT);
         toastT = setTimeout(function () { t.classList.remove('on'); }, ms || 2400);
@@ -5331,9 +5555,11 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } return null; }
 
     var clase = $('clase'), rotulo = $('rotulo');
+    // Read the mode from the actual toolbar so CSS and canvas bounds agree.
+    function sideDock() { return getComputedStyle(dock).getPropertyValue('--side').trim() === '1'; }
     function placeStage() {
         clase.style.top = top.offsetHeight + 'px';
-        var side = window.matchMedia && window.matchMedia('(orientation:landscape) and (max-height:520px)').matches;
+        var side = sideDock();
         var t = top.offsetHeight + (clase.hidden ? 0 : clase.offsetHeight + 4), b = side ? 0 : dock.offsetHeight;
         stage.style.right = side ? dock.offsetWidth + 'px' : '0';
         document.documentElement.style.setProperty('--dockH', b + 'px');
@@ -5356,12 +5582,29 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     }
     var pared = null, forge = null;
     if (CONFIG.room) { pared = new Image(); pared.src = CONFIG.room; pared.onload = function () { if (taller) taller.needsPresent = true; }; }
-    var autorConfirmado = store('taller-autor') || '';
+    var autorConfirmado = '';
     $('autor').value = autorConfirmado;
 
     /* ---------- la firma: la persona la dibuja con el dedo o la escribe; va sobre la obra, abajo ---------- */
-    var firma = { trazos: [], tinta: '#14110f', lado: 'der' }, firmada = store('taller-firmada') === '1', capa = $('firma-capa');
-    try { firma = Object.assign(firma, JSON.parse(store('taller-firma') || '{}')); } catch (e) { /* firma nueva */ }
+    // There is no safe way to attribute an older, device-wide signature to a specific canvas.
+    var firma = blankSignature(), firmada = false, capa = $('firma-capa'), atBoundary = new WeakMap();
+    function blankSignature() { return { trazos: [], tinta: '#14110f', lado: 'der' }; }
+    function currentSignature() {
+        return firmada && hayFirma() ? { name: autorConfirmado, ink: firma } : null;
+    }
+    function restoreSignature(saved) {
+        firmada = !!(saved && typeof saved.name === 'string' && saved.ink && Array.isArray(saved.ink.trazos));
+        autorConfirmado = firmada ? saved.name : '';
+        firma = firmada ? saved.ink : blankSignature();
+        $('autor').value = autorConfirmado;
+        showFirma();
+    }
+    // Undo/redo across a canvas boundary swaps signatures only at that boundary.
+    function exchangeSignature(boundary) {
+        var next = atBoundary.get(boundary);
+        atBoundary.set(boundary, currentSignature());
+        restoreSignature(next);
+    }
     function hayFirma() { return !!(firma.trazos.length || autorConfirmado); }
     function ink(c, trazos, k, dx, dy, grosor, tinta) {
         c.strokeStyle = c.fillStyle = tinta; c.lineCap = c.lineJoin = 'round';
@@ -5411,7 +5654,10 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         c.setTransform(k, 0, 0, k, (r.left - st.left) * k, (r.top - st.top) * k);
         drawFirma(c, r.width, r.height);
     }
-    function sign(on) { firmada = on; store('taller-firmada', on ? '1' : ''); showFirma(); }
+    function sign(on) {
+        if (on) { firmada = true; showFirma(); } else restoreSignature(null);
+        saveSoon();
+    }
     /* la franja de abajo lleva el nombre de quien pintó */
     function band() {
         var s = CONFIG.signature, n = autorConfirmado;
@@ -5510,8 +5756,11 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     }
     var calco = $('calco'), flota = $('flota'), ring = $('ring'), rect = null;
     var HOST = CONFIG.host || null;
+    var endThisLesson = function () {}, restoreStep = function () {}, foldAfterStroke = false, preview = null, stopPreview = function () {};
     var ui = {
         aspect: HOST && HOST.aspect,
+        signatureState: currentSignature,
+        exchangeSignature: exchangeSignature,
         stageRect: function () { placeStage(); var r = stage.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; },
         onLayout: function (r) {
             rect = r;
@@ -5524,8 +5773,22 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         },
         onGround: function (g) { showWork(!!(g.work && WORK)); },
         onHistory: function (u, r) { $('deshacer').disabled = !u; $('rehacer').disabled = !r; barra(); },
-        onStroke: function () { if (hinting) { hinting = false; store('taller-pista', '1'); $('toast').classList.remove('on'); } if (flota.classList.contains('big')) flota.classList.remove('big'); },
-        onChange: function () { saveSoon(); barra(); },
+        onStroke: function () {
+            if (lesson && $('leer-paso').offsetWidth && $('leer-paso').getAttribute('aria-expanded') === 'true') {
+                $('leer-paso').setAttribute('aria-expanded', 'false');
+                foldAfterStroke = true; // do not move the canvas under the finger
+            }
+            if (hinting) { hinting = false; store('taller-pista', '1'); $('toast').classList.remove('on'); } if (flota.classList.contains('big')) flota.classList.remove('big'); },
+        onChange: function () {
+            if (lesson) {
+                // Undoing a stroke can cross a step. Undoing the new canvas
+                // returns to an unrelated painting and must dismiss this lesson.
+                if (taller.ops[lesson.begin]?.t !== 'tela') endThisLesson();
+                else lesson.from = Math.min(lesson.from, taller.ops.length);
+            }
+            if (foldAfterStroke && !taller.painting) { foldAfterStroke = false; taller.layout(false); }
+            saveSoon(); barra();
+        },
         onZoom: function (z) {
             $('lupa').hidden = z === 1;
             $('lupa-z').textContent = z.toFixed(1).replace('.', TallerI18n.lang === 'en' ? '.' : ',') + '×';
@@ -5563,11 +5826,13 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     }
     wgl = WrappedGL.create(canvas, { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
     if (!wgl || !Taller.setupFormats(wgl)) {
+        window.tallerLoaded();
         if (HOST) { HOST.unsupported(); return; }
         $('sinsoporte').hidden = false;
         dock.style.display = 'none';
         document.querySelectorAll('.top,#gl').forEach(function (e) { e.inert = true; });
         if (CONFIG.simple) $('trazo-alternativo').focus({ preventScroll: true });
+        else offerPaper();
         return;
     }
 
@@ -5590,7 +5855,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         ask: function (db, mode, fn) {
             return new Promise(function (ok, no) {
                 var tx = db.transaction('tela', mode), q = fn(tx.objectStore('tela'));
-                tx.oncomplete = function () { ok(q.result); };
+                tx.oncomplete = function () { ok(q && q.result); };
                 tx.onerror = tx.onabort = function () { no(tx.error); };
                 if (mode === 'readwrite' && tx.commit) tx.commit();
             });
@@ -5601,7 +5866,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
             return DB.ask(DB.db, mode, fn).catch(function () { DB.db = null; return DB.open().then(function (db) { return DB.ask(db, mode, fn); }); });
         },
         load: function (key) { return DB.run('readonly', function (st) { return st.get(key || 'actual'); }); },
-        save: function (d, key) { return DB.run('readwrite', function (st) { return st.put(d, key || 'actual'); }); },
+        save: function (d, key) { return DB.run('readwrite', function (st) { if (!leaving || key === 'anterior') return st.put(d, key || 'actual'); }); },
         swap: function (now, before) { return DB.run('readwrite', function (st) { if (before) st.put(before, 'anterior'); else st.delete('anterior'); return st.put(now, 'actual'); }); }
     };
     var taller = null, saveT = null, filming = null, lesson = null;
@@ -5621,6 +5886,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     /* Nada se guarda hasta saber qué había: un teléfono lento no puede pisar el cuadro de ayer con una tela vacía. */
     var known = false, leaving = false, job = null, dirtySince = 0, kept = false;
     function put(copy) {
+        if (leaving) return;
         // una lectura vacía de un cuadro pintado es una falla del aparato: no se guarda encima del bueno
         if (wgl.gl.isContextLost() || (copy.ops.some(function (o) { return o.p; }) && taller.canReplay() && !copy.hi.some(Boolean) && !copy.lo.some(Boolean))) { storageNotice(false); return; }
         var slow = setTimeout(function () { storageNotice(false); }, 8000);   // hay navegadores que no contestan ni sí ni no
@@ -5634,7 +5900,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     function saveNow(whole) {
         clearTimeout(saveT); saveT = null;
         if (!taller || leaving || taller.lost || wgl.gl.isContextLost()) return;
-        if (!known || taller.film || taller.painting) return saveSoon();
+        if (!known || preview || taller.film || taller.painting) return saveSoon();
         if (HOST) { dirtySince = 0; HOST.changed(taller.canReplay()); return; }
         try {
             if (job) job.drop();
@@ -5644,7 +5910,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
             // de a franjas y sin apuro: mientras la mano pinta, espera; si no para nunca, sigue igual
             wgl.gl.flush();
             requestAnimationFrame(function slice() {
-                if (job !== mine) return;
+                if (job !== mine || leaving) return;
                 if (taller.lost || wgl.gl.isContextLost()) { job = null; return; }
                 try {
                     var copy = null, from = performance.now();
@@ -5663,6 +5929,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     }
     function goodbye() {
         if (!taller || leaving || taller.lost) return;
+        if (clase.classList.contains('viendo')) stopPreview();
         if (taller.painting && !taller.film) taller.finishStroke();
         if (saveT) saveNow(true);
         else if (job) { var j = job; job = null; try { put(j.rest()); } catch (e) { storageNotice(false); } }
@@ -5678,12 +5945,16 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     }
     $('volver-anterior').addEventListener('click', function () {
         if (!taller || leaving || taller.film) return;
+        // Discard the incomplete GPU read before exchanging slots. Never let
+        // its next frame overwrite the canvas that the transaction restores.
+        leaving = true;
+        clearTimeout(saveT); saveT = null;
+        if (job) { job.drop(); job = null; }
+        function resume() { leaving = false; saveSoon(); }
         DB.load('anterior').then(function (old) {
-            if (!old) { $('volver-anterior').hidden = true; return; }
-            leaving = true;
-            clearTimeout(saveT);
+            if (!old) { $('volver-anterior').hidden = true; resume(); return; }
             return DB.swap(old, taller.canReplay() ? taller.serialize() : null).then(function () { location.reload(); });
-        }).catch(function () { leaving = false; storageNotice(false); });
+        }).catch(function () { resume(); storageNotice(false); });
     });
 
     var first = new Promise(function (ok) {
@@ -5703,9 +5974,9 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     });
     /* El cuadro guardado llegó cuando la tela ya estaba abierta. */
     function late(saved) {
-        if (taller && !taller.canReplay() && !taller.film && taller.restore(saved)) {
+        if (taller && !lesson && !taller.canReplay() && !taller.film && !taller.painting && taller.restore(saved)) {
             if (saved.gs) taller.groundScale = saved.gs;
-            showWork(!!(taller.ground.work && WORK)); showFirma(); barra();
+            showWork(!!(taller.ground.work && WORK)); restoreSignature(saved.signature); barra(); restoreStep(saved.lesson);
             toast(t('Tu cuadro, donde lo dejaste'));
             return;
         }
@@ -5723,14 +5994,31 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
             if (!saved) throw e;
             taller = new Taller(canvas, FRP_SHADERS, ui, null);
         }
-        start(!!(saved && taller.canReplay()));
+        // restore() uses the saved operations only when the image was accepted.
+        var restored = saved && taller.ops === saved.ops;
+        window.tallerLoaded();
+        restoreSignature(restored && saved.signature);
+        start(!!(restored && taller.canReplay()), restored && saved.lesson);
     });
 
-    function start(returning) {
+    function start(returning, previousLesson) {
     window.__taller = taller;
+    // Present again after the compositor has attached the formerly hidden WebGL
+    // layer, or resized it on rotation. Reuse the texture without a new stroke or save.
+    function presentVisible() {
+        if (document.hidden) return;
+        requestAnimationFrame(function () {
+            taller.needsPresent = true;
+            requestAnimationFrame(function () { taller.needsPresent = true; });
+        });
+    }
+    presentVisible();
+    document.addEventListener('visibilitychange', presentVisible);
+    window.addEventListener('pageshow', presentVisible);
+    window.addEventListener('resize', presentVisible);
     bindKeys();
     showWork(!!(taller.ground.work && WORK));
-    if (!returning) sign(false); else showFirma();
+    showFirma();
     barra();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { taller.layout(false); });
 
@@ -5761,6 +6049,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         if (!ryb) return;
         chooseOwn(ryb);
         if (tool === 'difuminar') showTool('oleo');
+        if (lesson) saveSoon();
     };
     pal.appendChild(gota);
     gota.addEventListener('click', function () { picking(!taller.picking); });
@@ -5917,7 +6206,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
             close('mas');
             placeStage();
             taller.layout(false);
-            if (taller.canReplay()) saveSoon();
+            if (lesson || taller.canReplay()) saveSoon();
         });
     });
 
@@ -5930,8 +6219,9 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     document.querySelectorAll('#nueva .opt').forEach(function (o) {
         o.addEventListener('click', function () {
             keepPrevious();
+            if (lesson) endLesson();
             taller.newCanvas(o.dataset.ground);
-            sign(false); sinFirma = false;
+            sinFirma = false;
             close('nueva');
             showTool(o.dataset.ground === 'papel' ? 'pastel' : 'oleo');
             saveSoon();
@@ -6093,9 +6383,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     $('firma-lado').addEventListener('click', function () { draft.lado = draft.lado === 'izq' ? 'der' : 'izq'; paintPad(); });
     $('firma-ok').addEventListener('click', function () {
         autorConfirmado = $('autor').value.trim();
-        store('taller-autor', autorConfirmado);
         firma = draft;
-        store('taller-firma', JSON.stringify(firma));
         sign(true);
         close('firma');
         if (alFirmar) $('guardar').click(); else toast(t('Firmada'));
@@ -6242,18 +6530,21 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     }
     function stepButton() {
         var button = $('leer-paso');
-        button.textContent = $('clase-n').textContent;
-        button.setAttribute('aria-label', $('clase-n').textContent + '. ' + $('clase-t').textContent);
+        button.textContent = t('Leer paso') + ' ' + (lesson.i + 1) + '/' + lesson.L.steps.length;
+        button.setAttribute('aria-label', button.textContent + '. ' + $('clase-t').textContent);
     }
     $('leer-paso').addEventListener('click', function () {
         this.setAttribute('aria-expanded', String(this.getAttribute('aria-expanded') !== 'true'));
+        taller.layout(false);
+        saveSoon();
     });
-    function foldStep() { $('leer-paso').setAttribute('aria-expanded', 'false'); }
-    canvas.addEventListener('pointerdown', foldStep, true);
-    $('clase-ver').addEventListener('click', foldStep);
-    function showStep() {
-        foldStep();
-        lesson.from = taller.ops.length;
+    $('clase-ver').addEventListener('click', function () {
+        $('leer-paso').setAttribute('aria-expanded', 'false');
+        taller.layout(false);
+    });
+    function showStep(snapshot) {
+        $('leer-paso').setAttribute('aria-expanded', String(snapshot ? !!snapshot.open : lesson.i === 0));
+        if (!snapshot) lesson.from = taller.ops.length;
         var st = lesson.L.steps[lesson.i], last = lesson.i === lesson.L.steps.length - 1;
         $('clase-n').textContent = t('Paso') + ' ' + (lesson.i + 1) + '/' + lesson.L.steps.length;
         $('clase-t').textContent = t(st.text);
@@ -6263,87 +6554,163 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
         clase.hidden = false;
         taller.zoomReset();
         taller.layout(false);
+        if (snapshot) {
+            if (swatches[snapshot.color]) swatches[snapshot.color].click();
+            else if (Array.isArray(snapshot.custom) && snapshot.custom.length === 3 && snapshot.custom.every(function (x) { return Number.isFinite(x) && x >= 0 && x <= 1; })) {
+                ownColour(snapshot.custom); mine.click();
+            }
+            Object.keys(cfg).forEach(function (key) {
+                var size = snapshot.sizes && snapshot.sizes[key];
+                if (Number.isFinite(size)) cfg[key].tam = Math.max(+rTam.min, Math.min(+rTam.max, size));
+            });
+            showTool(Object.hasOwn(cfg, snapshot.tool) ? snapshot.tool : st.tool);
+            [rCarga, rFluidez, rPresion, rFuerza].forEach(function (r, i) {
+                if (snapshot.values && Number.isFinite(snapshot.values[i])) setRange(r, snapshot.values[i]);
+            });
+            if (selected) pal.scrollLeft = selected.offsetLeft - pal.offsetWidth / 2;
+            return;
+        }
         if (st.color !== undefined) swatches[st.color].click();
         cfg[st.tool].tam = Math.max(4, Math.min(80, Math.round(st.size * shortSide())));
         showTool(st.tool);
         if (st.load !== undefined) setRange(rCarga, st.load);
         if (st.force !== undefined) setRange(st.tool === 'pastel' ? rPresion : rFuerza, st.force);
-        pal.scrollTo({ left: st.color === undefined ? 0 : swatches[st.color].offsetLeft - pal.offsetWidth / 2, behavior: 'smooth' });
+        pal.scrollTo({ left: st.color === undefined ? 0 : swatches[st.color].offsetLeft - pal.offsetWidth / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
+    ui.lessonState = function () {
+        if (!lesson || HOST) return null;
+        return {
+            id: lesson.L.id, i: lesson.i, begin: lesson.begin, from: lesson.from, tool: tool,
+            open: $('leer-paso').getAttribute('aria-expanded') === 'true',
+            color: swatches.indexOf(selected), custom: selected === mine ? mineRyb.slice() : null,
+            sizes: { oleo: cfg.oleo.tam, pastel: cfg.pastel.tam, difuminar: cfg.difuminar.tam },
+            values: [rCarga, rFluidez, rPresion, rFuerza].map(function (r) { return +r.value; })
+        };
+    };
+    restoreStep = function (snapshot) {
+        if (!snapshot || HOST) return false;
+        var L = LESSONS.find(function (entry) { return entry.id === snapshot.id; });
+        var begin = taller.ops.map(function (op) { return op.t; }).lastIndexOf('tela');
+        if (begin < 0 || begin !== snapshot.begin || !L || !Number.isInteger(snapshot.i) || !L.steps[snapshot.i] ||
+            !Number.isInteger(snapshot.from) || snapshot.from <= begin) return false;
+        lesson = { L: L, i: snapshot.i, begin: begin, from: Math.min(snapshot.from, taller.ops.length) };
+        showStep(snapshot);
+        return true;
+    };
+    function changedSetting() { if (lesson && !taller.film) saveSoon(); }
+    dock.addEventListener('input', changedSetting);
+    dock.addEventListener('click', function (e) { if (e.target.closest('.sw,.mat')) changedSetting(); });
     function startLesson(L) {
+        stopPreview();
         closeAll();
         store('taller-welcome', '1');
         if (taller.dirty) toast(t('Tela nueva. La anterior vuelve con Deshacer'));
         keepPrevious();
         taller.newCanvas(L.ground);
-        sign(false); sinFirma = false;
-        lesson = { L: L, i: 0 };
+        sinFirma = false;
+        lesson = { L: L, i: 0, begin: taller.ops.length - 1 };
         showStep();
         saveSoon();
     }
+    endThisLesson = endLesson;
     function endLesson() {
+        stopPreview();
         if (taller.film) taller.stopFilm();
         lesson = null;
+        saveSoon();
         clase.hidden = true;
         taller.layout(false);
     }
-    /* La mano invisible lo hace sobre tu tela, y después la deja como estaba para que lo hagas vos. */
+    /* Demonstrations borrow the canvas, including the last 900 ms of stillness.
+       Only a completed automatic step becomes part of the painting. */
+    function lockDemo(active) {
+        clase.classList.toggle('viendo', active);
+        [top, dock, flota, $('lupa'), $('leer-paso')].forEach(function (e) { e.inert = active; });
+        $('clase-sig').disabled = active;
+        $('clase-ver').textContent = t(active ? 'Parar' : 'Mostrame');
+    }
+    function restoreDemo(item, finished) {
+        if (preview !== item) return;
+        clearTimeout(item.timer);
+        preview = null;
+        if (!taller.lost) taller.putPaint(item.paint);
+        lockDemo(false);
+        if (finished) toast(t('Ahora vos'));
+    }
+    stopPreview = function () {
+        if (!clase.classList.contains('viendo')) return;
+        if (taller.film) taller.stopFilm();
+        if (preview) restoreDemo(preview, false);
+    };
+    // Keep the stop gesture available while the final example is paused.
+    canvas.addEventListener('pointerdown', function (e) {
+        if (!clase.classList.contains('viendo')) return;
+        e.stopImmediatePropagation(); e.preventDefault(); stopPreview();
+    }, true);
+    canvas.addEventListener('keydown', function (e) {
+        if (!clase.classList.contains('viendo')) return;
+        if (e.key === 'Escape') stopPreview();
+        if (e.key !== 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
     $('clase-ver').addEventListener('click', function () {
-        if (taller.film) { taller.stopFilm(); return; }
-        var b = $('clase-ver'), keep = taller.keepPaint();
-        b.textContent = t('Parar');
-        clase.classList.add('viendo');
+        if (clase.classList.contains('viendo')) { stopPreview(); return; }
+        if (!lesson || taller.film || taller.painting) return;
+        var item = preview = { paint: taller.keepPaint(), timer: null };
+        lockDemo(true);
         taller.playDemo(demoOf(lesson.L.steps[lesson.i]), function (finished) {
-            setTimeout(function () {
-                taller.putPaint(keep);
-                clase.classList.remove('viendo');
-                b.textContent = t('Mostrame');
-                b.disabled = false;
-                if (finished) toast(t('Ahora vos'));
-            }, finished ? 900 : 0);
-            b.disabled = finished;
+            if (finished) item.timer = setTimeout(function () { restoreDemo(item, true); }, 900);
+            else restoreDemo(item, false);
         });
     });
     $('clase-sig').addEventListener('click', function () {
-        if (taller.film || clase.classList.contains('viendo')) return;
+        if (taller.painting || taller.film || clase.classList.contains('viendo')) return;
         var next = function () {
             if (!lesson) return;
-            if (lesson.i < lesson.L.steps.length - 1) { lesson.i += 1; showStep(); return; }
+            if (lesson.i < lesson.L.steps.length - 1) { lesson.i += 1; showStep(); saveSoon(); return; }
             endLesson();
             toast(t('Clase terminada. El cuadro es tuyo'));
         };
-        // si no pintaste este paso, lo pinta la mano: el cuadro nunca queda vacío
+        // A demonstration must never become part of the painting without explicit consent.
         if (taller.ops.length > lesson.from || !lesson.L.steps[lesson.i].demo) { next(); return; }
-        clase.classList.add('viendo');
-        taller.paintFor(demoOf(lesson.L.steps[lesson.i]), function (finished) {
-            clase.classList.remove('viendo');
-            if (finished) next();
-        });
+        open('sin-pintar');
+        $('pintar-yo').onclick = function () { close('sin-pintar'); };
+        $('omitir-ejemplo').onclick = function () { close('sin-pintar'); next(); };
+        $('sumar-ejemplo').onclick = function () {
+            close('sin-pintar');
+            lockDemo(true);
+            taller.paintFor(demoOf(lesson.L.steps[lesson.i]), function (finished) {
+                lockDemo(false);
+                if (finished) next();
+            });
+        };
     });
-    $('clase-x').addEventListener('click', function () { if (!clase.classList.contains('viendo') || taller.film) endLesson(); });
+    $('clase-x').addEventListener('click', endLesson);
     $('abrir-clases').addEventListener('click', function () { open('clases'); });
     $('cerrar-clases').addEventListener('click', function () { close('clases'); if (!store('taller-welcome')) open('intro'); });
 
     $('lupa').addEventListener('click', function () { taller.zoomReset(); });
 
     /* ---------- teclado ---------- */
-    var CLOSERS = { 'cambiar-cuadro': 'seguir-cuadro', mas: 'cerrar-mas', nueva: 'cancelar-nueva', modelos: 'cerrar-modelos', resultado: 'cerrar-resultado', pelicula: 'cerrar-pelicula', clases: 'cerrar-clases', intro: 'empezar' };
+    var CLOSERS = { 'sin-pintar': 'pintar-yo', 'cambiar-cuadro': 'seguir-cuadro', mas: 'cerrar-mas', nueva: 'cancelar-nueva', modelos: 'cerrar-modelos', resultado: 'cerrar-resultado', pelicula: 'cerrar-pelicula', clases: 'cerrar-clases', intro: 'empezar' };
     function closeAll() { document.querySelectorAll('.modal').forEach(function (m) { if (!m.hidden) { if (m.id === 'intro') welcomeOff(); close(m.id); } }); }
     document.addEventListener('keydown', function (e) {
         var m = document.querySelector('.modal:not([hidden])'), k = e.key.toLowerCase(), cmd = e.ctrlKey || e.metaKey;
         if (k === 'escape') {
             if (m) { if (m.id === 'firma') close('firma'); else if (CLOSERS[m.id]) $(CLOSERS[m.id]).click(); }
             else if (forge) $('forja-volver').click();
+            else if (clase.classList.contains('viendo')) stopPreview();
             else if (taller.film) taller.stopFilm();
             else if (taller.picking) picking(false);
             else taller.zoomReset();
             return;
         }
+        if (clase.classList.contains('viendo')) { if (cmd && ['s','z','y'].includes(k)) e.preventDefault(); return; }
         if (m || forge || taller.film || taller.painting || e.altKey) return;
         if (cmd && k === 'z') { e.preventDefault(); if (e.shiftKey) taller.redo(); else taller.undo(); return; }
         if (cmd && k === 'y') { e.preventDefault(); taller.redo(); return; }
         if (cmd && k === 's') { e.preventDefault(); $('guardar').click(); return; }
         if (cmd) return;
+        if (lesson && ['1', '2', '3'].includes(k)) saveSoon();
         if (k === '1' || k === '2' || k === '3') showTool(['oleo', 'pastel', 'difuminar'][k - 1]);
         else if (k === '[' || k === ']') setRange(rTam, +rTam.value + (k === ']' ? 4 : -4));
         else if (k === 'i') picking(!taller.picking);
@@ -6361,6 +6728,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
     $('intro-clases').addEventListener('click', function () { welcomeOff(); open('clases'); });
     var wanted = new URLSearchParams(location.search).get('lesson') || new URLSearchParams(location.search).get('clase');
     var direct = LESSONS.filter(function (L) { return L.id === wanted; })[0];
+    var resumed = restoreStep(previousLesson);
     if (direct) {
         // Consume a deep link once so a normal refresh can reopen saved work.
         try {
@@ -6369,13 +6737,13 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
             route.searchParams.delete('clase');
             history.replaceState(history.state, '', route.href);
         } catch (ignore) { /* A sandboxed preview can still run a lesson. */ }
-        if (returning) {
+        if (returning || (resumed && lesson.L.id !== direct.id)) {
             $('seguir-cuadro').onclick = function () { close('cambiar-cuadro'); };
             $('iniciar-clase').onclick = function () { startLesson(direct); };
             open('cambiar-cuadro');
         } else startLesson(direct);
-    } else if (returning) {
-        toast(t('Tu cuadro, donde lo dejaste'));
+    } else if (returning || resumed) {
+        if (!resumed) toast(t('Tu cuadro, donde lo dejaste'));
     } else if (WORK) {
         // sin bienvenida ni consigna: la escultura y la tela
         taller.setGround('obra');

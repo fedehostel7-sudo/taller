@@ -1,4 +1,3 @@
-<noscript><p style="color:#EFEAE0;font:16px/1.6 Georgia,serif;padding:24px">Taller needs JavaScript to paint. · El Taller necesita JavaScript para pintar.</p></noscript>
 <svg class="defs" aria-hidden="true" focusable="false"><defs>
   <radialGradient id="dabLuz" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></radialGradient>
 </defs></svg>
@@ -63,7 +62,7 @@
 <div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="h-intro" hidden><div class="card">
   <div class="eyebrow">Óleo y pastel en el navegador</div>
   <h2 id="h-intro">Taller de pintura</h2>
-  <p><b>Óleo con cuerpo y pastel seco.</b> El pincel tiene cerdas y los colores se mezclan húmedos sobre el lino, como en la paleta. Pintá con el dedo, el lápiz o el mouse; lo que pintes, te lo llevás.</p>
+  <p><b>Óleo con cuerpo y pastel seco.</b> Pintá con el dedo o el mouse. Después tocá «Al hierro» para ver cómo tu pincelada toma el óxido y el brillo de una escultura.</p>
   <button class="btn" id="empezar">Empezar a pintar</button>
   <button class="btn ghost" id="intro-clases">Aprender con una clase</button>
 </div></div>
@@ -148,8 +147,23 @@
 <div class="modal" id="sinsoporte" role="dialog" aria-modal="true" aria-labelledby="h-sinsoporte" hidden><div class="card">
   <div class="eyebrow">Taller</div>
   <h2 id="h-sinsoporte">Este navegador no puede mover la pintura</h2>
-  <p>El taller necesita gráficos de punto flotante (WebGL). Probá con Safari o Chrome actualizados, en el teléfono o en la computadora.</p>
+  <p>El óleo y el pastel necesitan WebGL. Podés probar otro navegador para usarlos.</p>
+  <button class="btn" id="open2d" hidden>Pintar con tinta</button>
   <a class="btn" id="trazo-alternativo" hidden>Seguir en Aula con trazo simple</a>
 </div></div>
 
 <div class="toast" id="toast" role="status"></div>
+<div id="sin-pintar" class="modal" role="dialog" aria-modal="true" aria-labelledby="sin-pintar-t" hidden><div class="card">
+  <h2 id="sin-pintar-t">Este paso está en blanco</h2>
+  <p>Podés seguir sin pintar o sumar las pinceladas del ejemplo a tu cuadro.</p>
+  <button class="btn" id="pintar-yo">Volver a pintar</button>
+  <button class="btn ghost" id="omitir-ejemplo">Seguir sin pintar</button>
+  <button class="btn ghost" id="sumar-ejemplo">Sumar el ejemplo</button>
+</div></div>
+<section id="flat" hidden aria-labelledby="flat-title">
+  <h2 id="flat-title">Tinta sobre papel</h2>
+  <p id="flat-help">Dibujá con el dedo o el mouse. Con teclado usá las flechas y Espacio. Guardá el PNG antes de cerrar.</p>
+  <div class="sheet"><canvas id="paper2d" width="1200" height="800" tabindex="0" aria-label="Tinta sobre papel" aria-describedby="flat-help"></canvas><i id="cursor2d" hidden></i></div>
+  <div class="tools2d"><label>Color de tinta<input type="color" id="ink2d" value="#963e27"></label><label>Ancho del trazo<input type="range" min="2" max="100" value="24" id="width2d"></label></div>
+  <div class="tools2d"><button id="undo2d">Deshacer</button><button id="redo2d">Rehacer</button><button id="png2d">Descargar PNG</button></div>
+</section>

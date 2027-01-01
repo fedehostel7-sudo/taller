@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.3.2
+
+- On a device without WebGL the standalone file offers a 2D ink pad. Lessons ask before adding example paint. The tool panel stays clear of the canvas on short landscape screens.
+- The canvas is presented again after loading and autosave so it stays visible before the first touch on WebKit.
+- Signatures follow their own painting, including on undo and redo. Older canvases need to be signed again.
+- Restoring the previous painting cancels pending reads so they cannot overwrite the restored canvas.
+- A lesson demonstration can be stopped until the example disappears. It can no longer replace the next painting.
+- A single tap of oil leaves paint even between frames. This includes the keyboard.
+- The saved canvas carries the lesson, step, pigment and tool settings. A lesson can resume after a reload.
+- Small screens open the first instruction and let you fold it. A localized loading screen hides inactive tools.
+- Direct links from each README open in its language.
+
 ## 2.3.1
 
 - **Into iron without stains.** The thin rim of an oil stroke was taken for white pastel and turned into black and white patches. White pastel is now looked for only where a white pastel went, so a white touch does not bring the patches back.

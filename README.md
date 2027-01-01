@@ -4,7 +4,7 @@
 
 **An oil and pastel studio that opens in the browser. Free, for anyone.**
 
-[**Paint now**](https://fedehostel7-sudo.github.io/pleamar/taller.html) · [Español](README.es.md) · [Put it on your site](#put-it-on-your-own-site) · [Montepilatus](#where-it-comes-from)
+[**Paint now**](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=en) · [Español](README.es.md) · [Put it on your site](#put-it-on-your-own-site) · [Montepilatus](#where-it-comes-from)
 
 ![Painting a sunset over the sea in Taller](docs/demo.gif)
 
@@ -14,20 +14,20 @@ Open the page on a phone or a computer and paint: no account, no install, and yo
 
 It was made by a sculptor, Federico Rodríguez Páez, for people who have never held a brush and for those who teach them. A school, a library or a museum can put it on its own site with one file. It has been online since October 2026.
 
-This page describes version 2.3.1, the one that opens in the links here. The studio at federicorodriguezpaez.com is updated separately and may be a version behind; its version is in the Menu since 2.3.1.
+This page describes version 2.3.2, the one that opens in the links here. The studio at federicorodriguezpaez.com is updated separately and may be a version behind. The Menu has shown the version since 2.3.1.
 
 ## What it does
 
-- **Five lessons**, from mixing a green to a sunset. An invisible hand shows each stroke on your canvas, then hands it over to you.
+- **Five lessons**, from mixing a green to a sunset. The demonstration disappears when it ends. If you advance without painting, you can skip the step or explicitly add the sample strokes.
 - **The film of your painting:** every stroke is remembered, so the picture paints itself again and you keep the video.
 - **Oil** with a simulated bristle brush: load, flow and size.
 - **Dry pastel** that catches on the grain of the paper.
 - **Smudging** for both.
 - **13 colours**, 12 of them with their Colour Index code, the one printed on the tube, plus any colour of your own.
 - **Linen or paper**, at least six steps of undo and up to twenty, pencil pressure, two-finger zoom and an eyedropper.
-- **The canvas waits for you:** close the page, come back, and the painting is where you left it, relief included. The one before it can be brought back from the menu, and if the browser cannot keep your work, the page tells you.
+- **Pick up where you left off.** When the browser can save the canvas, it also keeps the active lesson, step, pigment and tool settings. Reopen this page in the same browser. The previous painting is available from the menu. Download a PNG if you see a storage warning.
 - **Paint from a photo**, beside the canvas or faintly over it, to trace. The photo stays on your device.
-- **Sign your work** with a finger or by typing your name. The signature stays in the picture and in the film.
+- **Sign your work** with a finger or by typing your name. Each canvas keeps its own signature for the picture and the film. Paintings saved before 2.3.2 open unsigned. Sign them again before exporting.
 - **Saves a PNG** 2400 pixels on its long side, about 20 cm in print, to Photos on a phone and to Downloads on a computer.
 - **English, Spanish and Portuguese**, chosen from the browser or from the menu.
 - **Without a mouse:** Tab to the canvas, move the brush with the arrow keys, more slowly with Shift, and press Space to put it down and to lift it. Esc lets go. Undo is Ctrl+Z and save is Ctrl+S, or ⌘ on a Mac.
@@ -49,16 +49,16 @@ Send a link and the class starts there, on a fresh canvas:
 | Against the light | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=contraluz&lang=en> |
 | Three greens | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=verdes&lang=en> |
 | Afternoon sea | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=mar&lang=en> |
-| A pear in pastel | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=pera&lang=en> |
+| Pear against the light | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=pera&lang=en> |
 | Iron grass | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=varillas&lang=en> |
 
-Copy the link from this table and not from the browser: once the lesson starts, the address no longer carries it. For another language change the end to `lang=es` or `lang=pt`; the links in Spanish are in the [Spanish page](README.es.md#para-quien-enseña). A lesson is a short list of strokes in [`src/lessons.js`](src/lessons.js): you can write your own, or [propose one](https://github.com/fedehostel7-sudo/taller/issues/new?template=lesson.yml) without touching code.
+To share a lesson, copy a link from the table. The browser removes the lesson from the address when it starts. You can also use `lang=es` or `lang=pt`. On a short screen, tap **Read step** to close or reopen the instruction.
 
 ## Put it on your own site
 
-It needs WebGL, which most phones and computers have. Where there is none, oil and pastel cannot run and the page says so. That is why there are two ways to install it.
+Oil and pastel require WebGL. Both installations offer another way to draw if WebGL is unavailable.
 
-**One file.** Everything fits in about 370 KB with no external requests. Without WebGL, the person has no way to paint.
+**One file.** The standalone HTML needs no external requests. Without WebGL, choose **Paint with ink** for a flat brush, colour, width, undo, redo and a 1200 × 800 PNG. Use a pointer or the arrow keys and Space. This mode starts with a blank sheet each time. Download before closing.
 
 1. Download [`docs/index.html`](docs/index.html).
 2. Upload it to your site, or open it from a folder with no connection.
@@ -124,12 +124,13 @@ The [Pleamar classroom](https://github.com/fedehostel7-sudo/pleamar) works this 
 | `src/engine/`, `src/shaders.js` | The fluid paint and bristle engine |
 | `src/taller.js` | Pastel, smudging, linen and paper, pigments, pressure, zoom, undo, recording and replay, saving |
 | `src/lessons.js` | The five lessons |
+| `src/flat.js` | The standalone ink pad with keyboard and pointer input |
 | `src/app.js`, `src/i18n.js` | The interface and its languages |
 | `tools/build.mjs` | Joins it all into one page |
 
 The film works because the paint is simulated in fixed steps: replaying the same pointer positions gives back practically the same painting. The canvas is saved as two ordinary images, high byte and low byte, because many phones cannot read floating point textures back.
 
-It needs WebGL with floating point or half-float textures. When a browser has neither, the page says so.
+The oil and pastel engine needs WebGL with floating point or half-float textures. If neither is available, the standalone file offers ink on a 2D canvas. The edition bundled with Pleamar links to the simple brush in the classroom.
 
 ## Where it comes from
 
