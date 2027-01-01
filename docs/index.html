@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Taller · Federico Rodríguez Páez">
+<meta property="og:description" content="Pintá al óleo con el dedo y volvé hierro la pincelada. O grabá la placa y mové la luz.">
+<meta property="og:url" content="https://fedehostel7-sudo.github.io/pleamar/taller.html">
+<meta property="og:image" content="https://fedehostel7-sudo.github.io/pleamar/docs/taller-social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Una misma pincelada pasa de pintura a hierro oxidado.">
+<meta name="twitter:card" content="summary_large_image">
 <title>Taller: oil and pastel in the browser</title>
-<meta name="description" content="A free painting studio that runs in the browser: wet oil that mixes like pigment, dry pastel on paper grain, smudging, pencil pressure.">
+<meta name="description" content="A free painting studio that runs in the browser: wet oil that mixes like pigment, dry pastel on paper grain, smudging, pencil pressure, and an iron plate to engrave.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0a09'/%3E%3Cpath d='M7 21C6 12 14 6 22 9c6 3 4 13-3 15-6 1-11 1-12-3z' fill='%23c6a24a'/%3E%3C/svg%3E">
 <style>
 /* Un taller de noche: pared oscura, una luz de galería sobre la tela. Negro y oro del sitio.
@@ -333,6 +342,125 @@ body:has(#clase.viendo) :is(.top,.dock){opacity:.45}
  #clase .in{background:#14120f}
  #clase .bt button.oro{border-color:var(--line)}
 }
+
+#rememberRow{display:flex;align-items:center;gap:9px;font-size:14px;min-height:44px;cursor:pointer;line-height:1.35}
+#rememberRow[hidden],#splitRow[hidden]{display:none}
+#rememberRow input{flex:none;width:20px;height:20px;accent-color:var(--gold)}
+#nameNote{font-size:13px}
+#forja{width:min(520px,96vw);justify-content:center;align-items:center;bottom:max(10px,calc(var(--dockH,200px) / 2 - 54px));flex-wrap:wrap;gap:5px}
+#forja button{height:auto;min-height:44px;padding:8px clamp(8px,2vw,16px);font-size:clamp(14px,3.8vw,17px);white-space:normal}
+#splitToggle[aria-pressed=true]{border-color:var(--gold);color:var(--gold2)}
+#splitRow{display:flex;align-items:center;gap:12px;flex:0 0 96%;font:italic 16px var(--display);padding:2px 10px;color:var(--fg);background:var(--solid)}
+#cut{height:44px;min-width:40px;flex:1}
+#cut::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,#efe6d3,#ae623c)}
+#cut::-webkit-slider-thumb{width:23px;height:23px;margin-top:-10px;border:2px solid var(--gold2)}
+@media (orientation:landscape) and (max-height:650px){
+ #forja{bottom:6px;max-width:95vw;padding:3px;background:var(--solid)}
+ #forja button{font-size:14px;padding:6px 8px}
+ #splitRow{font-size:14px;min-width:184px;flex:1 1 190px;gap:6px}
+}
+@media(max-height:680px){ #firma .card{padding:12px;gap:6px} #firma .pad{height:92px} }
+
+#metal{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;margin:0;
+ color:#f3e9db;background:radial-gradient(ellipse at 44% 40%,#372a22 0%,#1d1713 44%,#0f0c0b 80%);
+ padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));font:normal 14px var(--body)}
+#metal[open]{display:grid;grid-template-rows:auto auto minmax(165px,1fr) auto auto auto;gap:clamp(4px,1.3vh,13px);justify-items:center}
+#metal::backdrop,#ironAsk::backdrop{background:#070605be}
+#metal header,#metal footer,.ironTools,.ironNote{display:flex;align-items:center;justify-content:space-between;width:min(100%,960px);gap:8px}
+#metal h1{font:400 clamp(22px,3.2vw,37px)/1 var(--display);margin:0;letter-spacing:-.04em}
+#metal h1 i{margin-inline:.15em;color:#b5895e;font-style:normal;font-size:.81em}
+#metal h1 em{font-weight:400;color:#edc79d}
+#metal button{background:#211b17;border:1px solid #645043;min-height:44px;padding:0 18px;border-radius:4px;font-size:14px;white-space:nowrap}
+#metal button:disabled{opacity:.48;cursor:default}
+#metal :focus-visible{outline:2px solid #ffd899;outline-offset:3px}
+#metal #ironExit{font-size:13px;border:0;border-bottom:1px solid #816346;border-radius:0;background:none;padding-inline:3px;color:#ffd7a7}
+#metal p{margin:0}
+.ironGuide{text-align:center;color:#eddbc4;font-size:clamp(14px,1.35vw,18px);text-wrap:balance}
+.ironArea{width:min(100%,1040px);min-width:0;min-height:0;display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#ironMount{position:relative;box-shadow:0 1px 0 #dfa77999 inset,0 4px 0 #100a05,0 17px 29px #0009,0 0 0 1px #9b745a4a}
+#ironPlate,#ironCursor{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
+#ironCursor{pointer-events:none}
+.ironNote{color:#e6c7a1;font-size:12px;min-height:23px;justify-content:center;text-align:center}
+#ironKeys{display:none}
+#metal:not(.hand):has(#ironPlate:focus-visible) .ironNote{flex-wrap:wrap;gap:0 10px}
+#ironPlate:focus-visible{outline-offset:4px}
+#metal:not(.hand):has(#ironPlate:focus-visible) #ironKeys{display:block;color:#fff}
+.ironTools,#metal footer{width:min(100%,690px)}
+.ironTools{gap:6%}
+.ironTools label{display:flex;flex:1 1 0%;min-width:0;align-items:center;gap:10px;color:#eedfc8}
+.ironTools input{min-width:0;width:100%;height:44px;margin:0;accent-color:#efc082;cursor:pointer;touch-action:pan-y}
+#ironAngle{min-width:3.3em;font-variant-numeric:tabular-nums}
+#metal #ironSave,#metal #ironYes{background:#f1c98f;color:#221811;border-color:#f7d5a5;font-weight:600}
+#metal #ironSave{margin-left:auto}
+#metal button:hover:enabled{border-color:#ffdaab;filter:brightness(1.12)}
+#ironAsk{border:1px solid #906748;background:#1a1510;color:#f3e9db;padding:22px;width:min(94%,386px);text-align:center}
+#ironAsk p{font:24px/1.17 var(--display);margin-bottom:25px}
+#ironAsk button{margin:3px}
+#intro-metal[hidden],#no-metal[hidden]{display:none}
+@media(max-width:540px){
+ #metal button,#metal #ironExit{font-size:12px;padding-inline:8px}
+ #metal footer{gap:4px}
+ .ironTools{gap:10px}
+ .ironTools label{font-size:13px;gap:6px}
+ #ironAngle{min-width:2.7em}
+ .ironNote{min-height:32px;text-wrap:balance}
+ #metal[open]{grid-template-rows:auto minmax(min-content,1fr) auto minmax(min-content,1fr) auto auto}
+ .ironArea{height:min(calc((100vw - 28px)*2/3),max(140px,calc(100dvh - 292px)));align-self:center}
+ .ironGuide{align-self:end;margin-bottom:10px!important}
+ .ironNote{align-self:start}
+}
+@media(max-width:399px){
+ #metal button{font-size:11.5px;padding-inline:6px}
+ #metal footer{display:grid;grid-template-columns:1fr 1fr}
+ #metal #ironSave{margin-left:0}
+}
+@media(max-height:480px) and (min-width:541px){
+ #metal[open]{width:100%;grid-template-columns:minmax(0,1fr) min(34vw,280px);grid-template-rows:auto auto minmax(min-content,1fr) auto auto;column-gap:17px}
+ #metal header{grid-column:1/-1;grid-row:1}
+ .ironArea{grid-column:1;grid-row:2/6}
+ .ironGuide,.ironNote,.ironTools,#metal footer{grid-column:2}
+ .ironNote{grid-row:3;align-self:start;font-size:11px}
+ .ironGuide{grid-row:2;font-size:13px}
+ .ironTools{grid-row:4;align-self:end;display:block}
+ .ironTools label{font-size:12px}
+ .ironTools input{height:32px}
+ #metal footer{grid-row:5;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ #metal button{font-size:12px;padding-inline:4px;min-height:36px}
+ #metal #ironSave{margin-left:0}
+}
+
+@media (max-height:359px) and (min-width:541px),(max-height:540px) and (max-width:540px){
+ #metal[open]{padding-block:6px;row-gap:3px}
+ #metal:not(.hand):has(#ironPlate:focus-visible) .ironGuide{display:none}
+ #metal:not(.hand):has(#ironPlate:focus-visible) #ironKeys{font-size:11px;line-height:1.25}
+ #metal:not(.hand):has(#ironPlate:focus-visible) .ironNote{font-size:11px;line-height:1.3}
+}
+@media(max-height:359px) and (min-width:541px){
+ #metal:not(.hand):has(#ironPlate:focus-visible) .ironNote{grid-row:2/4;align-self:center}
+ #metal[open]{grid-template-columns:minmax(0,1fr) min(38vw,290px)}
+ #metal footer button{min-height:34px}
+}
+@media(max-height:540px) and (max-width:540px){
+ #metal:not(.hand):has(#ironPlate:focus-visible) .ironArea{grid-row:3}
+ #metal:not(.hand):has(#ironPlate:focus-visible) .ironNote{grid-row:4}
+ #metal:not(.hand):has(#ironPlate:focus-visible) .ironTools{grid-row:5}
+ #metal:not(.hand):has(#ironPlate:focus-visible) footer{grid-row:6}
+}
+
+#metal #ironFile{margin-left:auto}
+#ironFiles{max-width:min(365px,94vw);max-height:96dvh;border:1px solid #b8946d;background:#211a14;padding:22px;color:#f8edde}
+#ironFiles h2{font:28px/1 var(--display);margin:0 0 14px}
+#ironFiles p{font-size:14px;line-height:1.45;overflow-wrap:anywhere;margin:7px 0 11px}
+#ironFiles button{width:100%;margin:4px 0;min-height:44px}
+#ironFiles::backdrop{background:#090706c9}
+#ironError{color:#ffd399}
+@media(max-width:390px){
+ #metal header{gap:4px}
+ #metal #ironExit,#metal #ironFile{font-size:11.5px;padding-inline:4px}
+ #metal h1{font-size:19px}
+}
+#ironTitle:focus{outline:none}
+#metal.hand #ironPlate:focus-visible{outline:none}
 </style>
 </head>
 <body>
@@ -419,7 +547,8 @@ window.TALLER_CONFIG = window.TALLER_CONFIG || {
 <div id="flota"><img alt="Modelo"><button class="x" id="cerrar-flota" aria-label="Quitar el modelo"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
 
 <button id="lupa" aria-label="Ver la tela entera" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="lupa-z"></span></button>
-<div id="forja" role="group" aria-label="Al hierro" hidden><button id="forja-volver">Volver a la pintura</button><button id="forja-guardar" class="oro">Guardar</button></div>
+<div id="forja" role="group" aria-label="Al hierro" hidden><button id="forja-volver">Volver a la pintura</button><button id="splitToggle" aria-pressed="false" aria-controls="splitRow">Corte</button><button id="forja-guardar" class="oro">Guardar</button>
+  <label id="splitRow" hidden><span>Pintura</span><input id="cut" aria-label="Mover el corte entre pintura y hierro" type="range" min="0" max="100" value="50"><span>Hierro</span></label></div>
 <div id="cine" role="status" hidden><span>Así la pintaste</span><button id="parar">Parar</button></div>
 
 <section class="dock" aria-label="Herramientas"><div class="in">
@@ -451,14 +580,16 @@ window.TALLER_CONFIG = window.TALLER_CONFIG || {
 <div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="h-intro" hidden><div class="card">
   <div class="eyebrow">Óleo y pastel en el navegador</div>
   <h2 id="h-intro">Taller de pintura</h2>
-  <p><b>Óleo con cuerpo y pastel seco.</b> Pintá con el dedo o el mouse. Después tocá «Al hierro» para ver cómo tu pincelada toma el óxido y el brillo de una escultura.</p>
+  <p><b>Óleo con cuerpo y pastel seco.</b> Pintá con el dedo o el mouse. «Al hierro» vuelve la pincelada óxido y brillo, y con «Corte» elegís hasta dónde llega.</p>
   <button class="btn" id="empezar">Empezar a pintar</button>
+  <button class="btn ghost" id="intro-metal">Grabar el hierro</button>
   <button class="btn ghost" id="intro-clases">Aprender con una clase</button>
 </div></div>
 
 <div class="modal" id="mas" role="dialog" aria-modal="true" aria-labelledby="h-mas" hidden><div class="card">
   <h2 id="h-mas">Menú</h2>
   <div class="lista">
+    <button id="menu-metal"><b>Grabar el hierro</b><span>Hacé un surco y mové la luz.</span></button>
     <button id="abrir-nueva"><b>Tela nueva</b><span>Lino para óleo o papel para pastel.</span></button>
     <button id="volver-anterior" hidden><b>El cuadro anterior</b><span>El que estaba antes de la tela nueva. El de ahora queda guardado en su lugar.</span></button>
     <button id="abrir-modelo"><b>Pintar a partir de una foto</b><span>Una tuya o una de las que hay.</span></button>
@@ -468,15 +599,17 @@ window.TALLER_CONFIG = window.TALLER_CONFIG || {
   <p class="small" id="estado-guardado" role="status">El navegador puede recordar tu cuadro si permite guardar datos. Descargá un PNG antes de cerrar. Tus fotos y pinturas no se suben.</p>
   <p class="small teclas">Teclado: 1, 2 y 3 cambian el material; [ y ] el tamaño; I el gotero; 0 muestra la tela entera. La rueda acerca.</p>
   <p class="small teclas">Con el teclado: las flechas mueven el pincel, con Mayús más despacio; Espacio lo apoya y lo levanta; Esc lo suelta.</p>
-  <p class="small">Motor de óleo: Fluid Paint, de David Li (licencia MIT). <span id="version">Taller 2.3.2</span></p>
+  <p class="small">Motor de óleo: Fluid Paint, de David Li (licencia MIT). <span id="version">Taller 2.5.0</span></p>
   <button class="btn ghost" id="cerrar-mas">Seguir pintando</button>
 </div></div>
 
-<div class="modal" id="firma" role="dialog" aria-modal="true" aria-labelledby="h-firma" hidden><div class="card">
+<div class="modal" id="firma" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="h-firma" hidden><div class="card">
   <div class="eyebrow">Tu firma</div>
-  <h2 id="h-firma">Firmá tu obra</h2>
+  <h2 id="h-firma" tabindex="-1">Firmá tu obra</h2>
   <div class="pad"><canvas id="firma-pad" aria-label="Firmá acá con el dedo"></canvas><span id="firma-hint">Firmá acá con el dedo</span><button id="firma-borrar">Borrar</button></div>
-  <label class="nombre"><span>O escribila</span><input id="autor" type="text" maxlength="40" autocomplete="name" placeholder="Tu nombre"></label>
+  <label class="nombre"><span>O escribila</span><input id="autor" type="text" maxlength="40" autocomplete="off" spellcheck="false" autocorrect="off" placeholder="Tu nombre"></label>
+  <label id="rememberRow"><input type="checkbox" id="rememberName" autocomplete="off"><span>Recordar mi nombre en este aparato personal</span></label>
+  <p role="status" id="nameNote" hidden></p>
   <div class="tintas" role="group" aria-label="Color de la firma"><button data-tinta="#14110f" aria-label="Negro"></button><button data-tinta="#f4efe4" aria-label="Blanco"></button><button data-tinta="#b3231d" aria-label="Rojo"></button><button data-tinta="#c4a24a" aria-label="Oro"></button>
     <button class="lado" id="firma-lado"><span id="firma-lado-t">A la derecha</span></button></div>
   <button class="btn" id="firma-ok">Firmar</button>
@@ -537,6 +670,7 @@ window.TALLER_CONFIG = window.TALLER_CONFIG || {
   <div class="eyebrow">Taller</div>
   <h2 id="h-sinsoporte">Este navegador no puede mover la pintura</h2>
   <p>El óleo y el pastel necesitan WebGL. Podés probar otro navegador para usarlos.</p>
+  <button class="btn" id="no-metal">Grabar el hierro</button>
   <button class="btn" id="open2d" hidden>Pintar con tinta</button>
   <a class="btn" id="trazo-alternativo" hidden>Seguir en Aula con trazo simple</a>
 </div></div>
@@ -552,6 +686,10 @@ window.TALLER_CONFIG = window.TALLER_CONFIG || {
 <section id="flat" hidden aria-labelledby="flat-title">
   <h2 id="flat-title">Tinta sobre papel</h2>
   <p id="flat-help">Dibujá con el dedo o el mouse. Con teclado usá las flechas y Espacio. Guardá el PNG antes de cerrar.</p>
+  <div id="flat-lesson" hidden>
+    <p id="flat-step" role="status"></p>
+    <div class="tools2d"><button id="flat-prev"></button><button id="flat-next"></button></div>
+  </div>
   <div class="sheet"><canvas id="paper2d" width="1200" height="800" tabindex="0" aria-label="Tinta sobre papel" aria-describedby="flat-help"></canvas><i id="cursor2d" hidden></i></div>
   <div class="tools2d"><label>Color de tinta<input type="color" id="ink2d" value="#963e27"></label><label>Ancho del trazo<input type="range" min="2" max="100" value="24" id="width2d"></label></div>
   <div class="tools2d"><button id="undo2d">Deshacer</button><button id="redo2d">Rehacer</button><button id="png2d">Descargar PNG</button></div>
@@ -563,7 +701,19 @@ window.TALLER_CONFIG = window.TALLER_CONFIG || {
 var TallerI18n = (function () {
     'use strict';
     var EN = {
-        "Pintá con el dedo o el mouse. Después tocá «Al hierro» para ver cómo tu pincelada toma el óxido y el brillo de una escultura.": "Paint with a finger or mouse. Then choose “Into iron” to see your brushstroke take on the rust and gleam of a sculpture.",
+        'Grabar el hierro': 'Engrave iron',
+        'Hacé un surco y mové la luz.': 'Cut a groove and move the light.',
+        "Recordar mi nombre en este aparato personal": "Remember my name on this personal device",
+        "Corte": "Split",
+        "Pintura": "Paint",
+        "Hierro": "Iron",
+        "Mover el corte entre pintura y hierro": "Move the split between paint and iron",
+        "No se pudo recordar el nombre. La firma es de esta tela.": "Cannot remember this name. The signature belongs to this canvas.",
+        "No se pudo borrar el nombre. Para compartir usá el modo de aula.": "Could not clear the name. Use classroom mode to share this device.",
+        "Aparato compartido. Descargá antes de cerrar. Recargá entre turnos.": "Shared device. Download before closing. Reload between turns.",
+        "Tu nombre se borró de las sugerencias.": "Name removed from suggestions.",
+        "Pintura a la izquierda. Hierro a la derecha.": "Paint on the left. Iron on the right.",
+        "Pintá con el dedo o el mouse. «Al hierro» vuelve la pincelada óxido y brillo, y con «Corte» elegís hasta dónde llega.": "Paint with a finger or mouse. “Into iron” turns the stroke to rust and gleam, and with “Split” you choose how far it goes.",
         "El óleo y el pastel necesitan WebGL. Podés probar otro navegador para usarlos.": "Oil and pastel need WebGL. You can try another browser to use them.",
         "Pintar con tinta": "Paint with ink",
         "Tinta sobre papel": "Ink on paper",
@@ -718,7 +868,19 @@ var TallerI18n = (function () {
         "Tres filos de blanco, finos, donde pega la luz. Después tocá «Al hierro».": "Three thin edges of white where the light hits. Then tap “Into iron”.",
     };
     var PT = {
-        "Pintá con el dedo o el mouse. Después tocá «Al hierro» para ver cómo tu pincelada toma el óxido y el brillo de una escultura.": "Pinte com o dedo ou o mouse. Depois toque em “Em ferro” para ver a pincelada assumir a ferrugem e o brilho de uma escultura.",
+        'Grabar el hierro': 'Gravar no ferro',
+        'Hacé un surco y mové la luz.': 'Faça um sulco e mova a luz.',
+        "Recordar mi nombre en este aparato personal": "Lembrar meu nome neste aparelho pessoal",
+        "Corte": "Corte",
+        "Pintura": "Pintura",
+        "Hierro": "Ferro",
+        "Mover el corte entre pintura y hierro": "Mover o corte entre pintura e ferro",
+        "No se pudo recordar el nombre. La firma es de esta tela.": "Não foi possível lembrar o nome. A assinatura é desta tela.",
+        "No se pudo borrar el nombre. Para compartir usá el modo de aula.": "Não foi possível apagar o nome. Para compartilhar, use o modo de aula.",
+        "Aparato compartido. Descargá antes de cerrar. Recargá entre turnos.": "Aparelho compartilhado. Baixe antes de fechar. Recarregue entre turnos.",
+        "Tu nombre se borró de las sugerencias.": "Nome removido das sugestões.",
+        "Pintura a la izquierda. Hierro a la derecha.": "Pintura à esquerda. Ferro à direita.",
+        "Pintá con el dedo o el mouse. «Al hierro» vuelve la pincelada óxido y brillo, y con «Corte» elegís hasta dónde llega.": "Pinte com o dedo ou o mouse. “Em ferro” dá à pincelada ferrugem e brilho, e com “Corte” você escolhe até onde vai.",
         "El óleo y el pastel necesitan WebGL. Podés probar otro navegador para usarlos.": "O óleo e o pastel exigem WebGL. Você pode tentar outro navegador para usá-los.",
         "Pintar con tinta": "Pintar com tinta",
         "Tinta sobre papel": "Tinta sobre papel",
@@ -3617,7 +3779,7 @@ var Simulator = (function () {
 }());
 </script>
 <script>
-var FRP_SHADERS = {"shaders/_noise.glsl":"// Ruido del fondo (tela de lino o papel de pastel), compartido por la pintura y el pastel. p en píxeles CSS.\nfloat frpHash (vec2 p) {\n    p = fract(p * vec2(123.34, 456.21));\n    p += dot(p, p + 45.32);\n    return fract(p.x * p.y);\n}\nfloat frpNoise (vec2 p) {\n    vec2 i = floor(p);\n    vec2 f = fract(p);\n    vec2 u = f * f * (3.0 - 2.0 * f);\n    return mix(mix(frpHash(i), frpHash(i + vec2(1.0, 0.0)), u.x),\n               mix(frpHash(i + vec2(0.0, 1.0)), frpHash(i + vec2(1.0, 1.0)), u.x), u.y);\n}\nfloat frpPaper (vec2 p) {\n    return frpNoise(p * 0.32) * 0.45 + frpNoise(p * 0.85 + 3.7) * 0.33 + frpNoise(p * 2.1 + 9.2) * 0.22;\n}\nfloat frpTela (vec2 p) {\n    vec2 g = p / 3.0;\n    vec2 cell = floor(g);\n    vec2 f = fract(g);\n    float jx = frpHash(vec2(cell.x, 7.0)) * 0.3;\n    float jy = frpHash(vec2(13.0, cell.y)) * 0.3;\n    float warp = (1.0 - pow(abs(2.0 * f.x - 1.0), 2.0)) * (0.7 + jx) * (0.5 + 0.5 * sin(3.14159 * f.y));\n    float weft = (1.0 - pow(abs(2.0 * f.y - 1.0), 2.0)) * (0.7 + jy) * (0.5 + 0.5 * sin(3.14159 * f.x));\n    float over = mod(cell.x + cell.y, 2.0);\n    return mix(warp, weft, over) * 0.8 + frpNoise(p * 0.5) * 0.2;\n}\nfloat frpGround (vec2 p, float type) {\n    return type \u003c 0.5 ? frpTela(p) : frpPaper(p);\n}\n","shaders/advect.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_velocityTexture;\nuniform sampler2D u_inputTexture;\n\nuniform float u_deltaTime;\nuniform float u_dissipation;\n\nuniform vec2 u_resolution;\n\nuniform vec2 u_min;\nuniform vec2 u_max;\n\nvoid main () {\n    //RK2\n\n    vec2 coordinates = gl_FragCoord.xy;\n    vec2 velocity = texture2D(u_velocityTexture, coordinates / u_resolution).rg * 100.0;\n\n    vec2 halfCoordinates = coordinates - velocity * 0.5 * u_deltaTime;\n    vec2 halfVelocity = texture2D(u_velocityTexture, clamp(halfCoordinates, u_min, u_max) / u_resolution).rg * 100.0;\n\n    vec2 finalCoordinates = coordinates - halfVelocity * u_deltaTime;\n\n    gl_FragColor = texture2D(u_inputTexture, clamp(finalCoordinates, u_min, u_max) / u_resolution) * u_dissipation;\n}\n","shaders/bendingconstraint.frag":"precision highp float;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture;\nuniform sampler2D u_randomsTexture;\n\nuniform float u_pointCount;\nuniform int u_pass; //0, 1 or 2, 0 means we do 0-1-2, 3-4-5, 6-7-8, 1 means we do 1-2-3, 4-5-6, 7-8-9, 2 means we do 2-3-4, 5-6-7, 8-9-10\n\nuniform float u_stiffnessVariation;\n\nfloat length2(vec3 v) {\n    return v.x * v.x + v.y * v.y + v.z * v.z;\n}\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    float index = gl_FragCoord.y;\n\n    float baseIndex = floor((index - float(u_pass)) / 3.0) * 3.0 + float(u_pass); //the base index of this a, b, c pair\n\n    index = floor(index);\n\n    if (baseIndex >= 0.0 && baseIndex \u003c u_pointCount - 2.0) {\n        float aIndex = baseIndex;\n        float bIndex = baseIndex + 1.0;\n        float cIndex = baseIndex + 2.0;\n\n        vec3 aPos = texture2D(u_positionsTexture, vec2(coordinates.x, (aIndex + 0.5) / u_pointCount)).rgb;\n        float aW = 1.0;\n        if (aIndex \u003c 0.1) aW = 0.0;\n\n        vec3 bPos = texture2D(u_positionsTexture, vec2(coordinates.x, (bIndex + 0.5) / u_pointCount)).rgb;\n        float bW = 1.0;\n\n        vec3 cPos = texture2D(u_positionsTexture, vec2(coordinates.x, (cIndex + 0.5) / u_pointCount)).rgb;\n        float cW = 1.0;\n\n        vec3 r1 = (bPos - aPos) / distance(aPos, bPos);\n        vec3 r2 = (cPos - bPos) / distance(bPos, cPos);\n\n        float constraint = dot(r1, r2) - 1.0;\n\n        float random = texture2D(u_randomsTexture, vec2(coordinates.x, 0.5 / u_pointCount)).g;\n        float stiffness = random * u_stiffnessVariation;\n\n        if (constraint > -1.0) {\n            vec3 gradA = (dot(r1, r2) * r1 - r2) / max(distance(aPos, bPos), 0.0001);\n            vec3 gradC = (-dot(r1, r2) * r2 + r1) / max(distance(bPos, cPos), 0.0001);\n            vec3 gradB = -gradA - gradC;\n\n            float s = stiffness * constraint / max(aW * length2(gradA) + bW * length2(gradB) + cW * length2(gradC), 0.0001);\n            vec3 newPosition;\n            if (index == aIndex) {\n                vec3 currentPosition = aPos;\n                newPosition = currentPosition - s * gradA * aW;\n            } else if (index == bIndex) {\n                vec3 currentPosition = bPos;\n                newPosition = currentPosition - s * gradB * bW;\n            } else if (index == cIndex) {\n                vec3 currentPosition = cPos;\n                newPosition = currentPosition - s * gradC * cW;\n            }\n\n            gl_FragColor = vec4(newPosition, 0.0);\n        } else {\n            gl_FragColor = texture2D(u_positionsTexture, coordinates).rgba;\n        }\n    } else {\n        gl_FragColor = texture2D(u_positionsTexture, coordinates).rgba;\n    }\n}\n","shaders/brush.frag":"precision highp float;\n\nuniform vec4 u_color;\n\nvoid main () {\n    gl_FragColor = u_color;\n}\n","shaders/brush.vert":"precision highp float;\n\nuniform vec2 u_canvasDimensions;\nuniform vec2 u_origin;\nuniform vec3 u_reach; // centro del pincel y hasta dónde se ven las cerdas\n\nuniform mat4 u_projectionViewMatrix;\n\nattribute vec2 a_textureCoordinates; //coordinates of this vertex into the brush texture\n\nuniform sampler2D u_positionsTexture;\n\nvoid main () {\n    vec3 position = texture2D(u_positionsTexture, a_textureCoordinates).rgb;\n    position.xy += u_origin;\n    // una cerda que quedó atrás no se dibuja como un alambre suelto\n    vec2 away = position.xy - u_reach.xy;\n    position.xy = u_reach.xy + away * min(1.0, u_reach.z / max(length(away), 0.001));\n\n    vec4 outPos = u_projectionViewMatrix * vec4(position, 1.0);\n    outPos.z = 0.0;\n\n    gl_Position = outPos;\n}\n","shaders/distanceconstraint.frag":"precision highp float;\n\nuniform int u_pass; //0 or 1, in pass 0 we do 0-1, 2-3, 4-5..., in pass 1 we do 1-2, 3-4, 5-6...\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture;\nuniform float u_pointCount;\n\nuniform float u_targetDistance;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    float index = floor(gl_FragCoord.y); //which vertex on the bristle\n\n    float myWeight = 1.0;\n    if (index \u003c 0.1) myWeight = 0.0;\n\n    vec3 myPosition = texture2D(u_positionsTexture, vec2(coordinates.x, (index + 0.5) / u_pointCount)).rgb;\n\n    float otherIndex = 0.0;\n\n    if (mod(index, 2.0) \u003c 0.01) {\n        if (u_pass == 0) {\n            otherIndex = index + 1.0;\n        } else {\n            otherIndex = index - 1.0;\n        }\n    } else {\n        if (u_pass == 0) {\n            otherIndex = index - 1.0;\n        } else {\n            otherIndex = index + 1.0;\n        }\n    }\n\n    float otherWeight = 1.0;\n    if (otherIndex \u003c 0.1) otherWeight = 0.0;\n\n    vec3 newPosition = myPosition;\n\n    if (otherIndex >= 0.0 && otherIndex \u003c u_pointCount) {\n        vec3 otherPosition = texture2D(u_positionsTexture, vec2(coordinates.x, (otherIndex + 0.5) / u_pointCount)).rgb;\n\n        float currentDistance = distance(myPosition, otherPosition);\n        vec3 towards = (otherPosition - myPosition) / max(currentDistance, 0.01);\n\n        newPosition = myPosition + (myWeight / (myWeight + otherWeight)) * (currentDistance - u_targetDistance) * towards;\n    } \n\n    gl_FragColor = vec4(newPosition, 1.0);\n\n}\n","shaders/divergence.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_velocityTexture;\n\nuniform vec2 u_resolution;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n    vec2 delta = 1.0 / u_resolution;\n\n    vec2 left = texture2D(u_velocityTexture, coordinates + vec2(-delta.x, 0.0)).rg;\n    vec2 right = texture2D(u_velocityTexture, coordinates + vec2(delta.x, 0.0)).rg;\n    vec2 bottom = texture2D(u_velocityTexture, coordinates + vec2(0.0, -delta.y)).rg;\n    vec2 top = texture2D(u_velocityTexture, coordinates + vec2(0.0, delta.y)).rg;\n\n    float divergence = ((right.x - left.x) + (top.y - bottom.y)) / 2.0;\n\n    gl_FragColor = vec4(divergence, 0.0, 0.0, 0.0);\n}\n","shaders/fullscreen.vert":"precision highp float;\n\nattribute vec2 a_position;\n\nvarying vec2 v_coordinates;\n\nvoid main () {\n    v_coordinates = a_position * 0.5 + 0.5;\n\n    gl_Position = vec4(a_position, 0.0, 1.0);\n}\n","shaders/jacobi.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_pressureTexture;\nuniform sampler2D u_divergenceTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n    vec2 delta = 1.0 / u_resolution;\n\n    float divergenceCenter = texture2D(u_divergenceTexture, coordinates).r;\n\n    float center = texture2D(u_pressureTexture, coordinates).r;\n    float left = texture2D(u_pressureTexture, coordinates + vec2(-delta.x, 0.0)).r;\n    float right = texture2D(u_pressureTexture, coordinates + vec2(delta.x, 0.0)).r;\n    float bottom = texture2D(u_pressureTexture, coordinates + vec2(0.0, -delta.y)).r;\n    float top = texture2D(u_pressureTexture, coordinates + vec2(0.0, delta.y)).r;\n\n    float newPressure = (left + right + bottom + top - divergenceCenter) / 4.0;\n\n    gl_FragColor = vec4(newPressure, 0.0, 0.0, 0.0);\n}\n","shaders/output.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_input;\n\nvoid main () {\n    gl_FragColor = texture2D(u_input, v_coordinates);\n}\n","shaders/pack.frag":"precision highp float;\n\n// Guarda la pintura en imágenes comunes: 16 bits por canal repartidos en dos (byte alto y byte bajo).\nvarying vec2 v_coordinates;\nuniform sampler2D u_input;\nuniform float u_part;\nuniform float u_heightMax;\n\nvoid main () {\n    vec4 v = clamp(texture2D(u_input, v_coordinates) / vec4(1.0, 1.0, 1.0, u_heightMax), 0.0, 1.0);\n    vec4 n = floor(v * 65535.0 + 0.5);\n    vec4 hi = floor(n / 256.0);\n    gl_FragColor = (u_part \u003c 0.5 ? hi : n - hi * 256.0) / 255.0;\n}\n","shaders/unpack.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\nuniform sampler2D u_hi;\nuniform sampler2D u_lo;\nuniform float u_heightMax;\n\nvoid main () {\n    vec4 hi = floor(texture2D(u_hi, v_coordinates) * 255.0 + 0.5);\n    vec4 lo = floor(texture2D(u_lo, v_coordinates) * 255.0 + 0.5);\n    gl_FragColor = (hi * 256.0 + lo) / 65535.0 * vec4(1.0, 1.0, 1.0, u_heightMax);\n}\n","shaders/painting.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_paintTexture;\n\nuniform vec2 u_paintingSize;\nuniform vec2 u_paintingPosition;\nuniform vec2 u_paintingResolution;\n\nuniform float u_normalScale;\nuniform vec3 u_lightDirection;\nuniform float u_roughness;\nuniform float u_F0;\nuniform float u_diffuseScale;\nuniform float u_specularScale;\n\nuniform float u_groundType;\nuniform float u_groundAmount;\nuniform float u_groundScale;\nuniform vec3 u_groundTint;\n\n// luz de galería sobre la tela (solo en pantalla; la obra guardada sale pareja)\nuniform vec4 u_spot;   // centro x, centro y, radio x, radio y, en píxeles del lienzo\n\n//NOISE//\n\nvec3 trilinearInterpolate(vec3 p, vec3 v000, vec3 v100, vec3 v010, vec3 v001, vec3 v101, vec3 v011, vec3 v110, vec3 v111) {\n    return v000 * (1.0 - p.x) * (1.0 - p.y) * (1.0 - p.z) +\n           v100 * p.x * (1.0 - p.y) * (1.0 - p.z) +\n           v010 * (1.0 - p.x) * p.y * (1.0 - p.z) +\n           v001 * (1.0 - p.x) * (1.0 - p.y) * p.z +\n           v101 * p.x * (1.0 - p.y) * p.z +\n           v011 * (1.0 - p.x) * p.y * p.z +\n           v110 * p.x * p.y * (1.0 - p.z) +\n           v111 * p.x * p.y * p.z;\n}\n\nvec3 rybToRgb (vec3 ryb) {\n    return trilinearInterpolate(ryb,\n        vec3(1.0, 1.0, 1.0),\n        vec3(1.0, 0.0, 0.0),\n        vec3(0.163, 0.373, 0.6),\n        vec3(1.0, 1.0, 0.0),\n        vec3(1.0, 0.5, 0.0),\n        vec3(0.0, 0.66, 0.2),\n        vec3(0.5, 0.0, 0.5),\n        vec3(0.09, 0.075, 0.07));\n}\n\nvec4 samplePaint (vec2 c) {\n    return texture2D(u_paintTexture, c);\n}\n\nfloat paintHeight (vec2 c) {\n    return samplePaint(c).a;\n}\n\nfloat getHeight (vec2 c) {\n    float h = paintHeight(c);\n    float g = frpGround(c * u_paintingResolution / u_groundScale, u_groundType);\n    return h + g * u_groundAmount * (1.0 - smoothstep(0.0, 0.35, h));\n}\n\nvec2 computeGradient (vec2 c) {\n    vec2 d = 1.0 / u_paintingResolution;\n    float tl = getHeight(c + vec2(-d.x, d.y));\n    float t = getHeight(c + vec2(0.0, d.y));\n    float tr = getHeight(c + vec2(d.x, d.y));\n    float l = getHeight(c + vec2(-d.x, 0.0));\n    float r = getHeight(c + vec2(d.x, 0.0));\n    float bl = getHeight(c + vec2(-d.x, -d.y));\n    float b = getHeight(c + vec2(0.0, -d.y));\n    float br = getHeight(c + vec2(d.x, -d.y));\n    return vec2(\n         tl - tr + 2.0 * l - 2.0 * r + bl - br,\n        -tl + bl - 2.0 * t + 2.0 * b - tr + br);\n}\n\nconst float PI = 3.14159265;\nfloat square (float x) { return x * x; }\nfloat saturate (float x) { return clamp(x, 0.0, 1.0); }\nfloat fresnel (float F0, float lDotH) { float f = pow(1.0 - lDotH, 5.0); return (1.0 - F0) * f + F0; }\nfloat GGX (float alpha, float nDotH) { float a2 = square(alpha); return a2 / (PI * square(square(nDotH) * (a2 - 1.0) + 1.0)); }\nfloat GGGX (float alpha, float nDotL, float nDotV) {\n    float a2 = square(alpha);\n    float gl = nDotL + sqrt(a2 + (1.0 - a2) * square(nDotL));\n    float gv = nDotV + sqrt(a2 + (1.0 - a2) * square(nDotV));\n    return 1.0 / (gl * gv);\n}\nfloat specularBRDF (vec3 l, vec3 v, vec3 n, float roughness, float F0) {\n    vec3 h = normalize(l + v);\n    float nDotH = saturate(dot(n, h));\n    float nDotL = saturate(dot(n, l));\n    float nDotV = saturate(dot(n, v));\n    float lDotH = saturate(dot(l, h));\n    return GGX(roughness, nDotH) * GGGX(roughness, nDotL, nDotV) * fresnel(F0, lDotH);\n}\n\nvoid main () {\n#ifdef SAVE\n    vec2 c = vec2(v_coordinates.x, 1.0 - v_coordinates.y);\n#else\n    vec2 c = (gl_FragCoord.xy - u_paintingPosition) / u_paintingSize;\n#endif\n    vec4 value = samplePaint(c);\n    vec2 gradient = computeGradient(c);\n    vec3 normal = normalize(vec3(gradient.x, gradient.y, u_normalScale));\n    vec3 l = normalize(u_lightDirection);\n    vec3 v = vec3(0.0, 0.0, 1.0);\n\n    float diffuse = saturate(dot(l, normal));\n    diffuse = diffuse * u_diffuseScale + (1.0 - u_diffuseScale);\n\n    // brillo de óleo solo donde hay pintura con cuerpo; la tela y el pastel quedan mate\n    float wet = smoothstep(0.02, 0.3, value.a);\n    float specular = specularBRDF(l, v, normal, u_roughness, u_F0) * wet;\n\n    vec3 color = rybToRgb(value.rgb) * u_groundTint;\n    vec3 lit = color * diffuse + specular * u_specularScale;\n#ifndef SAVE\n    vec2 sd = (gl_FragCoord.xy - u_spot.xy) / u_spot.zw;\n    lit *= mix(0.9, 1.0, exp(-dot(sd, sd) * 1.4));\n#endif\n    gl_FragColor = vec4(lit, 1.0);\n}\n","shaders/painting.vert":"precision highp float;\n\nattribute vec2 a_position;\n\nvarying vec2 v_coordinates;\n\nvoid main () {\n    v_coordinates = a_position * 0.5 + 0.5;\n\n    gl_Position = vec4(a_position, 0.0, 1.0);\n}\n","shaders/pastel.frag":"precision highp float;\n\nuniform vec2 u_p0;\nuniform vec2 u_p1;\nuniform float u_radius;\nuniform vec3 u_color;\nuniform float u_pressure;\nuniform float u_strength;\nuniform float u_groundScale;\nuniform float u_groundType;\nuniform float u_tMin;\nuniform float u_tMax;\n\nvarying vec2 v_pos;\n\n//NOISE//\n\nvoid main () {\n    vec2 ab = u_p1 - u_p0;\n    float t = dot(v_pos - u_p0, ab) / max(dot(ab, ab), 0.000001);\n    if (t \u003c u_tMin || t > u_tMax) discard; // sin tapas repetidas en las uniones: el trazo no hace cuentas\n    float d = length(v_pos - (u_p0 + ab * clamp(t, 0.0, 1.0)));\n\n    vec2 css = v_pos / u_groundScale;\n    float rough = frpNoise(css * 0.35) * 0.22 + frpNoise(css * 1.7 + 3.3) * 0.1;\n    float r = u_radius * (0.82 + rough);\n    float edge = 1.0 - smoothstep(r * 0.72, r, d);\n\n    // el pastel se agarra a los picos del grano: con poca presión solo a los más altos\n    float g = frpPaper(css);\n    float thr = 1.0 - u_pressure * 0.95;\n    float cover = smoothstep(thr - 0.22, thr + 0.18, g) * edge;\n\n    if (cover \u003c= 0.001) discard;\n    gl_FragColor = vec4(u_color, cover * u_strength);\n}\n","shaders/pastel.vert":"precision highp float;\n\nattribute vec2 a_position;\n\nuniform vec2 u_p0;\nuniform vec2 u_p1;\nuniform float u_radius;\nuniform vec2 u_resolution;\n\nvarying vec2 v_pos;\n\nvoid main () {\n    vec2 d = u_p1 - u_p0;\n    float len = length(d);\n    vec2 dir = len > 0.0001 ? d / len : vec2(1.0, 0.0);\n    vec2 tang = vec2(-dir.y, dir.x);\n    vec2 mid = (u_p0 + u_p1) * 0.5;\n    float pad = u_radius * 1.3;\n    vec2 pos = mid + a_position.x * dir * (len * 0.5 + pad) + a_position.y * tang * pad;\n    v_pos = pos;\n    gl_Position = vec4(pos / u_resolution * 2.0 - 1.0, 0.0, 1.0);\n}\n","shaders/planeconstraint.frag":"precision highp float;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec3 position = texture2D(u_positionsTexture, coordinates).rgb;\n\n    if (position.z \u003c 0.0) position.z *= 0.5;\n\n    gl_FragColor = vec4(position, 1.0);\n\n}\n","shaders/project.frag":"//advects brush positions forward in time\n\nprecision highp float;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture; \nuniform sampler2D u_velocitiesTexture;\nuniform sampler2D u_randomsTexture;\n\nuniform float u_damping;\nuniform float u_gravity;\nuniform vec2 u_shift; //Taller: positions are kept relative to the brush, which has moved\n\nuniform float u_verticesPerBristle;\n\nfloat random (float n) {\n    return fract(0.5 + n * (0.6180339887498949));\n}\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec3 position = texture2D(u_positionsTexture, coordinates).rgb;\n    vec3 velocity = texture2D(u_velocitiesTexture, coordinates).rgb;\n\n    velocity *= u_damping;\n\n    velocity += vec3(0.0, 0.0, -u_gravity);\n\n    gl_FragColor = vec4(position + velocity + vec3(u_shift, 0.0), 1.0);\n}\n","shaders/resize.frag":"precision highp float;\n\nuniform sampler2D u_paintTexture;\n\nuniform vec2 u_oldResolution;\nuniform vec2 u_offset; //in texels\n\nuniform float u_featherSize;\n\nvoid main () {\n    vec2 coordinates = (gl_FragCoord.xy - u_offset) / u_oldResolution;\n\n    vec4 value = texture2D(u_paintTexture, coordinates);\n\n    vec2 featherSize = u_featherSize / u_oldResolution;\n    float scale = smoothstep(-featherSize.x, 0.0, coordinates.x) * smoothstep(-featherSize.y, 0.0, coordinates.y)\n                  * smoothstep(1.0 + featherSize.x, 1.0, coordinates.x) * smoothstep(1.0 + featherSize.y, 1.0, coordinates.y);\n\n    gl_FragColor = value * scale;\n}\n","shaders/room.frag":"precision highp float;\n\n// La pared del taller: oscura, con una luz de galería que baja sobre la tela y la sombra de la tela colgada.\nuniform vec4 u_rect;   // izquierda, abajo, ancho, alto de la tela, en píxeles del lienzo\nuniform float u_dpr;\n\n//NOISE//\n\nfloat sdBox (vec2 p, vec2 b) {\n    vec2 d = abs(p) - b;\n    return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);\n}\n\nvoid main () {\n    vec2 frag = gl_FragCoord.xy;\n    vec2 center = u_rect.xy + u_rect.zw * 0.5;\n    float span = max(u_rect.z, u_rect.w);\n\n    vec3 wall = vec3(0.040, 0.036, 0.032);\n\n    // luz cálida que viene de arriba de la tela\n    vec2 lc = vec2(center.x, u_rect.y + u_rect.w * 0.78);\n    vec2 d = (frag - lc) / vec2(span * 0.82, span * 0.95);\n    float light = exp(-dot(d, d) * 1.5);\n    vec3 col = wall + vec3(0.085, 0.070, 0.050) * light;\n\n    // la tela proyecta sombra hacia abajo\n    float blur = 30.0 * u_dpr;\n    vec2 sc = center + vec2(0.0, -10.0 * u_dpr);\n    float sd = sdBox(frag - sc, u_rect.zw * 0.5);\n    float shade = 1.0 - smoothstep(-blur * 0.25, blur, sd);\n    col *= 1.0 - 0.72 * shade;\n\n    // grano fino para que el degradé no haga escalones\n    col += (frpHash(frag + 17.0) - 0.5) * (1.6 / 255.0);\n    gl_FragColor = vec4(col, 1.0);\n}\n","shaders/setbristles.frag":"precision highp float;\n\nuniform vec3 u_brushPosition;\nuniform float u_brushScale;\nuniform float u_bristleCount;\n\nuniform float u_bristleLength; //length of total bristle\nuniform float u_verticesPerBristle;\n\nuniform sampler2D u_randomsTexture;\nuniform vec2 u_resolution;\n\nuniform float u_jitter;\n\nconst float PHI = 1.618033988749895;\nconst float PI = 3.14159265;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec4 randoms = texture2D(u_randomsTexture, coordinates);\n\n    float bristleIndex = floor(gl_FragCoord.x); //which bristle\n    float vertexIndex = floor(gl_FragCoord.y);\n\n    //jittered sunflower distribution\n\n    float theta = (bristleIndex + (randoms.z - 0.5) * u_jitter) * 2.0 * PI / (PHI * PHI);\n    float r = sqrt(bristleIndex + (randoms.w - 0.5) * u_jitter) / sqrt(u_bristleCount);\n\n    float spacing = u_bristleLength / (u_verticesPerBristle - 1.0);\n    vec3 brushSpaceBristlePosition = vec3(r * cos(theta), r * sin(theta), -vertexIndex * spacing);\n\n    vec3 bristlePosition = u_brushPosition + brushSpaceBristlePosition * u_brushScale;\n\n    gl_FragColor = vec4(bristlePosition, 1.0);\n}\n","shaders/iron.frag":"precision highp float;\n\n// Al hierro: la tela es chapa negra; el surco, cordón de soldadura; el borde junta óxido; lo más cargado se pule hasta espejo.\n// Cada color elige su metal: el rojo se oxida, el amarillo es latón, el azul es metal azulado, el blanco se pule.\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_paintTexture;\nuniform vec2 u_paintingSize;\nuniform vec2 u_paintingPosition;\nuniform vec2 u_paintingResolution;\nuniform float u_groundScale;\nuniform float u_iron;   // cuánto avanzó, de 0 a 1\nuniform vec2 u_seed;    // cada obra se oxida distinto\nuniform vec2 u_tilt;    // la inclinación del teléfono: mueve el reflejo, no la imagen\nuniform float u_chalk;  // 1 si en la obra hay pastel blanco\nuniform sampler2D u_chalkTexture;   // por dónde pasó\n\n//NOISE//\n\nvec2 px;\n// El pastel blanco casi no deja rastro: una pizca de cuerpo, sin pigmento. El borde del óleo, donde la capa se afina, deja la misma\n// pizca, y se leía como blanco pulido: manchas blancas y negras. Solo se busca por donde pasó el pastel blanco, y nunca junto a óleo con cuerpo.\nfloat alone = 0.0;\nfloat white (vec4 v) {\n    return alone * smoothstep(0.0004, 0.0014, v.a) * (1.0 - smoothstep(0.02, 0.12, v.a)) * (1.0 - smoothstep(0.35, 0.85, max(v.r, max(v.g, v.b))));\n}\n// el pastel no tiene cuerpo: pesa por el pigmento que agarró el grano\nfloat body (vec2 c) {\n    vec4 v = texture2D(u_paintTexture, c);\n    float chalk = white(v);\n    return max(max(v.a / (v.a + 7.0), 0.70 * chalk), 0.40 * smoothstep(0.03, 0.75, max(v.r, max(v.g, v.b))) + 0.10 * v.r * v.b);\n}\nfloat around (vec2 c, float r) {\n    vec2 d = px * r;\n    return (body(c + vec2(d.x, 0.0)) + body(c - vec2(d.x, 0.0)) + body(c + vec2(0.0, d.y)) + body(c - vec2(0.0, d.y))\n          + body(c + d * 0.7) + body(c - d * 0.7) + body(c + vec2(d.x, -d.y) * 0.7) + body(c + vec2(-d.x, d.y) * 0.7)) / 8.0;\n}\nfloat fbm (vec2 p) { return frpNoise(p) * 0.5 + frpNoise(p * 2.1 + 5.3) * 0.27 + frpNoise(p * 4.3 + 1.7) * 0.15 + frpNoise(p * 9.1 + 8.2) * 0.08; }\n\n// la sala que se ve en el metal pulido: piso de madera, pared, dos ventanas y una hilera de luces\nvec3 room (vec3 r) {\n    vec2 a = r.xy / (0.45 + abs(r.z)) + u_tilt * 3.4;\n    vec3 c = mix(vec3(0.20, 0.13, 0.08), vec3(0.50, 0.47, 0.43), smoothstep(-0.32, -0.26, a.y));\n    c *= 0.75 + 0.35 * smoothstep(-0.8, 0.9, a.y);\n    float w = 2.0 - smoothstep(0.0, 0.03, abs(a.x + 0.62) - 0.2) - smoothstep(0.0, 0.03, abs(a.x - 0.5) - 0.16);\n    w *= smoothstep(-0.18, -0.13, a.y) * (1.0 - smoothstep(0.47, 0.52, a.y));\n    c = mix(c, vec3(0.80, 0.90, 1.0) * 1.25, w);\n    c += vec3(1.5, 1.25, 0.9) * exp(-60.0 * (a.y - 0.86) * (a.y - 0.86)) * (0.35 + 0.65 * step(0.5, fract(a.x * 2.4)));\n    return c;\n}\n\nvoid main () {\n#ifdef SAVE\n    vec2 c = vec2(v_coordinates.x, 1.0 - v_coordinates.y);\n#else\n    vec2 c = (gl_FragCoord.xy - u_paintingPosition) / u_paintingSize;\n#endif\n    px = 1.0 / u_paintingResolution;\n    vec2 p = c * u_paintingResolution / u_groundScale;     // píxeles CSS\n    float s = u_groundScale;\n    vec4 paint = texture2D(u_paintTexture, c);\n    float passed = u_chalk > 0.5 ? texture2D(u_chalkTexture, c).r : 0.0;\n    if (passed > 0.0) {\n        vec2 d = px * 6.0 * s;\n        alone = passed - passed * smoothstep(0.06, 0.20, max(max(texture2D(u_paintTexture, c + vec2(d.x, 0.0)).a, texture2D(u_paintTexture, c - vec2(d.x, 0.0)).a),\n                                                 max(texture2D(u_paintTexture, c + vec2(0.0, d.y)).a, texture2D(u_paintTexture, c - vec2(0.0, d.y)).a)));\n    }\n    float h = body(c), near = around(c, 2.5 * s), wide = around(c, 9.0 * s);\n    vec2 q = p + u_seed;\n    float n1 = fbm(q * 0.035), n2 = fbm(q * 0.13 + 3.0), n3 = fbm(q * 0.6 + 9.0), fine = frpNoise(q * 2.6);\n    float azul = paint.g, amarillo = paint.b;   // la pintura mezcla en rojo, azul y amarillo\n    float red = paint.r * (1.0 - 0.75 * azul), brass = amarillo * (1.0 - azul) * (1.0 - 0.6 * paint.r), blue = azul * (1.0 - 0.45 * paint.r);\n    float dark = clamp(paint.r * 0.42 + amarillo * 0.08 + azul * 0.62, 0.0, 1.0), full = smoothstep(0.20, 0.50, wide);\n\n    // el relieve, más marcado que en la pintura\n    vec2 g = vec2(body(c - vec2(px.x, 0.0) * s) - body(c + vec2(px.x, 0.0) * s), body(c - vec2(0.0, px.y) * s) - body(c + vec2(0.0, px.y) * s));\n    g += 0.6 * vec2(around(c - vec2(px.x * 3.0 * s, 0.0), 2.0 * s) - around(c + vec2(px.x * 3.0 * s, 0.0), 2.0 * s),\n                    around(c - vec2(0.0, px.y * 3.0 * s), 2.0 * s) - around(c + vec2(0.0, px.y * 3.0 * s), 2.0 * s));\n    float cover = smoothstep(0.02, 0.10, h);\n    // el cordón: escamas de soldadura encima del surco\n    float ridge = clamp((h - near) * 9.0 + 0.25, 0.0, 1.0) * cover;\n    float scales = frpNoise(vec2(p.x * 0.55, p.y * 0.16)) * 0.6 + frpNoise(p * 0.42 + 4.0) * 0.4;\n    vec3 n = normalize(vec3(g * mix(6.5, 3.6, full) + (vec2(n3, fine) - 0.5) * mix(0.10, 0.20, cover) + (scales - 0.5) * 0.3 * ridge, 1.0));\n\n    // chapa negra de laminación, con rayas\n    float scratch = smoothstep(0.80, 0.97, frpNoise(vec2(p.x * 0.05 + p.y * 0.02, p.y * 1.5 - p.x * 0.35))) * 0.5\n                  + smoothstep(0.86, 0.99, frpNoise(vec2(p.x * 1.3 + p.y * 0.9, p.y * 0.04 + 7.0))) * 0.35;\n    vec3 plate = mix(vec3(0.055, 0.060, 0.068), vec3(0.125, 0.130, 0.140), n1) + scratch * 0.13 + (fine - 0.5) * 0.02;\n\n    // metal trabajado, con los colores del calor a los lados del cordón\n    vec3 forged = mix(vec3(0.20, 0.195, 0.19), vec3(0.42, 0.41, 0.40), clamp(h * 1.1 + (scales - 0.5) * 0.35, 0.0, 1.0));\n    forged *= mix(1.55, 0.40, dark);\n    forged *= mix(vec3(1.0), vec3(1.60, 0.66, 0.46), 0.8 * red) * mix(vec3(1.0), vec3(1.42, 1.02, 0.34), 0.9 * brass) * mix(vec3(1.0), vec3(0.62, 0.90, 1.55), 0.85 * blue);\n    float heat = clamp(1.0 - abs(h - wide) * 7.0 + (n2 - 0.5) * 0.5, 0.0, 1.0) * (1.0 - ridge);\n    vec3 temper = mix(vec3(0.52, 0.37, 0.16), vec3(0.33, 0.17, 0.33), smoothstep(0.25, 0.60, heat));\n    temper = mix(temper, vec3(0.13, 0.23, 0.44), smoothstep(0.55, 0.9, heat));\n    forged = mix(forged, temper, (0.38 - 0.24 * full) * smoothstep(0.15, 0.6, heat) * smoothstep(0.15, 0.45, h));\n\n    // óxido: nace en el borde y en lo flaco, se mete en lo hondo y chorrea hacia abajo\n    float edge = clamp(wide * 1.7, 0.0, 1.0) * (1.0 - smoothstep(0.16, 0.50, h));\n    float above = max(body(c + vec2(0.0, px.y * 16.0 * s)), body(c + vec2(0.0, px.y * 34.0 * s)) * 0.7);\n    float drip = above * (1.0 - cover) * smoothstep(0.56, 0.80, frpNoise(vec2(p.x * 0.32, p.y * 0.018)));\n    float deep = clamp((near - h) * 5.0, 0.0, 1.0);\n    float rust = clamp(edge * (0.55 + n2 * 1.1) + drip * 1.1 + deep * 0.8 + smoothstep(0.66 - 0.34 * red - 0.08 * brass, 0.86 - 0.26 * red, n1 * 0.8 + n2 * 0.25 + 0.10 * (1.0 - h)) * (0.30 + 0.75 * red) * cover * (1.0 - 0.8 * blue) - 0.08 - 0.10 * (1.0 - dark) * full, 0.0, 1.0);\n    rust = smoothstep(0.22, 0.62, rust + (n3 - 0.5) * 0.5);\n    float age = clamp(n2 * 0.75 + n3 * 0.5 + h * 0.35 - 0.12, 0.0, 1.0);\n    vec3 oxide = mix(vec3(0.80, 0.37, 0.10), vec3(0.50, 0.19, 0.075), smoothstep(0.22, 0.52, age));\n    oxide = mix(oxide, vec3(0.13, 0.065, 0.045), smoothstep(0.52, 0.86, age));\n    oxide *= 0.72 + 0.55 * fine;\n\n    vec3 metal = mix(plate, forged, cover);\n    // lo más alto, pulido\n    float polish = smoothstep(0.62, 0.76, near * 0.6 + wide * 0.4 + (n1 - 0.5) * 0.12 + 0.17 * (1.0 - dark) * full) * smoothstep(0.46, 0.62, h);\n    float chalk = white(paint);\n    rust *= (1.0 - polish) * (1.0 - chalk);\n\n    vec3 l = normalize(vec3(-0.45 + u_tilt.x * 3.2, 0.85 + u_tilt.y * 3.2, 0.75)), v = vec3(0.0, 0.0, 1.0), hv = normalize(l + v);\n    float diff = max(dot(n, l), 0.0), nh = max(dot(n, hv), 0.0);\n    vec3 lit = metal * (0.34 + 1.05 * diff) + mix(vec3(0.16), vec3(0.85), cover) * pow(nh, mix(18.0, 46.0, cover)) * 0.55;\n    lit += room(reflect(-v, normalize(vec3(n.xy * 1.2, 1.0)))) * 0.10 * cover;\n    lit = mix(lit, oxide * (0.42 + 0.85 * diff), rust * 0.94);\n    vec3 mirror = room(reflect(-v, normalize(vec3(n.xy * 0.55 + (c - 0.5) * 0.7, 1.0))));\n    lit = mix(lit, mirror * mix(vec3(0.95, 0.98, 1.0), clamp(forged * 2.2, 0.0, 1.0), clamp(0.15 + dark * 1.1 + brass * 0.5, 0.0, 0.92)) + pow(nh, 160.0) * 0.8, polish);\n\n    lit = pow(max(lit, 0.0), vec3(0.86)) * 1.12;\n\n    // avanza por la obra como el calor: primero los bordes cargados, al final la tela\n    float when = clamp((1.0 - wide) * 0.50 + (n1 - 0.25) * 0.72 + n3 * 0.07, 0.0, 1.0);\n    float done = smoothstep(when - 0.035, when + 0.035, u_iron * 1.08);\n    float ember = (1.0 - abs(done * 2.0 - 1.0)) * step(0.001, u_iron);\n    gl_FragColor = vec4(lit, done);\n    gl_FragColor.rgb += vec3(1.5, 0.55, 0.12) * ember * (0.35 + 0.65 * cover);\n}\n","shaders/smudge.frag":"precision highp float;\n\n// Difuminar: arrastra el color que estaba detrás del dedo y lo funde un poco, como un difumino sobre pastel u óleo fresco.\nuniform sampler2D u_src;\nuniform vec2 u_res;\nuniform vec2 u_p0;\nuniform vec2 u_p1;\nuniform float u_radius;\nuniform float u_strength;\n\nvoid main () {\n    vec2 p = gl_FragCoord.xy;\n    vec2 ab = u_p1 - u_p0;\n    float t = clamp(dot(p - u_p0, ab) / max(dot(ab, ab), 0.000001), 0.0, 1.0);\n    float d = length(p - (u_p0 + ab * t));\n    float mask = (1.0 - smoothstep(u_radius * 0.35, u_radius, d)) * u_strength;\n    vec4 here = texture2D(u_src, p / u_res);\n    if (mask \u003c= 0.0005) {\n        gl_FragColor = here;\n        return;\n    }\n    // las hebras del difumino: unas arrastran más que otras, y así quedan surcos y no una mancha lisa\n    float len = length(ab);\n    vec2 dir = len > 0.001 ? ab / len : vec2(1.0, 0.0);\n    float side = dot(p - u_p0, vec2(-dir.y, dir.x)) / u_radius;\n    float hair = 0.5 + 0.5 * sin(side * 23.0 + sin(side * 9.0) * 2.0);\n    float thick = smoothstep(0.4, 4.0, here.a);\n    mask *= mix(1.0, 0.45 + 0.55 * hair, thick);\n    vec2 q = p - ab * mix(1.0, 0.7 + 0.6 * hair, thick);\n    float o = max(1.0, u_radius * mix(0.12, 0.035, thick));\n    vec4 b = texture2D(u_src, q / u_res) * 0.4\n           + texture2D(u_src, (q + vec2(o, 0.0)) / u_res) * 0.15\n           + texture2D(u_src, (q - vec2(o, 0.0)) / u_res) * 0.15\n           + texture2D(u_src, (q + vec2(0.0, o)) / u_res) * 0.15\n           + texture2D(u_src, (q - vec2(0.0, o)) / u_res) * 0.15;\n    // el óleo fresco lleva el color de lo que tiene más cuerpo\n    float pull = clamp(mask * mix(1.0, 0.6 + 0.8 * b.a / max(0.01, b.a + here.a), thick), 0.0, 1.0);\n    gl_FragColor = vec4(mix(here.rgb, b.rgb, pull), mix(here.a, b.a, mask));\n}\n","shaders/splat.frag":"precision highp float;\n\n#ifdef VELOCITY\nvarying vec2 v_previousVelocity;\nvarying vec2 v_velocity;\nuniform float u_velocityScale;\n#else\nuniform vec4 u_splatColor;\n#endif\n\nuniform float u_splatRadius;\n\nvarying vec2 v_previousPosition;\nvarying vec2 v_position;\n\nvarying vec2 v_quadPosition;\n\nvarying vec2 v_coordinates;\n\nfloat distanceToLine(vec2 a, vec2 b, vec2 p) {\n    float dist = distance(a, b);\n    vec2 direction = (b - a) / dist;\n\n    float projectedDistance = dot(p - a, direction);\n    projectedDistance = clamp(projectedDistance, 0.0, dist);\n\n    vec2 projectedPosition = a + projectedDistance * direction;\n\n    return distance(p, projectedPosition);\n}\n\nvec2 clampVelocity (vec2 vel) {\n    float MAX_SPEED = 2.0;\n\n    float speed = length(vel);\n\n    if (speed > MAX_SPEED) {\n        vel *= MAX_SPEED / speed;\n    }\n    \n    return vel;\n}\n\nvoid main () {\n    float splatDistance = distanceToLine(v_previousPosition, v_position, v_quadPosition);\n\n    float multiplier = max(1.0 - splatDistance / u_splatRadius, 0.0);\n\n\n#ifdef VELOCITY\n    vec2 velocity = mix(v_previousVelocity, v_velocity, v_coordinates.x * 0.5 + 0.5);\n    gl_FragColor = vec4(clampVelocity(velocity * u_velocityScale), 0.0, multiplier);\n#else\n    gl_FragColor = vec4(u_splatColor.rgb, u_splatColor.a * multiplier);\n#endif\n}\n","shaders/splat.vert":"precision highp float;\n\nattribute vec4 a_splatCoordinates; //(texCoord.x, texCoord.y, quad x (-1 or 1), quad y (-1 or 1))\n\nuniform vec2 u_paintingDimensions;\nuniform vec2 u_paintingPosition;\nuniform float u_splatRadius;\nuniform float u_zThreshold;\nuniform vec4 u_reach;   //brush x, y; how far a bristle may stray sideways or ahead; how far it may trail\nuniform vec2 u_heading; //direction of the stroke\nuniform vec4 u_origins; //where the brush is now (xy) and where it was (zw): bristle positions are relative to it\n\nuniform sampler2D u_positionsTexture;\nuniform sampler2D u_previousPositionsTexture;\n\nvarying vec2 v_coordinates; //in [-1, 1]\n\nvarying vec2 v_previousPosition;\nvarying vec2 v_position;\n\nvarying vec2 v_quadPosition;\n\n#ifdef VELOCITY\n    uniform sampler2D u_velocitiesTexture;\n    uniform sampler2D u_previousVelocitiesTexture;\n\n    varying vec2 v_velocity;\n    varying vec2 v_previousVelocity;\n#endif\n\n\n#define VERTEX_COUNT 10.0\nvec4 sampleBristle (sampler2D tex, vec2 tc) {\n    float fy = tc.y * VERTEX_COUNT - 0.5;\n    float i0 = floor(fy);\n    float f = fy - i0;\n    vec4 a = texture2D(tex, vec2(tc.x, (i0 + 0.5) / VERTEX_COUNT));\n    vec4 b = texture2D(tex, vec2(tc.x, (min(i0 + 1.0, VERTEX_COUNT - 1.0) + 0.5) / VERTEX_COUNT));\n    return mix(a, b, f);\n}\n\nvoid main () {\n    vec2 coordinates = a_splatCoordinates.zw; //in [-1, 1]\n\n    vec3 position = sampleBristle(u_positionsTexture, a_splatCoordinates.xy).rgb;\n    vec3 previousPosition = sampleBristle(u_previousPositionsTexture, a_splatCoordinates.xy).rgb;\n\n    position.xy += u_origins.xy;\n    previousPosition.xy += u_origins.zw;\n\n    vec2 stray = position.xy - u_reach.xy;\n    float along = dot(stray, u_heading);\n    if (along \u003c 0.0) stray -= u_heading * max(along, -u_reach.w);\n\n    if (position.z > u_zThreshold || length(stray) > u_reach.z) {\n        position = vec3(100000000.0, 1000000.0, 100000000.0);\n        previousPosition = vec3(100000000.0, 1000000.0, 100000000.0);\n    }\n\n    vec2 planarPosition = position.xy;\n    vec2 previousPlanarPosition = previousPosition.xy;\n\n    vec2 mid = (planarPosition + previousPlanarPosition) * 0.5;\n    \n\n    float dist = distance(previousPlanarPosition.xy, planarPosition.xy);\n    vec2 direction = (planarPosition - previousPlanarPosition) / dist;\n    vec2 tangent = vec2(-direction.y, direction.x);\n\n\n    vec2 finalPosition = mid + coordinates.x * direction * (dist * 0.5 + u_splatRadius) + coordinates.y * tangent * u_splatRadius;\n\n    //finalPosition = mid + coordinates * u_splatRadius;\n   \n\n    v_previousPosition = previousPlanarPosition;\n    v_position = planarPosition;\n    v_quadPosition = finalPosition;\n\n\n    v_coordinates = a_splatCoordinates.zw;\n\n    gl_Position = vec4(-1.0 + 2.0 * (finalPosition - u_paintingPosition) / u_paintingDimensions, 0.0, 1.0);\n    \n#ifdef VELOCITY\n    vec3 velocity = sampleBristle(u_velocitiesTexture, a_splatCoordinates.xy).rgb;\n    vec3 previousVelocity = sampleBristle(u_previousVelocitiesTexture, a_splatCoordinates.xy).rgb;\n\n    v_velocity = velocity.xy;\n    v_previousVelocity = previousVelocity.xy;\n#endif\n\n}\n","shaders/subtract.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_pressureTexture;\nuniform sampler2D u_velocityTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n    vec2 delta = 1.0 / u_resolution;\n\n    float center = texture2D(u_pressureTexture, coordinates).r;\n    float left = texture2D(u_pressureTexture, coordinates + vec2(-delta.x, 0.0)).r;\n    float right = texture2D(u_pressureTexture, coordinates + vec2(delta.x, 0.0)).r;\n    float bottom = texture2D(u_pressureTexture, coordinates + vec2(0.0, -delta.y)).r;\n    float top = texture2D(u_pressureTexture, coordinates + vec2(0.0, delta.y)).r;\n\n    //compute gradient of pressure\n    vec2 gradient = vec2(right - left, top - bottom) / 2.0;\n\n    vec2 currentVelocity = texture2D(u_velocityTexture, coordinates).rg;\n\n    vec2 newVelocity = currentVelocity - gradient;\n\n    gl_FragColor = vec4(newVelocity, 0.0, 0.0);\n}\n","shaders/updatevelocity.frag":"//updates velocity with projectedPosition - position\n\nprecision highp float;\n\nuniform vec2 u_resolution;\nuniform vec2 u_shift; //Taller: how far the origin of the positions moved\n\nuniform sampler2D u_positionsTexture; \nuniform sampler2D u_projectedPositionsTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec3 velocity = texture2D(u_projectedPositionsTexture, coordinates).rgb - texture2D(u_positionsTexture, coordinates).rgb;\n\n    velocity.xy -= u_shift;\n\n    gl_FragColor = vec4(velocity, 1.0);\n}\n"};
+var FRP_SHADERS = {"shaders/_noise.glsl":"// Ruido del fondo (tela de lino o papel de pastel), compartido por la pintura y el pastel. p en píxeles CSS.\nfloat frpHash (vec2 p) {\n    p = fract(p * vec2(123.34, 456.21));\n    p += dot(p, p + 45.32);\n    return fract(p.x * p.y);\n}\nfloat frpNoise (vec2 p) {\n    vec2 i = floor(p);\n    vec2 f = fract(p);\n    vec2 u = f * f * (3.0 - 2.0 * f);\n    return mix(mix(frpHash(i), frpHash(i + vec2(1.0, 0.0)), u.x),\n               mix(frpHash(i + vec2(0.0, 1.0)), frpHash(i + vec2(1.0, 1.0)), u.x), u.y);\n}\nfloat frpPaper (vec2 p) {\n    return frpNoise(p * 0.32) * 0.45 + frpNoise(p * 0.85 + 3.7) * 0.33 + frpNoise(p * 2.1 + 9.2) * 0.22;\n}\nfloat frpTela (vec2 p) {\n    vec2 g = p / 3.0;\n    vec2 cell = floor(g);\n    vec2 f = fract(g);\n    float jx = frpHash(vec2(cell.x, 7.0)) * 0.3;\n    float jy = frpHash(vec2(13.0, cell.y)) * 0.3;\n    float warp = (1.0 - pow(abs(2.0 * f.x - 1.0), 2.0)) * (0.7 + jx) * (0.5 + 0.5 * sin(3.14159 * f.y));\n    float weft = (1.0 - pow(abs(2.0 * f.y - 1.0), 2.0)) * (0.7 + jy) * (0.5 + 0.5 * sin(3.14159 * f.x));\n    float over = mod(cell.x + cell.y, 2.0);\n    return mix(warp, weft, over) * 0.8 + frpNoise(p * 0.5) * 0.2;\n}\nfloat frpGround (vec2 p, float type) {\n    return type \u003c 0.5 ? frpTela(p) : frpPaper(p);\n}\n","shaders/advect.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_velocityTexture;\nuniform sampler2D u_inputTexture;\n\nuniform float u_deltaTime;\nuniform float u_dissipation;\n\nuniform vec2 u_resolution;\n\nuniform vec2 u_min;\nuniform vec2 u_max;\n\nvoid main () {\n    //RK2\n\n    vec2 coordinates = gl_FragCoord.xy;\n    vec2 velocity = texture2D(u_velocityTexture, coordinates / u_resolution).rg * 100.0;\n\n    vec2 halfCoordinates = coordinates - velocity * 0.5 * u_deltaTime;\n    vec2 halfVelocity = texture2D(u_velocityTexture, clamp(halfCoordinates, u_min, u_max) / u_resolution).rg * 100.0;\n\n    vec2 finalCoordinates = coordinates - halfVelocity * u_deltaTime;\n\n    gl_FragColor = texture2D(u_inputTexture, clamp(finalCoordinates, u_min, u_max) / u_resolution) * u_dissipation;\n}\n","shaders/bendingconstraint.frag":"precision highp float;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture;\nuniform sampler2D u_randomsTexture;\n\nuniform float u_pointCount;\nuniform int u_pass; //0, 1 or 2, 0 means we do 0-1-2, 3-4-5, 6-7-8, 1 means we do 1-2-3, 4-5-6, 7-8-9, 2 means we do 2-3-4, 5-6-7, 8-9-10\n\nuniform float u_stiffnessVariation;\n\nfloat length2(vec3 v) {\n    return v.x * v.x + v.y * v.y + v.z * v.z;\n}\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    float index = gl_FragCoord.y;\n\n    float baseIndex = floor((index - float(u_pass)) / 3.0) * 3.0 + float(u_pass); //the base index of this a, b, c pair\n\n    index = floor(index);\n\n    if (baseIndex >= 0.0 && baseIndex \u003c u_pointCount - 2.0) {\n        float aIndex = baseIndex;\n        float bIndex = baseIndex + 1.0;\n        float cIndex = baseIndex + 2.0;\n\n        vec3 aPos = texture2D(u_positionsTexture, vec2(coordinates.x, (aIndex + 0.5) / u_pointCount)).rgb;\n        float aW = 1.0;\n        if (aIndex \u003c 0.1) aW = 0.0;\n\n        vec3 bPos = texture2D(u_positionsTexture, vec2(coordinates.x, (bIndex + 0.5) / u_pointCount)).rgb;\n        float bW = 1.0;\n\n        vec3 cPos = texture2D(u_positionsTexture, vec2(coordinates.x, (cIndex + 0.5) / u_pointCount)).rgb;\n        float cW = 1.0;\n\n        vec3 r1 = (bPos - aPos) / distance(aPos, bPos);\n        vec3 r2 = (cPos - bPos) / distance(bPos, cPos);\n\n        float constraint = dot(r1, r2) - 1.0;\n\n        float random = texture2D(u_randomsTexture, vec2(coordinates.x, 0.5 / u_pointCount)).g;\n        float stiffness = random * u_stiffnessVariation;\n\n        if (constraint > -1.0) {\n            vec3 gradA = (dot(r1, r2) * r1 - r2) / max(distance(aPos, bPos), 0.0001);\n            vec3 gradC = (-dot(r1, r2) * r2 + r1) / max(distance(bPos, cPos), 0.0001);\n            vec3 gradB = -gradA - gradC;\n\n            float s = stiffness * constraint / max(aW * length2(gradA) + bW * length2(gradB) + cW * length2(gradC), 0.0001);\n            vec3 newPosition;\n            if (index == aIndex) {\n                vec3 currentPosition = aPos;\n                newPosition = currentPosition - s * gradA * aW;\n            } else if (index == bIndex) {\n                vec3 currentPosition = bPos;\n                newPosition = currentPosition - s * gradB * bW;\n            } else if (index == cIndex) {\n                vec3 currentPosition = cPos;\n                newPosition = currentPosition - s * gradC * cW;\n            }\n\n            gl_FragColor = vec4(newPosition, 0.0);\n        } else {\n            gl_FragColor = texture2D(u_positionsTexture, coordinates).rgba;\n        }\n    } else {\n        gl_FragColor = texture2D(u_positionsTexture, coordinates).rgba;\n    }\n}\n","shaders/brush.frag":"precision highp float;\n\nuniform vec4 u_color;\n\nvoid main () {\n    gl_FragColor = u_color;\n}\n","shaders/brush.vert":"precision highp float;\n\nuniform vec2 u_canvasDimensions;\nuniform vec2 u_origin;\nuniform vec3 u_reach; // centro del pincel y hasta dónde se ven las cerdas\n\nuniform mat4 u_projectionViewMatrix;\n\nattribute vec2 a_textureCoordinates; //coordinates of this vertex into the brush texture\n\nuniform sampler2D u_positionsTexture;\n\nvoid main () {\n    vec3 position = texture2D(u_positionsTexture, a_textureCoordinates).rgb;\n    position.xy += u_origin;\n    // una cerda que quedó atrás no se dibuja como un alambre suelto\n    vec2 away = position.xy - u_reach.xy;\n    position.xy = u_reach.xy + away * min(1.0, u_reach.z / max(length(away), 0.001));\n\n    vec4 outPos = u_projectionViewMatrix * vec4(position, 1.0);\n    outPos.z = 0.0;\n\n    gl_Position = outPos;\n}\n","shaders/distanceconstraint.frag":"precision highp float;\n\nuniform int u_pass; //0 or 1, in pass 0 we do 0-1, 2-3, 4-5..., in pass 1 we do 1-2, 3-4, 5-6...\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture;\nuniform float u_pointCount;\n\nuniform float u_targetDistance;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    float index = floor(gl_FragCoord.y); //which vertex on the bristle\n\n    float myWeight = 1.0;\n    if (index \u003c 0.1) myWeight = 0.0;\n\n    vec3 myPosition = texture2D(u_positionsTexture, vec2(coordinates.x, (index + 0.5) / u_pointCount)).rgb;\n\n    float otherIndex = 0.0;\n\n    if (mod(index, 2.0) \u003c 0.01) {\n        if (u_pass == 0) {\n            otherIndex = index + 1.0;\n        } else {\n            otherIndex = index - 1.0;\n        }\n    } else {\n        if (u_pass == 0) {\n            otherIndex = index - 1.0;\n        } else {\n            otherIndex = index + 1.0;\n        }\n    }\n\n    float otherWeight = 1.0;\n    if (otherIndex \u003c 0.1) otherWeight = 0.0;\n\n    vec3 newPosition = myPosition;\n\n    if (otherIndex >= 0.0 && otherIndex \u003c u_pointCount) {\n        vec3 otherPosition = texture2D(u_positionsTexture, vec2(coordinates.x, (otherIndex + 0.5) / u_pointCount)).rgb;\n\n        float currentDistance = distance(myPosition, otherPosition);\n        vec3 towards = (otherPosition - myPosition) / max(currentDistance, 0.01);\n\n        newPosition = myPosition + (myWeight / (myWeight + otherWeight)) * (currentDistance - u_targetDistance) * towards;\n    } \n\n    gl_FragColor = vec4(newPosition, 1.0);\n\n}\n","shaders/divergence.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_velocityTexture;\n\nuniform vec2 u_resolution;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n    vec2 delta = 1.0 / u_resolution;\n\n    vec2 left = texture2D(u_velocityTexture, coordinates + vec2(-delta.x, 0.0)).rg;\n    vec2 right = texture2D(u_velocityTexture, coordinates + vec2(delta.x, 0.0)).rg;\n    vec2 bottom = texture2D(u_velocityTexture, coordinates + vec2(0.0, -delta.y)).rg;\n    vec2 top = texture2D(u_velocityTexture, coordinates + vec2(0.0, delta.y)).rg;\n\n    float divergence = ((right.x - left.x) + (top.y - bottom.y)) / 2.0;\n\n    gl_FragColor = vec4(divergence, 0.0, 0.0, 0.0);\n}\n","shaders/fullscreen.vert":"precision highp float;\n\nattribute vec2 a_position;\n\nvarying vec2 v_coordinates;\n\nvoid main () {\n    v_coordinates = a_position * 0.5 + 0.5;\n\n    gl_Position = vec4(a_position, 0.0, 1.0);\n}\n","shaders/jacobi.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_pressureTexture;\nuniform sampler2D u_divergenceTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n    vec2 delta = 1.0 / u_resolution;\n\n    float divergenceCenter = texture2D(u_divergenceTexture, coordinates).r;\n\n    float center = texture2D(u_pressureTexture, coordinates).r;\n    float left = texture2D(u_pressureTexture, coordinates + vec2(-delta.x, 0.0)).r;\n    float right = texture2D(u_pressureTexture, coordinates + vec2(delta.x, 0.0)).r;\n    float bottom = texture2D(u_pressureTexture, coordinates + vec2(0.0, -delta.y)).r;\n    float top = texture2D(u_pressureTexture, coordinates + vec2(0.0, delta.y)).r;\n\n    float newPressure = (left + right + bottom + top - divergenceCenter) / 4.0;\n\n    gl_FragColor = vec4(newPressure, 0.0, 0.0, 0.0);\n}\n","shaders/output.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_input;\n\nvoid main () {\n    gl_FragColor = texture2D(u_input, v_coordinates);\n}\n","shaders/pack.frag":"precision highp float;\n\n// Guarda la pintura en imágenes comunes: 16 bits por canal repartidos en dos (byte alto y byte bajo).\nvarying vec2 v_coordinates;\nuniform sampler2D u_input;\nuniform float u_part;\nuniform float u_heightMax;\n\nvoid main () {\n    vec4 v = clamp(texture2D(u_input, v_coordinates) / vec4(1.0, 1.0, 1.0, u_heightMax), 0.0, 1.0);\n    vec4 n = floor(v * 65535.0 + 0.5);\n    vec4 hi = floor(n / 256.0);\n    gl_FragColor = (u_part \u003c 0.5 ? hi : n - hi * 256.0) / 255.0;\n}\n","shaders/unpack.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\nuniform sampler2D u_hi;\nuniform sampler2D u_lo;\nuniform float u_heightMax;\n\nvoid main () {\n    vec4 hi = floor(texture2D(u_hi, v_coordinates) * 255.0 + 0.5);\n    vec4 lo = floor(texture2D(u_lo, v_coordinates) * 255.0 + 0.5);\n    gl_FragColor = (hi * 256.0 + lo) / 65535.0 * vec4(1.0, 1.0, 1.0, u_heightMax);\n}\n","shaders/painting.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_paintTexture;\n\nuniform vec2 u_paintingSize;\nuniform vec2 u_paintingPosition;\nuniform vec2 u_paintingResolution;\n\nuniform float u_normalScale;\nuniform vec3 u_lightDirection;\nuniform float u_roughness;\nuniform float u_F0;\nuniform float u_diffuseScale;\nuniform float u_specularScale;\n\nuniform float u_groundType;\nuniform float u_groundAmount;\nuniform float u_groundScale;\nuniform vec3 u_groundTint;\n\n// luz de galería sobre la tela (solo en pantalla; la obra guardada sale pareja)\nuniform vec4 u_spot;   // centro x, centro y, radio x, radio y, en píxeles del lienzo\n\n//NOISE//\n\nvec3 trilinearInterpolate(vec3 p, vec3 v000, vec3 v100, vec3 v010, vec3 v001, vec3 v101, vec3 v011, vec3 v110, vec3 v111) {\n    return v000 * (1.0 - p.x) * (1.0 - p.y) * (1.0 - p.z) +\n           v100 * p.x * (1.0 - p.y) * (1.0 - p.z) +\n           v010 * (1.0 - p.x) * p.y * (1.0 - p.z) +\n           v001 * (1.0 - p.x) * (1.0 - p.y) * p.z +\n           v101 * p.x * (1.0 - p.y) * p.z +\n           v011 * (1.0 - p.x) * p.y * p.z +\n           v110 * p.x * p.y * (1.0 - p.z) +\n           v111 * p.x * p.y * p.z;\n}\n\nvec3 rybToRgb (vec3 ryb) {\n    return trilinearInterpolate(ryb,\n        vec3(1.0, 1.0, 1.0),\n        vec3(1.0, 0.0, 0.0),\n        vec3(0.163, 0.373, 0.6),\n        vec3(1.0, 1.0, 0.0),\n        vec3(1.0, 0.5, 0.0),\n        vec3(0.0, 0.66, 0.2),\n        vec3(0.5, 0.0, 0.5),\n        vec3(0.09, 0.075, 0.07));\n}\n\nvec4 samplePaint (vec2 c) {\n    return texture2D(u_paintTexture, c);\n}\n\nfloat paintHeight (vec2 c) {\n    return samplePaint(c).a;\n}\n\nfloat getHeight (vec2 c) {\n    float h = paintHeight(c);\n    float g = frpGround(c * u_paintingResolution / u_groundScale, u_groundType);\n    return h + g * u_groundAmount * (1.0 - smoothstep(0.0, 0.35, h));\n}\n\nvec2 computeGradient (vec2 c) {\n    vec2 d = 1.0 / u_paintingResolution;\n    float tl = getHeight(c + vec2(-d.x, d.y));\n    float t = getHeight(c + vec2(0.0, d.y));\n    float tr = getHeight(c + vec2(d.x, d.y));\n    float l = getHeight(c + vec2(-d.x, 0.0));\n    float r = getHeight(c + vec2(d.x, 0.0));\n    float bl = getHeight(c + vec2(-d.x, -d.y));\n    float b = getHeight(c + vec2(0.0, -d.y));\n    float br = getHeight(c + vec2(d.x, -d.y));\n    return vec2(\n         tl - tr + 2.0 * l - 2.0 * r + bl - br,\n        -tl + bl - 2.0 * t + 2.0 * b - tr + br);\n}\n\nconst float PI = 3.14159265;\nfloat square (float x) { return x * x; }\nfloat saturate (float x) { return clamp(x, 0.0, 1.0); }\nfloat fresnel (float F0, float lDotH) { float f = pow(1.0 - lDotH, 5.0); return (1.0 - F0) * f + F0; }\nfloat GGX (float alpha, float nDotH) { float a2 = square(alpha); return a2 / (PI * square(square(nDotH) * (a2 - 1.0) + 1.0)); }\nfloat GGGX (float alpha, float nDotL, float nDotV) {\n    float a2 = square(alpha);\n    float gl = nDotL + sqrt(a2 + (1.0 - a2) * square(nDotL));\n    float gv = nDotV + sqrt(a2 + (1.0 - a2) * square(nDotV));\n    return 1.0 / (gl * gv);\n}\nfloat specularBRDF (vec3 l, vec3 v, vec3 n, float roughness, float F0) {\n    vec3 h = normalize(l + v);\n    float nDotH = saturate(dot(n, h));\n    float nDotL = saturate(dot(n, l));\n    float nDotV = saturate(dot(n, v));\n    float lDotH = saturate(dot(l, h));\n    return GGX(roughness, nDotH) * GGGX(roughness, nDotL, nDotV) * fresnel(F0, lDotH);\n}\n\nvoid main () {\n#ifdef SAVE\n    vec2 c = vec2(v_coordinates.x, 1.0 - v_coordinates.y);\n#else\n    vec2 c = (gl_FragCoord.xy - u_paintingPosition) / u_paintingSize;\n#endif\n    vec4 value = samplePaint(c);\n    vec2 gradient = computeGradient(c);\n    vec3 normal = normalize(vec3(gradient.x, gradient.y, u_normalScale));\n    vec3 l = normalize(u_lightDirection);\n    vec3 v = vec3(0.0, 0.0, 1.0);\n\n    float diffuse = saturate(dot(l, normal));\n    diffuse = diffuse * u_diffuseScale + (1.0 - u_diffuseScale);\n\n    // brillo de óleo solo donde hay pintura con cuerpo; la tela y el pastel quedan mate\n    float wet = smoothstep(0.02, 0.3, value.a);\n    float specular = specularBRDF(l, v, normal, u_roughness, u_F0) * wet;\n\n    vec3 color = rybToRgb(value.rgb) * u_groundTint;\n    vec3 lit = color * diffuse + specular * u_specularScale;\n#ifndef SAVE\n    vec2 sd = (gl_FragCoord.xy - u_spot.xy) / u_spot.zw;\n    lit *= mix(0.9, 1.0, exp(-dot(sd, sd) * 1.4));\n#endif\n    gl_FragColor = vec4(lit, 1.0);\n}\n","shaders/painting.vert":"precision highp float;\n\nattribute vec2 a_position;\n\nvarying vec2 v_coordinates;\n\nvoid main () {\n    v_coordinates = a_position * 0.5 + 0.5;\n\n    gl_Position = vec4(a_position, 0.0, 1.0);\n}\n","shaders/pastel.frag":"precision highp float;\n\nuniform vec2 u_p0;\nuniform vec2 u_p1;\nuniform float u_radius;\nuniform vec3 u_color;\nuniform float u_pressure;\nuniform float u_strength;\nuniform float u_groundScale;\nuniform float u_groundType;\nuniform float u_tMin;\nuniform float u_tMax;\n\nvarying vec2 v_pos;\n\n//NOISE//\n\nvoid main () {\n    vec2 ab = u_p1 - u_p0;\n    float t = dot(v_pos - u_p0, ab) / max(dot(ab, ab), 0.000001);\n    if (t \u003c u_tMin || t > u_tMax) discard; // sin tapas repetidas en las uniones: el trazo no hace cuentas\n    float d = length(v_pos - (u_p0 + ab * clamp(t, 0.0, 1.0)));\n\n    vec2 css = v_pos / u_groundScale;\n    float rough = frpNoise(css * 0.35) * 0.22 + frpNoise(css * 1.7 + 3.3) * 0.1;\n    float r = u_radius * (0.82 + rough);\n    float edge = 1.0 - smoothstep(r * 0.72, r, d);\n\n    // el pastel se agarra a los picos del grano: con poca presión solo a los más altos\n    float g = frpPaper(css);\n    float thr = 1.0 - u_pressure * 0.95;\n    float cover = smoothstep(thr - 0.22, thr + 0.18, g) * edge;\n\n    if (cover \u003c= 0.001) discard;\n    gl_FragColor = vec4(u_color, cover * u_strength);\n}\n","shaders/pastel.vert":"precision highp float;\n\nattribute vec2 a_position;\n\nuniform vec2 u_p0;\nuniform vec2 u_p1;\nuniform float u_radius;\nuniform vec2 u_resolution;\n\nvarying vec2 v_pos;\n\nvoid main () {\n    vec2 d = u_p1 - u_p0;\n    float len = length(d);\n    vec2 dir = len > 0.0001 ? d / len : vec2(1.0, 0.0);\n    vec2 tang = vec2(-dir.y, dir.x);\n    vec2 mid = (u_p0 + u_p1) * 0.5;\n    float pad = u_radius * 1.3;\n    vec2 pos = mid + a_position.x * dir * (len * 0.5 + pad) + a_position.y * tang * pad;\n    v_pos = pos;\n    gl_Position = vec4(pos / u_resolution * 2.0 - 1.0, 0.0, 1.0);\n}\n","shaders/planeconstraint.frag":"precision highp float;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec3 position = texture2D(u_positionsTexture, coordinates).rgb;\n\n    if (position.z \u003c 0.0) position.z *= 0.5;\n\n    gl_FragColor = vec4(position, 1.0);\n\n}\n","shaders/project.frag":"//advects brush positions forward in time\n\nprecision highp float;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_positionsTexture; \nuniform sampler2D u_velocitiesTexture;\nuniform sampler2D u_randomsTexture;\n\nuniform float u_damping;\nuniform float u_gravity;\nuniform vec2 u_shift; //Taller: positions are kept relative to the brush, which has moved\n\nuniform float u_verticesPerBristle;\n\nfloat random (float n) {\n    return fract(0.5 + n * (0.6180339887498949));\n}\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec3 position = texture2D(u_positionsTexture, coordinates).rgb;\n    vec3 velocity = texture2D(u_velocitiesTexture, coordinates).rgb;\n\n    velocity *= u_damping;\n\n    velocity += vec3(0.0, 0.0, -u_gravity);\n\n    gl_FragColor = vec4(position + velocity + vec3(u_shift, 0.0), 1.0);\n}\n","shaders/resize.frag":"precision highp float;\n\nuniform sampler2D u_paintTexture;\n\nuniform vec2 u_oldResolution;\nuniform vec2 u_offset; //in texels\n\nuniform float u_featherSize;\n\nvoid main () {\n    vec2 coordinates = (gl_FragCoord.xy - u_offset) / u_oldResolution;\n\n    vec4 value = texture2D(u_paintTexture, coordinates);\n\n    vec2 featherSize = u_featherSize / u_oldResolution;\n    float scale = smoothstep(-featherSize.x, 0.0, coordinates.x) * smoothstep(-featherSize.y, 0.0, coordinates.y)\n                  * smoothstep(1.0 + featherSize.x, 1.0, coordinates.x) * smoothstep(1.0 + featherSize.y, 1.0, coordinates.y);\n\n    gl_FragColor = value * scale;\n}\n","shaders/room.frag":"precision highp float;\n\n// La pared del taller: oscura, con una luz de galería que baja sobre la tela y la sombra de la tela colgada.\nuniform vec4 u_rect;   // izquierda, abajo, ancho, alto de la tela, en píxeles del lienzo\nuniform float u_dpr;\n\n//NOISE//\n\nfloat sdBox (vec2 p, vec2 b) {\n    vec2 d = abs(p) - b;\n    return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);\n}\n\nvoid main () {\n    vec2 frag = gl_FragCoord.xy;\n    vec2 center = u_rect.xy + u_rect.zw * 0.5;\n    float span = max(u_rect.z, u_rect.w);\n\n    vec3 wall = vec3(0.040, 0.036, 0.032);\n\n    // luz cálida que viene de arriba de la tela\n    vec2 lc = vec2(center.x, u_rect.y + u_rect.w * 0.78);\n    vec2 d = (frag - lc) / vec2(span * 0.82, span * 0.95);\n    float light = exp(-dot(d, d) * 1.5);\n    vec3 col = wall + vec3(0.085, 0.070, 0.050) * light;\n\n    // la tela proyecta sombra hacia abajo\n    float blur = 30.0 * u_dpr;\n    vec2 sc = center + vec2(0.0, -10.0 * u_dpr);\n    float sd = sdBox(frag - sc, u_rect.zw * 0.5);\n    float shade = 1.0 - smoothstep(-blur * 0.25, blur, sd);\n    col *= 1.0 - 0.72 * shade;\n\n    // grano fino para que el degradé no haga escalones\n    col += (frpHash(frag + 17.0) - 0.5) * (1.6 / 255.0);\n    gl_FragColor = vec4(col, 1.0);\n}\n","shaders/setbristles.frag":"precision highp float;\n\nuniform vec3 u_brushPosition;\nuniform float u_brushScale;\nuniform float u_bristleCount;\n\nuniform float u_bristleLength; //length of total bristle\nuniform float u_verticesPerBristle;\n\nuniform sampler2D u_randomsTexture;\nuniform vec2 u_resolution;\n\nuniform float u_jitter;\n\nconst float PHI = 1.618033988749895;\nconst float PI = 3.14159265;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec4 randoms = texture2D(u_randomsTexture, coordinates);\n\n    float bristleIndex = floor(gl_FragCoord.x); //which bristle\n    float vertexIndex = floor(gl_FragCoord.y);\n\n    //jittered sunflower distribution\n\n    float theta = (bristleIndex + (randoms.z - 0.5) * u_jitter) * 2.0 * PI / (PHI * PHI);\n    float r = sqrt(bristleIndex + (randoms.w - 0.5) * u_jitter) / sqrt(u_bristleCount);\n\n    float spacing = u_bristleLength / (u_verticesPerBristle - 1.0);\n    vec3 brushSpaceBristlePosition = vec3(r * cos(theta), r * sin(theta), -vertexIndex * spacing);\n\n    vec3 bristlePosition = u_brushPosition + brushSpaceBristlePosition * u_brushScale;\n\n    gl_FragColor = vec4(bristlePosition, 1.0);\n}\n","shaders/iron.frag":"precision highp float;\n\n// Al hierro: la tela es chapa negra; el surco, cordón de soldadura; el borde junta óxido; lo más cargado se pule hasta espejo.\n// Cada color elige su metal: el rojo se oxida, el amarillo es latón, el azul es metal azulado, el blanco se pule.\nvarying vec2 v_coordinates;\n\nuniform sampler2D u_paintTexture;\nuniform vec2 u_paintingSize;\nuniform vec2 u_paintingPosition;\nuniform vec2 u_paintingResolution;\nuniform float u_groundScale;\nuniform float u_split;  // one seam in painting coordinates, including the PNG\nuniform float u_iron;   // cuánto avanzó, de 0 a 1\nuniform vec2 u_seed;    // cada obra se oxida distinto\nuniform vec2 u_tilt;    // la inclinación del teléfono: mueve el reflejo, no la imagen\nuniform float u_chalk;  // 1 si en la obra hay pastel blanco\nuniform sampler2D u_chalkTexture;   // por dónde pasó\n\n//NOISE//\n\nvec2 px;\n// El pastel blanco casi no deja rastro: una pizca de cuerpo, sin pigmento. El borde del óleo, donde la capa se afina, deja la misma\n// pizca, y se leía como blanco pulido: manchas blancas y negras. Solo se busca por donde pasó el pastel blanco, y nunca junto a óleo con cuerpo.\nfloat alone = 0.0;\nfloat white (vec4 v) {\n    return alone * smoothstep(0.0004, 0.0014, v.a) * (1.0 - smoothstep(0.02, 0.12, v.a)) * (1.0 - smoothstep(0.35, 0.85, max(v.r, max(v.g, v.b))));\n}\n// el pastel no tiene cuerpo: pesa por el pigmento que agarró el grano\nfloat body (vec2 c) {\n    vec4 v = texture2D(u_paintTexture, c);\n    float chalk = white(v);\n    return max(max(v.a / (v.a + 7.0), 0.70 * chalk), 0.40 * smoothstep(0.03, 0.75, max(v.r, max(v.g, v.b))) + 0.10 * v.r * v.b);\n}\nfloat around (vec2 c, float r) {\n    vec2 d = px * r;\n    return (body(c + vec2(d.x, 0.0)) + body(c - vec2(d.x, 0.0)) + body(c + vec2(0.0, d.y)) + body(c - vec2(0.0, d.y))\n          + body(c + d * 0.7) + body(c - d * 0.7) + body(c + vec2(d.x, -d.y) * 0.7) + body(c + vec2(-d.x, d.y) * 0.7)) / 8.0;\n}\nfloat fbm (vec2 p) { return frpNoise(p) * 0.5 + frpNoise(p * 2.1 + 5.3) * 0.27 + frpNoise(p * 4.3 + 1.7) * 0.15 + frpNoise(p * 9.1 + 8.2) * 0.08; }\n\n// la sala que se ve en el metal pulido: piso de madera, pared, dos ventanas y una hilera de luces\nvec3 room (vec3 r) {\n    vec2 a = r.xy / (0.45 + abs(r.z)) + u_tilt * 3.4;\n    vec3 c = mix(vec3(0.20, 0.13, 0.08), vec3(0.50, 0.47, 0.43), smoothstep(-0.32, -0.26, a.y));\n    c *= 0.75 + 0.35 * smoothstep(-0.8, 0.9, a.y);\n    float w = 2.0 - smoothstep(0.0, 0.03, abs(a.x + 0.62) - 0.2) - smoothstep(0.0, 0.03, abs(a.x - 0.5) - 0.16);\n    w *= smoothstep(-0.18, -0.13, a.y) * (1.0 - smoothstep(0.47, 0.52, a.y));\n    c = mix(c, vec3(0.80, 0.90, 1.0) * 1.25, w);\n    c += vec3(1.5, 1.25, 0.9) * exp(-60.0 * (a.y - 0.86) * (a.y - 0.86)) * (0.35 + 0.65 * step(0.5, fract(a.x * 2.4)));\n    return c;\n}\n\nvoid main () {\n#ifdef SAVE\n    vec2 c = vec2(v_coordinates.x, 1.0 - v_coordinates.y);\n#else\n    vec2 c = (gl_FragCoord.xy - u_paintingPosition) / u_paintingSize;\n#endif\n    if (c.x \u003c u_split) discard;\n    px = 1.0 / u_paintingResolution;\n    vec2 p = c * u_paintingResolution / u_groundScale;     // píxeles CSS\n    float s = u_groundScale;\n    vec4 paint = texture2D(u_paintTexture, c);\n    float passed = u_chalk > 0.5 ? texture2D(u_chalkTexture, c).r : 0.0;\n    if (passed > 0.0) {\n        vec2 d = px * 6.0 * s;\n        alone = passed - passed * smoothstep(0.06, 0.20, max(max(texture2D(u_paintTexture, c + vec2(d.x, 0.0)).a, texture2D(u_paintTexture, c - vec2(d.x, 0.0)).a),\n                                                 max(texture2D(u_paintTexture, c + vec2(0.0, d.y)).a, texture2D(u_paintTexture, c - vec2(0.0, d.y)).a)));\n    }\n    float h = body(c), near = around(c, 2.5 * s), wide = around(c, 9.0 * s);\n    vec2 q = p + u_seed;\n    float n1 = fbm(q * 0.035), n2 = fbm(q * 0.13 + 3.0), n3 = fbm(q * 0.6 + 9.0), fine = frpNoise(q * 2.6);\n    float azul = paint.g, amarillo = paint.b;   // la pintura mezcla en rojo, azul y amarillo\n    float red = paint.r * (1.0 - 0.75 * azul), brass = amarillo * (1.0 - azul) * (1.0 - 0.6 * paint.r), blue = azul * (1.0 - 0.45 * paint.r);\n    float dark = clamp(paint.r * 0.42 + amarillo * 0.08 + azul * 0.62, 0.0, 1.0), full = smoothstep(0.20, 0.50, wide);\n\n    // el relieve, más marcado que en la pintura\n    vec2 g = vec2(body(c - vec2(px.x, 0.0) * s) - body(c + vec2(px.x, 0.0) * s), body(c - vec2(0.0, px.y) * s) - body(c + vec2(0.0, px.y) * s));\n    g += 0.6 * vec2(around(c - vec2(px.x * 3.0 * s, 0.0), 2.0 * s) - around(c + vec2(px.x * 3.0 * s, 0.0), 2.0 * s),\n                    around(c - vec2(0.0, px.y * 3.0 * s), 2.0 * s) - around(c + vec2(0.0, px.y * 3.0 * s), 2.0 * s));\n    float cover = smoothstep(0.02, 0.10, h);\n    // el cordón: escamas de soldadura encima del surco\n    float ridge = clamp((h - near) * 9.0 + 0.25, 0.0, 1.0) * cover;\n    float scales = frpNoise(vec2(p.x * 0.55, p.y * 0.16)) * 0.6 + frpNoise(p * 0.42 + 4.0) * 0.4;\n    vec3 n = normalize(vec3(g * mix(6.5, 3.6, full) + (vec2(n3, fine) - 0.5) * mix(0.10, 0.20, cover) + (scales - 0.5) * 0.3 * ridge, 1.0));\n\n    // chapa negra de laminación, con rayas\n    float scratch = smoothstep(0.80, 0.97, frpNoise(vec2(p.x * 0.05 + p.y * 0.02, p.y * 1.5 - p.x * 0.35))) * 0.5\n                  + smoothstep(0.86, 0.99, frpNoise(vec2(p.x * 1.3 + p.y * 0.9, p.y * 0.04 + 7.0))) * 0.35;\n    vec3 plate = mix(vec3(0.055, 0.060, 0.068), vec3(0.125, 0.130, 0.140), n1) + scratch * 0.13 + (fine - 0.5) * 0.02;\n\n    // metal trabajado, con los colores del calor a los lados del cordón\n    vec3 forged = mix(vec3(0.20, 0.195, 0.19), vec3(0.42, 0.41, 0.40), clamp(h * 1.1 + (scales - 0.5) * 0.35, 0.0, 1.0));\n    forged *= mix(1.55, 0.40, dark);\n    forged *= mix(vec3(1.0), vec3(1.60, 0.66, 0.46), 0.8 * red) * mix(vec3(1.0), vec3(1.42, 1.02, 0.34), 0.9 * brass) * mix(vec3(1.0), vec3(0.62, 0.90, 1.55), 0.85 * blue);\n    float heat = clamp(1.0 - abs(h - wide) * 7.0 + (n2 - 0.5) * 0.5, 0.0, 1.0) * (1.0 - ridge);\n    vec3 temper = mix(vec3(0.52, 0.37, 0.16), vec3(0.33, 0.17, 0.33), smoothstep(0.25, 0.60, heat));\n    temper = mix(temper, vec3(0.13, 0.23, 0.44), smoothstep(0.55, 0.9, heat));\n    forged = mix(forged, temper, (0.38 - 0.24 * full) * smoothstep(0.15, 0.6, heat) * smoothstep(0.15, 0.45, h));\n\n    // óxido: nace en el borde y en lo flaco, se mete en lo hondo y chorrea hacia abajo\n    float edge = clamp(wide * 1.7, 0.0, 1.0) * (1.0 - smoothstep(0.16, 0.50, h));\n    float above = max(body(c + vec2(0.0, px.y * 16.0 * s)), body(c + vec2(0.0, px.y * 34.0 * s)) * 0.7);\n    float drip = above * (1.0 - cover) * smoothstep(0.56, 0.80, frpNoise(vec2(p.x * 0.32, p.y * 0.018)));\n    float deep = clamp((near - h) * 5.0, 0.0, 1.0);\n    float rust = clamp(edge * (0.55 + n2 * 1.1) + drip * 1.1 + deep * 0.8 + smoothstep(0.66 - 0.34 * red - 0.08 * brass, 0.86 - 0.26 * red, n1 * 0.8 + n2 * 0.25 + 0.10 * (1.0 - h)) * (0.30 + 0.75 * red) * cover * (1.0 - 0.8 * blue) - 0.08 - 0.10 * (1.0 - dark) * full, 0.0, 1.0);\n    rust = smoothstep(0.22, 0.62, rust + (n3 - 0.5) * 0.5);\n    float age = clamp(n2 * 0.75 + n3 * 0.5 + h * 0.35 - 0.12, 0.0, 1.0);\n    vec3 oxide = mix(vec3(0.80, 0.37, 0.10), vec3(0.50, 0.19, 0.075), smoothstep(0.22, 0.52, age));\n    oxide = mix(oxide, vec3(0.13, 0.065, 0.045), smoothstep(0.52, 0.86, age));\n    oxide *= 0.72 + 0.55 * fine;\n\n    vec3 metal = mix(plate, forged, cover);\n    // lo más alto, pulido\n    float polish = smoothstep(0.62, 0.76, near * 0.6 + wide * 0.4 + (n1 - 0.5) * 0.12 + 0.17 * (1.0 - dark) * full) * smoothstep(0.46, 0.62, h);\n    float chalk = white(paint);\n    rust *= (1.0 - polish) * (1.0 - chalk);\n\n    vec3 l = normalize(vec3(-0.45 + u_tilt.x * 3.2, 0.85 + u_tilt.y * 3.2, 0.75)), v = vec3(0.0, 0.0, 1.0), hv = normalize(l + v);\n    float diff = max(dot(n, l), 0.0), nh = max(dot(n, hv), 0.0);\n    vec3 lit = metal * (0.34 + 1.05 * diff) + mix(vec3(0.16), vec3(0.85), cover) * pow(nh, mix(18.0, 46.0, cover)) * 0.55;\n    lit += room(reflect(-v, normalize(vec3(n.xy * 1.2, 1.0)))) * 0.10 * cover;\n    lit = mix(lit, oxide * (0.42 + 0.85 * diff), rust * 0.94);\n    vec3 mirror = room(reflect(-v, normalize(vec3(n.xy * 0.55 + (c - 0.5) * 0.7, 1.0))));\n    lit = mix(lit, mirror * mix(vec3(0.95, 0.98, 1.0), clamp(forged * 2.2, 0.0, 1.0), clamp(0.15 + dark * 1.1 + brass * 0.5, 0.0, 0.92)) + pow(nh, 160.0) * 0.8, polish);\n\n    lit = pow(max(lit, 0.0), vec3(0.86)) * 1.12;\n\n    // avanza por la obra como el calor: primero los bordes cargados, al final la tela\n    float when = clamp((1.0 - wide) * 0.50 + (n1 - 0.25) * 0.72 + n3 * 0.07, 0.0, 1.0);\n    float done = smoothstep(when - 0.035, when + 0.035, u_iron * 1.08);\n    float ember = (1.0 - abs(done * 2.0 - 1.0)) * step(0.001, u_iron);\n    gl_FragColor = vec4(lit, done);\n    gl_FragColor.rgb += vec3(1.5, 0.55, 0.12) * ember * (0.35 + 0.65 * cover);\n}\n","shaders/smudge.frag":"precision highp float;\n\n// Difuminar: arrastra el color que estaba detrás del dedo y lo funde un poco, como un difumino sobre pastel u óleo fresco.\nuniform sampler2D u_src;\nuniform vec2 u_res;\nuniform vec2 u_p0;\nuniform vec2 u_p1;\nuniform float u_radius;\nuniform float u_strength;\n\nvoid main () {\n    vec2 p = gl_FragCoord.xy;\n    vec2 ab = u_p1 - u_p0;\n    float t = clamp(dot(p - u_p0, ab) / max(dot(ab, ab), 0.000001), 0.0, 1.0);\n    float d = length(p - (u_p0 + ab * t));\n    float mask = (1.0 - smoothstep(u_radius * 0.35, u_radius, d)) * u_strength;\n    vec4 here = texture2D(u_src, p / u_res);\n    if (mask \u003c= 0.0005) {\n        gl_FragColor = here;\n        return;\n    }\n    // las hebras del difumino: unas arrastran más que otras, y así quedan surcos y no una mancha lisa\n    float len = length(ab);\n    vec2 dir = len > 0.001 ? ab / len : vec2(1.0, 0.0);\n    float side = dot(p - u_p0, vec2(-dir.y, dir.x)) / u_radius;\n    float hair = 0.5 + 0.5 * sin(side * 23.0 + sin(side * 9.0) * 2.0);\n    float thick = smoothstep(0.4, 4.0, here.a);\n    mask *= mix(1.0, 0.45 + 0.55 * hair, thick);\n    vec2 q = p - ab * mix(1.0, 0.7 + 0.6 * hair, thick);\n    float o = max(1.0, u_radius * mix(0.12, 0.035, thick));\n    vec4 b = texture2D(u_src, q / u_res) * 0.4\n           + texture2D(u_src, (q + vec2(o, 0.0)) / u_res) * 0.15\n           + texture2D(u_src, (q - vec2(o, 0.0)) / u_res) * 0.15\n           + texture2D(u_src, (q + vec2(0.0, o)) / u_res) * 0.15\n           + texture2D(u_src, (q - vec2(0.0, o)) / u_res) * 0.15;\n    // el óleo fresco lleva el color de lo que tiene más cuerpo\n    float pull = clamp(mask * mix(1.0, 0.6 + 0.8 * b.a / max(0.01, b.a + here.a), thick), 0.0, 1.0);\n    gl_FragColor = vec4(mix(here.rgb, b.rgb, pull), mix(here.a, b.a, mask));\n}\n","shaders/splat.frag":"precision highp float;\n\n#ifdef VELOCITY\nvarying vec2 v_previousVelocity;\nvarying vec2 v_velocity;\nuniform float u_velocityScale;\n#else\nuniform vec4 u_splatColor;\n#endif\n\nuniform float u_splatRadius;\n\nvarying vec2 v_previousPosition;\nvarying vec2 v_position;\n\nvarying vec2 v_quadPosition;\n\nvarying vec2 v_coordinates;\n\nfloat distanceToLine(vec2 a, vec2 b, vec2 p) {\n    float dist = distance(a, b);\n    vec2 direction = (b - a) / dist;\n\n    float projectedDistance = dot(p - a, direction);\n    projectedDistance = clamp(projectedDistance, 0.0, dist);\n\n    vec2 projectedPosition = a + projectedDistance * direction;\n\n    return distance(p, projectedPosition);\n}\n\nvec2 clampVelocity (vec2 vel) {\n    float MAX_SPEED = 2.0;\n\n    float speed = length(vel);\n\n    if (speed > MAX_SPEED) {\n        vel *= MAX_SPEED / speed;\n    }\n    \n    return vel;\n}\n\nvoid main () {\n    float splatDistance = distanceToLine(v_previousPosition, v_position, v_quadPosition);\n\n    float multiplier = max(1.0 - splatDistance / u_splatRadius, 0.0);\n\n\n#ifdef VELOCITY\n    vec2 velocity = mix(v_previousVelocity, v_velocity, v_coordinates.x * 0.5 + 0.5);\n    gl_FragColor = vec4(clampVelocity(velocity * u_velocityScale), 0.0, multiplier);\n#else\n    gl_FragColor = vec4(u_splatColor.rgb, u_splatColor.a * multiplier);\n#endif\n}\n","shaders/splat.vert":"precision highp float;\n\nattribute vec4 a_splatCoordinates; //(texCoord.x, texCoord.y, quad x (-1 or 1), quad y (-1 or 1))\n\nuniform vec2 u_paintingDimensions;\nuniform vec2 u_paintingPosition;\nuniform float u_splatRadius;\nuniform float u_zThreshold;\nuniform vec4 u_reach;   //brush x, y; how far a bristle may stray sideways or ahead; how far it may trail\nuniform vec2 u_heading; //direction of the stroke\nuniform vec4 u_origins; //where the brush is now (xy) and where it was (zw): bristle positions are relative to it\n\nuniform sampler2D u_positionsTexture;\nuniform sampler2D u_previousPositionsTexture;\n\nvarying vec2 v_coordinates; //in [-1, 1]\n\nvarying vec2 v_previousPosition;\nvarying vec2 v_position;\n\nvarying vec2 v_quadPosition;\n\n#ifdef VELOCITY\n    uniform sampler2D u_velocitiesTexture;\n    uniform sampler2D u_previousVelocitiesTexture;\n\n    varying vec2 v_velocity;\n    varying vec2 v_previousVelocity;\n#endif\n\n\n#define VERTEX_COUNT 10.0\nvec4 sampleBristle (sampler2D tex, vec2 tc) {\n    float fy = tc.y * VERTEX_COUNT - 0.5;\n    float i0 = floor(fy);\n    float f = fy - i0;\n    vec4 a = texture2D(tex, vec2(tc.x, (i0 + 0.5) / VERTEX_COUNT));\n    vec4 b = texture2D(tex, vec2(tc.x, (min(i0 + 1.0, VERTEX_COUNT - 1.0) + 0.5) / VERTEX_COUNT));\n    return mix(a, b, f);\n}\n\nvoid main () {\n    vec2 coordinates = a_splatCoordinates.zw; //in [-1, 1]\n\n    vec3 position = sampleBristle(u_positionsTexture, a_splatCoordinates.xy).rgb;\n    vec3 previousPosition = sampleBristle(u_previousPositionsTexture, a_splatCoordinates.xy).rgb;\n\n    position.xy += u_origins.xy;\n    previousPosition.xy += u_origins.zw;\n\n    vec2 stray = position.xy - u_reach.xy;\n    float along = dot(stray, u_heading);\n    if (along \u003c 0.0) stray -= u_heading * max(along, -u_reach.w);\n\n    if (position.z > u_zThreshold || length(stray) > u_reach.z) {\n        position = vec3(100000000.0, 1000000.0, 100000000.0);\n        previousPosition = vec3(100000000.0, 1000000.0, 100000000.0);\n    }\n\n    vec2 planarPosition = position.xy;\n    vec2 previousPlanarPosition = previousPosition.xy;\n\n    vec2 mid = (planarPosition + previousPlanarPosition) * 0.5;\n    \n\n    float dist = distance(previousPlanarPosition.xy, planarPosition.xy);\n    vec2 direction = (planarPosition - previousPlanarPosition) / dist;\n    vec2 tangent = vec2(-direction.y, direction.x);\n\n\n    vec2 finalPosition = mid + coordinates.x * direction * (dist * 0.5 + u_splatRadius) + coordinates.y * tangent * u_splatRadius;\n\n    //finalPosition = mid + coordinates * u_splatRadius;\n   \n\n    v_previousPosition = previousPlanarPosition;\n    v_position = planarPosition;\n    v_quadPosition = finalPosition;\n\n\n    v_coordinates = a_splatCoordinates.zw;\n\n    gl_Position = vec4(-1.0 + 2.0 * (finalPosition - u_paintingPosition) / u_paintingDimensions, 0.0, 1.0);\n    \n#ifdef VELOCITY\n    vec3 velocity = sampleBristle(u_velocitiesTexture, a_splatCoordinates.xy).rgb;\n    vec3 previousVelocity = sampleBristle(u_previousVelocitiesTexture, a_splatCoordinates.xy).rgb;\n\n    v_velocity = velocity.xy;\n    v_previousVelocity = previousVelocity.xy;\n#endif\n\n}\n","shaders/subtract.frag":"precision highp float;\n\nvarying vec2 v_coordinates;\n\nuniform vec2 u_resolution;\n\nuniform sampler2D u_pressureTexture;\nuniform sampler2D u_velocityTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n    vec2 delta = 1.0 / u_resolution;\n\n    float center = texture2D(u_pressureTexture, coordinates).r;\n    float left = texture2D(u_pressureTexture, coordinates + vec2(-delta.x, 0.0)).r;\n    float right = texture2D(u_pressureTexture, coordinates + vec2(delta.x, 0.0)).r;\n    float bottom = texture2D(u_pressureTexture, coordinates + vec2(0.0, -delta.y)).r;\n    float top = texture2D(u_pressureTexture, coordinates + vec2(0.0, delta.y)).r;\n\n    //compute gradient of pressure\n    vec2 gradient = vec2(right - left, top - bottom) / 2.0;\n\n    vec2 currentVelocity = texture2D(u_velocityTexture, coordinates).rg;\n\n    vec2 newVelocity = currentVelocity - gradient;\n\n    gl_FragColor = vec4(newVelocity, 0.0, 0.0);\n}\n","shaders/updatevelocity.frag":"//updates velocity with projectedPosition - position\n\nprecision highp float;\n\nuniform vec2 u_resolution;\nuniform vec2 u_shift; //Taller: how far the origin of the positions moved\n\nuniform sampler2D u_positionsTexture; \nuniform sampler2D u_projectedPositionsTexture;\n\nvoid main () {\n    vec2 coordinates = gl_FragCoord.xy / u_resolution;\n\n    vec3 velocity = texture2D(u_projectedPositionsTexture, coordinates).rgb - texture2D(u_positionsTexture, coordinates).rgb;\n\n    velocity.xy -= u_shift;\n\n    gl_FragColor = vec4(velocity, 1.0);\n}\n"};
 </script>
 <script>
 /*
@@ -4256,14 +4418,14 @@ var Taller = (function () {
 
     /* La pintura es de punto flotante y no todos los teléfonos la dejan leer: se parte en dos imágenes
        comunes, byte alto (part 0) y byte bajo (part 1). */
-    Taller.prototype.packTexture = function (part) {
+    Taller.prototype.packTexture = function (part, source) {
         var tex = wgl.buildTexture(wgl.RGBA, wgl.UNSIGNED_BYTE, this.simW, this.simH, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.NEAREST, wgl.NEAREST);
         wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, tex, 0);
         var st = wgl.createDrawState()
             .bindFramebuffer(this.framebuffer)
             .viewport(0, 0, this.simW, this.simH)
             .useProgram(this.packProgram)
-            .uniformTexture('u_input', 0, wgl.TEXTURE_2D, this.simulator.paintTexture)
+            .uniformTexture('u_input', 0, wgl.TEXTURE_2D, source || this.simulator.paintTexture)
             .uniform1f('u_part', part)
             .uniform1f('u_heightMax', HEIGHT_MAX)
             .vertexAttribPointer(this.quad, 0, 2, wgl.FLOAT, wgl.FALSE, 0, 0);
@@ -4311,13 +4473,13 @@ var Taller = (function () {
     };
     Taller.prototype.serialize = function () { return this.copyJob().rest(); };
 
-    Taller.prototype.restore = function (d) {
+    Taller.prototype.restore = function (d, targetTexture) {
         var self = this, n = d.w * d.h * 4;
         if (d.v !== 1 || d.w !== this.simW || d.h !== this.simH || !d.hi || d.hi.length !== n || !d.lo || d.lo.length !== n) return false;
         var tex = [d.hi, d.lo].map(function (px) {
             return wgl.buildTexture(wgl.RGBA, wgl.UNSIGNED_BYTE, d.w, d.h, px, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.NEAREST, wgl.NEAREST);
         });
-        [this.simulator.paintTexture, this.simulator.paintTextureTemp].forEach(function (target) {
+        (targetTexture ? [targetTexture] : [this.simulator.paintTexture, this.simulator.paintTextureTemp]).forEach(function (target) {
             wgl.framebufferTexture2D(self.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, target, 0);
             var st = wgl.createDrawState()
                 .bindFramebuffer(self.framebuffer)
@@ -4330,6 +4492,7 @@ var Taller = (function () {
             wgl.drawArrays(st, wgl.TRIANGLE_STRIP, 0, 4);
         });
         tex.forEach(function (x) { wgl.deleteTexture(x); });
+        if (targetTexture) return true;
         this.setGround(d.ground);
         this.ops = Array.isArray(d.ops) ? d.ops : [];
         this.dirty = this.ops.some(function (o) { return o.p; }) || !this.ops.length;
@@ -4621,6 +4784,7 @@ var Taller = (function () {
             .uniform2f('u_paintingResolution', this.simW, this.simH)
             .uniform1f('u_groundScale', this.groundScale)
             .uniform1f('u_iron', this.iron.at)
+            .uniform1f('u_split', this.cut || 0)
             .uniform2f('u_tilt', this.iron.x, this.iron.y)
             .uniform1f('u_chalk', this.iron.chalk ? 1 : 0)
             .uniform2f('u_seed', this.iron.seed, this.iron.seed * 0.37 + 11)
@@ -4891,6 +5055,7 @@ var Taller = (function () {
         }
         this.undoing = false;
         if (!this.snapshots[this.snapshotIndex]) this.snapshots[this.snapshotIndex] = wgl.buildTexture(wgl.RGBA, FRP_GL.paintType, this.simW, this.simH, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.LINEAR, wgl.LINEAR);
+        frozen.delete(this.snapshots[this.snapshotIndex]);
         this.simulator.copyPaintTexture(this.snapshots[this.snapshotIndex]);
         this.grounds[this.snapshotIndex] = this.groundName;
         this.idles[this.snapshotIndex] = this.idle;
@@ -5027,6 +5192,100 @@ var Taller = (function () {
         if (band) drawBand(ctx, w, h, bandH, band);
         return out;
     };
+
+    // An editable class stays in a single tab. Reuse the same two-byte pigment
+    // and height encoding as a personal canvas, including the actual undo textures.
+    const frozen = new WeakMap();
+    async function squeeze(parts) {
+        const packed = new Blob(parts).stream().pipeThrough(new CompressionStream('deflate'));
+        const compact = await new Response(packed).blob();
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(compact);
+        });
+    }
+    async function unpackPixels(bytes, w, h) {
+        if (!Number.isInteger(w) || !Number.isInteger(h) || w < 64 || h < 64 || w * h > 2650000 ||
+            typeof bytes !== 'string' || bytes.length > 6000000) throw Error('Invalid class dimensions');
+        const n = w * h * 4, pixels = new Uint8Array(n * 2);
+        const buffer = Uint8Array.from(atob(bytes), c => c.charCodeAt(0));
+        const input = new Blob([buffer]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+        let offset = 0;
+        for (;;) {
+            const part = await input.read();
+            if (part.done) break;
+            if (offset + part.value.length > pixels.length) { await input.cancel(); throw Error('Invalid class texture'); }
+            pixels.set(part.value, offset); offset += part.value.length;
+        }
+        if (offset !== pixels.length) throw Error('Incomplete class texture');
+        return { v:1, w, h, hi:pixels.subarray(0,n), lo:pixels.subarray(n) };
+    }
+    Taller.fromClass = async function (s) {
+        if (!s || s.version !== 1 || !Array.isArray(s.ops) || !Array.isArray(s.frames) ||
+            s.frames.length > HISTORY_MAX || !Array.isArray(s.redo) || !Number.isInteger(s.at) ||
+            s.at < 0 || s.at > s.frames.length || (s.undoing && s.at + s.redo.length + 1 !== s.frames.length) ||
+            (!s.undoing && s.at !== s.frames.length) || !Number.isFinite(s.gs) || s.gs <= 0 ||
+            !s.ops.every(x => x && (x.t === 'tela' || (Array.isArray(x.p) && x.p.length%3 === 0)))) throw Error('Invalid classroom copy');
+        const entry = await unpackPixels(s.surface, s.w, s.h);
+        return Object.assign(entry, { gs:s.gs, ground:s.ground, ops:s.ops, signature:s.signature, session:s });
+    };
+    Taller.prototype.classCopy = async function (brush) {
+        if (this.painting || this.film || this.lost || wgl.gl.isContextLost()) throw Error('Busy canvas');
+        const s = this.serialize();
+        const total = this.undoing ? this.maxRedoIndex + 1 : this.snapshotIndex;
+        const saved = {version:1, w:s.w, h:s.h, gs:s.gs, ground:s.ground, ops:s.ops,
+            signature:s.signature, brush, at:this.snapshotIndex, undoing:this.undoing,
+            redo:this.undoing ? this.redoOps.slice() : [], frames:[]};
+        const withName = op => op.t === 'tela' ? {...op, opposite:this.ui.boundarySignature(op)} : op;
+        saved.ops = s.ops.map(withName);
+        saved.redo = saved.redo.map(group=>group.map(withName));
+        const captures = [];
+        for (let i = 0; i < total; ++i) {
+            const texture = this.snapshots[i];
+            let ready = frozen.get(texture);
+            if (!ready) {
+                const read = part => {
+                    const packed = this.packTexture(part,texture);
+                    try { return this.readTexture(packed,0,0,s.w,s.h,new Uint8Array(4*s.w*s.h)); }
+                    finally { wgl.deleteTexture(packed); }
+                };
+                ready = squeeze([read(0),read(1)]);
+                frozen.set(texture,ready);
+                ready.catch(()=>{ if (frozen.get(texture)===ready) frozen.delete(texture); });
+            }
+            captures.push(ready);
+            saved.frames.push({ground:this.grounds[i], idle:this.idles[i]});
+        }
+        const data = await Promise.all([squeeze([s.hi,s.lo]), ...captures]);
+        saved.surface = data[0];
+        for (let i=0;i<total;i++) saved.frames[i].texture=data[i+1];
+        return saved;
+    };
+    Taller.prototype.reopenHistory = async function (session) {
+        // Decode one frame at a time. Never hold a second full uncompressed
+        // undo stack in CPU memory. The editable surface itself stays untouched.
+        if (session.frames.length > this.history) throw Error('History budget');
+        for (let i=0;i<session.frames.length;i++) {
+            const frame = session.frames[i];
+            const d = await unpackPixels(frame.texture,this.simW,this.simH);
+            const tex = wgl.buildTexture(wgl.RGBA,FRP_GL.paintType,this.simW,this.simH,null,wgl.CLAMP_TO_EDGE,wgl.CLAMP_TO_EDGE,wgl.LINEAR,wgl.LINEAR);
+            this.restore(d,tex);
+            this.snapshots[i]=tex;
+            frozen.set(tex,Promise.resolve(frame.texture));
+            this.grounds[i]=frame.ground; this.idles[i]=frame.idle;
+        }
+        this.ops.forEach(this.ui.loadBoundary);
+        session.redo.forEach(group=>group.forEach(this.ui.loadBoundary));
+        this.redoOps=session.redo;
+        this.snapshotIndex=session.at;
+        this.undoing=session.undoing;
+        this.maxRedoIndex=session.undoing ? session.frames.length-1 : 0;
+        this.needsRedraw=true;
+        if (this.ui.onHistory) this.ui.onHistory(this.canUndo(), this.canRedo());
+    };
+
 
     return Taller;
 }());
@@ -5381,7 +5640,7 @@ if (window.TALLER_CONFIG && window.TALLER_CONFIG.lessons) TALLER_LESSONS = windo
 </script>
 <script>
 // The one-file studio still offers ink on paper when the oil engine cannot start.
-function offerPaper() {
+function offerPaper(lesson) {
     var by = function (id) { return document.getElementById(id); };
     var canvas = by('paper2d'), draw = canvas.getContext('2d');
     if (!draw) return;
@@ -5456,10 +5715,448 @@ function offerPaper() {
         link.download='Taller.png'; link.href=canvas.toDataURL('image/png'); link.click();
     };
     var open=by('open2d');
+    // The five existing subjects, simplified for a flat pen with no wet mixing.
+    if (lesson) {
+        var lang=TallerI18n.lang, locale=lang==='en'?1:lang==='pt'?2:0;
+        var studies={
+            contraluz:[
+                ['#e2a33d',88,'Trazá el último amarillo del día.','Lay down the last yellow of the day.','Trace o último amarelo do dia.'],
+                ['#b84930',72,'Hacé una banda roja arriba.','Place a red band above it.','Faça uma faixa vermelha acima.'],
+                ['#21233d',26,'Cruzá la luz con una silueta.','Cut across the light with a silhouette.','Cruze a luz com uma silhueta.']],
+            verdes:[
+                ['#547b78',80,'Una línea verde y fría, lejos.','A line of cool green in the distance.','Uma linha verde e fria, ao longe.'],
+                ['#839346',64,'Un verde con más amarillo abajo.','A yellower green underneath.','Um verde mais amarelo embaixo.'],
+                ['#5e592b',18,'Un verde de tierra cerca de vos.','An earthy green close to you.','Um verde de terra perto de você.']],
+            mar:[
+                ['#cd7650',90,'Pintá el cielo hasta el horizonte.','Paint the sky down to the horizon.','Pinte o céu até o horizonte.'],
+                ['#505074',75,'Hacé el agua más oscura abajo.','Use a darker colour for the water below.','Escureça a água embaixo.'],
+                ['#ffd784',16,'Rompé el reflejo en rayas cada vez más largas.','Break the reflection into increasingly long lines.','Divida o reflexo em traços cada vez mais longos.']],
+            pera:[
+                ['#b6863a',48,'Dibujá la pera. Más ancha abajo.','Draw a pear, wider at the bottom.','Desenhe a pera, mais larga embaixo.'],
+                ['#773b26',32,'Dale sombra del lado derecho.','Shade its right side.','Pinte a sombra do lado direito.'],
+                ['#ebc358',10,'Dejá un hilo de luz a la izquierda.','Leave a thread of light on the left.','Deixe um fio de luz à esquerda.']],
+            varillas:[
+                ['#ab743c',75,'Una franja de tierra abajo.','A strip of earth at the bottom.','Uma faixa de terra embaixo.'],
+                ['#402f2b',17,'Subí tres varillas de un trazo cada una.','Draw three rods upward, one stroke each.','Suba três varetas, uma por traço.'],
+                ['#f2ce89',4,'Marcá en cada una el borde que da al sol.','Mark the sunlit edge of each rod.','Marque em cada vareta a borda voltada para o sol.']]
+        };
+        var steps=studies[lesson.id],current=0,heading=by('flat-step'),prev=by('flat-prev'),next=by('flat-next');
+        if (steps) {
+            var name=TallerI18n.t(lesson.title);
+            by('flat-lesson').hidden=false;heading.tabIndex=-1;
+            by('flat-title').textContent=name+' · '+by('flat-title').textContent;
+            open.textContent+=' · '+name;
+            prev.textContent=['Anterior','Previous','Anterior'][locale];
+            next.textContent=['Siguiente','Next','Próximo'][locale];
+            function select(n) {
+                end();current=n;
+                var step=steps[n];
+                by('ink2d').value=step[0];by('width2d').value=step[1];
+                heading.textContent=(n+1)+' / '+steps.length+' · '+step[2+locale];
+                prev.disabled=n===0;next.disabled=n===steps.length-1;
+                if(!by('flat').hidden)heading.focus();
+            }
+            prev.onclick=function(){select(current-1)};
+            next.onclick=function(){select(current+1)};
+            select(0);
+        }
+    }
+
     open.hidden=false;
-    open.onclick=function () { by('sinsoporte').hidden=true; by('flat').hidden=false; render(); canvas.focus(); };
+    open.onclick=function () { by('sinsoporte').hidden=true; by('flat').hidden=false; render(); if (lesson) by("flat-step").focus(); else canvas.focus(); };
     open.focus();
 }
+</script>
+<script>
+/* Taller · direct engraving. A separate 2D surface, independent of the oil
+   simulator. Paths store plate coordinates, never pixels from the screen. */
+var TallerMetal = (function () {
+    'use strict';
+    const clamp = (x, lo=0, hi=1) => Math.max(lo,Math.min(x,hi));
+    const words = {
+        es:['Hierro','Óleo y pastel','Arrastrá para grabar. Mové la luz para ver el surco.',
+            'Muestra · El primer trazo la reemplaza','Luz','Ancho','Deshacer','Rehacer','Borrar','Guardar PNG',
+            'Flechas para mover. Espacio para apoyar y levantar. Esc para cancelar el trazo.',
+            '¿Borrar los surcos de esta placa?','Seguir','Borrar placa','No se pudo guardar el PNG. Probá de nuevo.',
+            'Solo en pantalla. Usá Archivo para seguir editando.','surcos','Placa de hierro','Punta apoyada','Punta levantada','Volver al taller'],
+        en:['Iron','Oil & pastel','Drag to engrave. Move the light across the groove.',
+            'Sample · Your first mark replaces it','Light','Width','Undo','Redo','Clear','Save PNG',
+            'Arrow keys move. Space lowers and lifts the tool. Esc cancels the mark.',
+            'Clear all grooves from this plate?','Keep working','Clear plate','Could not save the PNG. Try again.',
+            'Only on screen. Use File to keep editing.','grooves','Iron plate','Tool down','Tool up','Back to Taller'],
+        pt:['Ferro','Óleo e pastel','Arraste para gravar. Mova a luz para ver o sulco.',
+            'Exemplo · O primeiro traço o substitui','Luz','Largura','Desfazer','Refazer','Limpar','Salvar PNG',
+            'Setas para mover. Espaço para apoiar e levantar. Esc cancela o traço.',
+            'Apagar todos os sulcos da placa?','Continuar','Apagar placa','Não foi possível salvar o PNG. Tente de novo.',
+            'Só na tela. Use Arquivo para continuar editando.','sulcos','Placa de ferro','Ponta apoiada','Ponta levantada','Voltar ao Taller']
+    };
+    function grain(w,h) {
+        // Value noise from a fixed lattice, so the same pits fall in the same
+        // places on a phone and in a large print. Last two octaves are grain.
+        let seed = 7919;
+        const random=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
+        const out=new Float32Array(w*h);
+        for (const [k,strength] of [[4,.48],[9,.31],[20,.29],[45,.22],[90,.16],[203,.13],[475,.11],[1100,.085]]) {
+            const cols=2+Math.ceil(k*1.5), rows=k+2, field=new Float32Array(cols*rows);
+            for (let i=0;i<field.length;i++) field[i]=random()-.5;
+            const fade=t=>t*t*(3-2*t);
+            for (let y=0;y<h;y++) {
+                const v=y*k/h, j=v|0, f=fade(v-j), offset=j*cols;
+                for (let x=0;x<w;x++) {
+                    const u=x*k/h, i=u|0, a=offset+i, b=a+cols, c=fade(u-i);
+                    const p=field[a]+(field[a+1]-field[a])*c, q=field[b]+(field[b+1]-field[b])*c;
+                    out[y*w+x]+=strength*(p+(q-p)*f);
+                }
+            }
+        }
+        const raw=new Uint8ClampedArray(w*h*4);
+        for(let i=0;i<w*h;i++) {
+            const n=out[i], rust=clamp(.6+1.85*n), ox=clamp(.025+4.8*(n-.168));
+            const g=(random()-.5)*19+(n-(out[i-w]||0))*148+(random()<.004?-50:0);
+            raw[i*4]=49+rust*109+ox*60+g; raw[i*4+1]=41+rust*29+ox*46+g*.88;
+            raw[i*4+2]=36+rust*3+ox*10+g*.78;raw[i*4+3]=255;
+        }
+        return raw;
+    }
+    function smooth(path) {
+        // A fast finger leaves few points. Round the corners the same way on screen and in the print.
+        if (path.length<3) return path;
+        const out=[path[0]], at=i=>path[clamp(i,0,path.length-1)];
+        for (let i=0;i<path.length-1;i++) {
+            const a=at(i-1),b=path[i],c=path[i+1],d=at(i+2);
+            const n=Math.min(8,Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/.006))||1;
+            for (let j=1;j<=n;j++) {
+                const t=j/n,u=t*t,v=u*t;
+                const bend=k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*u+(3*b[k]-a[k]-3*c[k]+d[k])*v);
+                out.push(j===n?c:[bend(0),bend(1),b[2]+(c[2]-b[2])*t]);
+            }
+        }
+        return out;
+    }
+    function plate(canvas,w) {
+        const h=w*2/3;
+        canvas.width=w;canvas.height=h;
+        const ctx=canvas.getContext('2d',{alpha:false}), base=grain(w,h);
+        const depth=new Float32Array(w*h), face=new Int8Array(w*h*2);
+        const image=ctx.createImageData(w,h);
+        function cut(line) {
+            // Project each local pixel onto the closest point of a tapered
+            // capsule. Cut depth is the union of the grooves, not paint order.
+            const pts=smooth(line.path), length=[0];
+            for (let i=1;i<pts.length;i++) length.push(length[i-1]+Math.hypot(1.5*(pts[i][0]-pts[i-1][0]),pts[i][1]-pts[i-1][1]));
+            const size=h*line.width/200, total=length[length.length-1]||1;
+            function radius(i) {
+                const t=length[i]/total, p=pts[i][2];
+                return size*(.5+p)*(pts.length<3?1:.25+.75*Math.pow(Math.max(0,Math.sin(t*Math.PI)),.55));
+            }
+            for(let i=0;i<Math.max(1,pts.length-1);i++) {
+                const j=Math.min(i+1,pts.length-1), a=pts[i], b=pts[j];
+                const ax=a[0]*w,ay=a[1]*h,bx=b[0]*w,by=b[1]*h,dx=bx-ax,dy=by-ay;
+                const aa=radius(i),bb=radius(j), pad=Math.max(aa,bb)*1.19+1, div=dx*dx+dy*dy||1;
+                const x0=Math.max(0,Math.floor(Math.min(ax,bx)-pad)), x1=Math.min(w,Math.ceil(Math.max(ax,bx)+pad));
+                const y0=Math.max(0,Math.floor(Math.min(ay,by)-pad)), y1=Math.min(h,Math.ceil(Math.max(ay,by)+pad));
+                for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++) {
+                    const t=clamp(((x-ax)*dx+(y-ay)*dy)/div);
+                    const vx=x-ax-t*dx,vy=y-ay-t*dy,u=Math.sqrt(vx*vx+vy*vy);
+                    const d=1.18-u/(aa+t*(bb-aa)), k=y*w+x;
+                    if (d<=depth[k]) continue;
+                    depth[k]=d;face[2*k]=Math.round(126*vx/(u||1));face[2*k+1]=Math.round(126*vy/(u||1));
+                }
+            }
+        }
+        function light(degrees) {
+            const a=degrees*Math.PI/180, lx=Math.sin(a),ly=-Math.cos(a), data=image.data;
+            for (let y=0;y<h;y++) {
+                const v=(y/h-.5);
+                for(let x=0;x<w;x++) {
+                    const k=y*w+x, i=k*4, u=x/w-.5, d=depth[k];
+                    const r=u*lx+v*ly, ambient=.98+.41*r-.49*(u*u+v*v);
+                    let R=base[i]*ambient,G=base[i+1]*ambient,B=base[i+2]*ambient;
+                    if(d>0) {
+                        const out=(face[k*2]*lx+face[k*2+1]*ly)/126, slope=-out;   // a groove catches the light on its far wall
+                        if(d<.17) {
+                            const edge=d<.09?1-7*d:.33+1.4*clamp(out);
+                            R*=edge;G*=edge;B*=edge;
+                        } else {
+                            const horizon=clamp(.51+.62*slope+.27*r+.42*(d-.68));
+                            const sheen=clamp(1-9*Math.abs(horizon-.66));
+                            const nick=(base[i+2]-37)*.47;
+                            const steel=32+164*horizon+88*sheen+nick+18*r;
+                            const rim=d<.22?(slope>0?59:-21):d>1.14?-26:0;
+                            R=steel+rim+7-13*horizon;G=steel+rim;B=steel+rim+20*horizon-8;
+                        }
+                    }
+                    data[i]=R;data[i+1]=G;data[i+2]=B;data[i+3]=255;
+                }
+            }
+            ctx.putImageData(image,0,0);
+        }
+        return {cut,light,reset(lines){depth.fill(0);for (const line of lines) cut(line);}};
+    }
+    function gesture(width,curve) {
+        const path=[];
+        for(let i=0;i<=180;i++) path.push([...curve(i/180),.5]);
+        return {width,path};
+    }
+    const sample=[
+        gesture(7.2,t=>[.16+.69*t,.72-.54*Math.sin(t*2.68)+.11*Math.sin(t*5.2)]),
+        gesture(4.8,t=>[.74-.5*t+.13*Math.sin(2*Math.PI*t),.14+.65*t+.22*Math.sin(t*Math.PI)]),
+        gesture(1.5,t=>[.14+.74*t,.78-.54*Math.sin(t*2.65)+.11*Math.sin(t*5.2)])
+    ];
+    function open(direct) {
+        const t=words[TallerI18n.lang]||words.en;
+        const dialog=document.createElement('dialog');
+        const extra={
+            es:['Queda en esta pestaña. Descargá antes de cerrarla.','¿Salir sin conservar esta placa?','Salir','Guardar como imagen de 2400 × 1600'],
+            en:['Kept in this tab. Save before closing it.','Leave without keeping this plate?','Leave','Save a 2400 × 1600 image'],
+            pt:['Nesta aba. Salve antes de fechá-la.','Sair sem manter esta placa?','Sair','Salvar uma imagem de 2400 × 1600']
+        }[TallerI18n.lang]||[];
+        const archive={
+            es:['Archivo','Placa editable','Guardar placa editable','Abrir una placa','Cerrar','La placa no se pudo leer. Tu obra sigue igual.','¿Reemplazar la placa actual?','Reemplazar','Conservá el archivo .taller.json para seguir grabando en otro equipo.'],
+            en:['File','Editable plate','Save editable plate','Open a plate','Close','Unreadable plate. Your work is unchanged.','Replace your current plate?','Replace','Keep the .taller.json file to continue engraving on another device.'],
+            pt:['Arquivo','Placa editável','Salvar placa editável','Abrir uma placa','Fechar','Não foi possível ler a placa. Sua obra continua igual.','Substituir a placa atual?','Substituir','Guarde o arquivo .taller.json para continuar gravando em outro aparelho.']
+        }[TallerI18n.lang];
+        const shared=new URLSearchParams(location.search).get('shared')==='1';
+        const key='taller:hierro:1:'+location.pathname;
+        dialog.id='metal';dialog.setAttribute('aria-labelledby','ironTitle');
+        dialog.innerHTML=`
+          <header><h1 id="ironTitle" tabindex="-1">Taller <i>/</i> <em>${t[0]}</em></h1>
+            <button id="ironFile" aria-haspopup="dialog">${archive[0]}</button><button id="ironExit">${direct?t[1]:t[20]}</button></header>
+          <p class="ironGuide">${t[2]}</p>
+          <section class="ironArea"><div id="ironMount">
+            <canvas id="ironPlate" role="application" aria-label="${t[17]}" aria-describedby="ironKeys" tabindex="0"></canvas>
+            <canvas id="ironCursor" aria-hidden="true"></canvas>
+          </div></section>
+          <div class="ironNote"><output id="ironState"></output><span id="ironKeys">${t[10]}</span></div>
+          <div class="ironTools">
+            <label>${t[4]} <input id="ironLight" type="range" min="-85" max="85" value="-32"><output id="ironAngle"></output></label>
+            <label>${t[5]} <input id="ironWidth" type="range" min="1" max="12" value="5"></label>
+          </div>
+          <footer>
+            <button id="ironUndo">${t[6]}</button><button id="ironRedo">${t[7]}</button>
+            <button id="ironClear">${t[8]}</button><button id="ironSave" title="${extra[3]}">${t[9]}</button>
+          </footer>
+          <dialog id="ironFiles" aria-labelledby="ironFileTitle">
+            <h2 id="ironFileTitle">${archive[1]}</h2><p>${archive[8]}</p>
+            <button id="ironBackup">${archive[2]}</button>
+            <button id="ironOpen">${archive[3]}</button>
+            <input id="ironInput" type="file" hidden accept=".json,application/json">
+            <p id="ironError" role="status"></p><button id="ironClose">${archive[4]}</button>
+          </dialog>
+          <dialog id="ironAsk" aria-labelledby="ironQuestion"><p id="ironQuestion"></p>
+            <button id="ironStay" autofocus>${t[12]}</button><button id="ironYes"></button></dialog>`;
+        document.body.append(dialog);
+        const at=id=>dialog.querySelector('#iron'+id);
+        const canvas=at('Plate'), cursor=at('Cursor'), mount=at('Mount');
+        const undo=at('Undo'),redo=at('Redo'),clear=at('Clear'),save=at('Save');
+        const angle=at('Light'), width=at('Width'), note=at('State'), ask=at('Ask');
+        const stack=[],future=[];
+        let stale=false, example=true, drawing=null, who=null, current=[.5,.5,.5], last=null, kept=false, busy=false;
+        try {
+            const copy=!shared && JSON.parse(sessionStorage.getItem(key));
+            if (copy && Array.isArray(copy.lines) && copy.lines.every(l=>l && l.width>=1 && l.width<=12 &&
+                l.path?.length && Array.isArray(l.path) && l.path.every(p=>Array.isArray(p)&&p.length===3&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))) {
+                for (const l of copy.lines) stack.push(l);
+                angle.value=copy.angle;width.value=copy.width;kept=true;example=false;
+            }
+        } catch (_) { /* Storage is optional. */ }
+        dialog.addEventListener('keydown',e=>e.stopPropagation());
+        dialog.addEventListener('keyup',e=>e.stopPropagation());
+        dialog.showModal();
+        dialog.querySelector('#ironTitle').focus({preventScroll:true});
+        dialog.addEventListener('pointerdown',()=>dialog.classList.add('hand'),true);
+        dialog.addEventListener('keydown',()=>dialog.classList.remove('hand'),true);
+        const w=innerWidth<610?810:1230;
+        const surface=plate(canvas,w);
+        cursor.width=w;cursor.height=w*2/3;
+        const ctx=cursor.getContext('2d');
+        function resize(){
+            const area=mount.parentElement;
+            const a=Math.min(area.clientWidth,area.clientHeight*1.5);
+            mount.style.width=Math.floor(a)+'px';mount.style.height=Math.floor(a/1.5)+'px';
+        }
+        resize();
+        const watch=new ResizeObserver(resize);
+        watch.observe(mount.parentElement);
+        function keep(){
+            if(shared) return;
+            try {
+                if (stack.length) sessionStorage.setItem(key,JSON.stringify({lines:stack,angle:angle.value,width:width.value}));
+                else sessionStorage.removeItem(key);
+                kept=true;stale=false;
+            }catch(_){
+                // Storage.setItem is atomic. Dropping the old value here would
+                // erase the only completed copy when the new one cannot fit.
+                kept=false;stale=true;
+            }
+        }
+        function buttons(){
+            undo.disabled=!!drawing || !stack.length;redo.disabled=!!drawing || !future.length;
+            save.disabled=busy||!!drawing||!stack.length;clear.disabled=!!drawing || !stack.length;
+            const failed={es:'No se actualizó la copia. Descargá el PNG.',en:'Copy not updated. Save the PNG.',pt:'Cópia não atualizada. Salve o PNG.'};
+            note.textContent=stale&&!drawing?failed[TallerI18n.lang]:drawing?t[18]:example?t[3]:(stack.length?'× '+stack.length+' · ':'')+(kept?extra[0]:t[15]);
+        }
+        function relight(){
+            at('Angle').textContent=angle.value+'°';
+            angle.style.setProperty('--p',(Number(angle.value)+85)/1.7+'%');width.style.setProperty('--p',(width.value-1)/.11+'%');
+            surface.light(Number(angle.value));
+        }
+        function show(){surface.reset(example?sample:stack);relight();buttons();}
+        function refresh(){example=false;keep();show();}
+        let pending=false;
+        angle.oninput=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;relight();});}};
+        width.oninput=()=>width.style.setProperty('--p',(width.value-1)/.11+'%');
+        width.onchange=angle.onchange=()=>{if(!example){keep();buttons();}};
+        function point(e){
+            const r=canvas.getBoundingClientRect();
+            return [clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height),e.pointerType==='pen'&&e.pressure?e.pressure:.5];
+        }
+        function marker(showTip){
+            ctx.clearRect(0,0,cursor.width,cursor.height);
+            if(!showTip) return;
+            const x=current[0]*w,y=current[1]*cursor.height;
+            ctx.beginPath();ctx.arc(x,y,Number(width.value)*cursor.height/200,0,Math.PI*2);
+            ctx.strokeStyle='#110e0a';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='ivory';ctx.lineWidth=2;ctx.stroke();
+        }
+        function drag(p){
+            const x=p[0]*w,y=p[1]*cursor.height;
+            const gap=last?Math.hypot(x-last[0],y-last[1]):99;
+            if(gap<1.8)return;
+            ctx.lineWidth=cursor.height*drawing.width/100*(.5+p[2]);
+            ctx.lineCap='round';ctx.strokeStyle='#d4d6d4';ctx.beginPath();ctx.moveTo(...(last||[x-.1,y]));ctx.lineTo(x,y);ctx.stroke();
+            last=[x,y];current=p;drawing.path.push(p);
+        }
+        function begin(id,p){
+            if(drawing||busy) return;
+            marker(false);
+            drawing={path:[],width:Number(width.value)};last=null;who=id;
+            if(example){surface.reset([]);relight();}
+            buttons();drag(p);
+        }
+        function end(cancel){
+            if(!drawing)return;
+            const line=drawing,id=who;
+            drawing=who=null;
+            if(typeof id==='number' && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+            marker(id==='key');
+            if(cancel){show();return;}
+            example=false;stack.push(line);future.length=0;
+            surface.cut(line);relight();keep();buttons();
+        }
+        canvas.onpointerdown=e=>{
+            if (drawing || busy || e.button!==0) return;
+            e.preventDefault();canvas.focus({preventScroll:true});
+            canvas.setPointerCapture(e.pointerId);begin(e.pointerId,point(e));
+        };
+        canvas.onpointermove=e=>{
+            if(e.pointerId===who) drag(point(e));
+            else if(!drawing && e.pointerType!=='touch'){current=point(e);marker(true);}
+        };
+        canvas.onpointerleave=()=>{if(!drawing)marker(false);};
+        canvas.onpointerup=e=>{if(e.pointerId===who){drag(point(e));end(false);}};
+        canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(e.pointerId===who)end(false);};
+        canvas.onfocus=()=>marker(true);
+        canvas.onblur=()=>{if(who==='key')end(false);marker(false);};
+        canvas.onkeydown=e=>{
+            if (e.key==='Escape' && drawing) {e.preventDefault();end(true);return;}
+            if(who!==null&&who!=='key')return;
+            if(e.key===' '||e.key==='Enter'){
+                e.preventDefault();if(!e.repeat){if(drawing)end(false);else begin('key',current);}return;
+            }
+            const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+            if(!dir)return;
+            e.preventDefault();
+            const step=e.shiftKey ? .006 : .036;
+            current=[clamp(current[0]+dir[0]*step/1.5),clamp(current[1]+dir[1]*step),.5];
+            if(drawing)drag(current);else marker(true);
+        };
+        undo.onclick=()=>{future.push(stack.pop());refresh();};
+        redo.onclick=()=>{stack.push(future.pop());refresh();};
+        function confirmAction(question,label,action){
+            at('Question').textContent=question;at('Yes').textContent=label;
+            at('Yes').onclick=()=>{ask.close();action();};at('Stay').onclick=()=>ask.close();
+            ask.showModal();at('Stay').focus();
+        }
+        clear.onclick=()=>confirmAction(t[11],t[13],()=>{stack.length=future.length=0;refresh();canvas.focus();});
+        function leave(){
+            if(drawing){end(true);return;}
+            const close=()=>{
+                watch.disconnect();dialog.close();dialog.remove();
+                if(direct){const u=new URL(location.href);u.searchParams.delete('metal');location.replace(u.href);}
+            };
+            if(stack.length&&!kept)confirmAction(extra[1],extra[2],close);else close();
+        }
+        at('Exit').onclick=leave;
+        const files=at('Files'),input=at('Input'),warning=at('Error');
+        at('File').onclick=()=>{
+            if(drawing||busy)return;
+            warning.textContent='';at('Backup').disabled=!stack.length;
+            files.showModal();
+        };
+        at('Close').onclick=()=>files.close();
+        at('Backup').onclick=()=>{
+            const copy={format:'taller-iron',version:1,angle:+angle.value,width:+width.value,lines:stack};
+            const a=document.createElement('a');
+            if(!validFile(copy)||JSON.stringify(copy).length>10000000){
+                warning.textContent={es:'Placa demasiado grande para editar. Guardá el PNG.',en:'Plate too large to edit. Save the PNG.',pt:'Placa muito grande para editar. Salve o PNG.'}[TallerI18n.lang];
+                return;
+            }
+            a.download='Taller-'+t[0]+'.taller.json';
+            a.href=URL.createObjectURL(new Blob([JSON.stringify(copy)],{type:'application/json'}));
+            files.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+        };
+        at('Open').onclick=()=>{input.value='';input.click();};
+        function validFile(item) {
+            if(item?.version!==1||item.format!=='taller-iron'||!Array.isArray(item.lines)||!item.lines.length||
+                !Number.isInteger(item.angle)||Math.abs(item.angle)>85||!Number.isInteger(item.width)||item.width<1||item.width>12)return false;
+            let n=0, travel=0;
+            for(const l of item.lines){
+                if(!Number.isInteger(l?.width)||l.width<1||l.width>12||!Array.isArray(l.path)||!l.path.length)return false;
+                let prev;
+                for(const pt of l.path){
+                    if(++n>160000||!Array.isArray(pt)||pt.length!==3||pt.some(v=>!Number.isFinite(v)||v<0||v>1))return false;
+                    if(prev)travel+=Math.hypot(pt[0]-prev[0],pt[1]-prev[1]);
+                    if(travel>850)return false;
+                    prev=pt;
+                }
+            }
+            return true;
+        }
+        input.onchange=async()=>{
+            const file=input.files?.[0];if(!file)return;
+            try{
+                if(file.size>10000000)throw Error('size');
+                const data=JSON.parse(await file.text());
+                if(!validFile(data))throw Error('format');
+                if(!files.open)return;
+                const load=()=>{
+                    stack.length=future.length=0;
+                    for(const line of data.lines)stack.push({width:line.width,path:line.path});
+                    angle.value=data.angle;width.value=data.width;refresh();canvas.focus();
+                };
+                files.close();
+                if(stack.length||future.length)confirmAction(archive[6],archive[7],load);
+                else load();
+            }catch(_){warning.textContent=archive[5];}
+        };
+        dialog.oncancel=e=>{if(e.target===dialog){e.preventDefault();leave();}};
+        save.onclick=async()=>{
+            busy=true;buttons();
+            try {
+                const image=document.createElement('canvas'),print=plate(image,2400);
+                print.reset(stack);print.light(Number(angle.value));
+                const blob=await new Promise(ok=>image.toBlob(ok,'image/png'));
+                if (!blob?.size) throw Error('PNG');
+                const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+                a.download='Taller-'+t[0]+'-'+angle.value+'deg.png';dialog.append(a);a.click();a.remove();
+                setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+                busy=false;buttons();
+            }catch(_){busy=false;buttons();note.textContent=t[14];}
+        };
+        show();
+    }
+    return {open};
+}());
 </script>
 <script>
 (function () {
@@ -5468,6 +6165,20 @@ function offerPaper() {
     var CONFIG = window.TALLER_CONFIG || {};
     var t = TallerI18n.t;
     TallerI18n.apply(document.body);
+    var initialRoute = new URLSearchParams(location.search);
+    var canEngrave = !CONFIG.host && !!document.createElement('canvas').getContext('2d');
+    if (canEngrave && initialRoute.get('metal') === '1' && !initialRoute.has('lesson') && !initialRoute.has('clase')) {
+        window.tallerLoaded();
+        document.getElementById('workspace').inert = true;
+        document.getElementById('workspace').style.visibility = 'hidden';
+        TallerMetal.open(true);
+        return;
+    }
+    ['intro-metal','menu-metal','no-metal'].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (!canEngrave) b.hidden = true;
+        else b.onclick = function () { TallerMetal.open(false); };
+    });
 
     /* Pigmentos en el modelo del motor (rojo, azul, amarillo): así se mezclan como pintura real.
        Amarillo y azul dan verde; rojo y amarillo, naranja; rojo y azul, violeta.
@@ -5582,7 +6293,20 @@ function offerPaper() {
     }
     var pared = null, forge = null;
     if (CONFIG.room) { pared = new Image(); pared.src = CONFIG.room; pared.onload = function () { if (taller) taller.needsPresent = true; }; }
+    // A personal suggestion is never part of a canvas until the author confirms it.
+    var sharedDevice = new URLSearchParams(location.search).get('shared') === '1';
+    var suggest = !sharedDevice && !CONFIG.host && window.top === window.self;
+    var nameKey = 'taller:personal-name:1', proposed = '';
     var autorConfirmado = '';
+    function readName() {
+        if (!suggest) return '';
+        try { return (localStorage.getItem(nameKey) || '').trim().slice(0,40); } catch (e) { return ''; }
+    }
+    function forgetName() {
+        try { localStorage.removeItem(nameKey); return !localStorage.getItem(nameKey); } catch (e) { return false; }
+    }
+    function nameStatus(msg) { $('nameNote').textContent = t(msg); $('nameNote').hidden = false; }
+    $('rememberRow').hidden = !suggest;
     $('autor').value = autorConfirmado;
 
     /* ---------- la firma: la persona la dibuja con el dedo o la escribe; va sobre la obra, abajo ---------- */
@@ -5624,7 +6348,7 @@ function offerPaper() {
     function drawFirma(c, w, h) {
         if (!firmada || !hayFirma()) return;
         var lado = Math.min(w, h), mx = w * 0.045, my = h * 0.04, maxW = w * 0.34, maxH = lado * 0.11, der = firma.lado !== 'izq';
-        var tinta = taller && taller.iron && firma.tinta === '#14110f' ? '#ddd3c2' : firma.tinta;
+        var tinta = taller && taller.iron && (!taller.cut || taller.cut < (der ? .8 : .2)) && firma.tinta === '#14110f' ? '#ddd3c2' : firma.tinta;
         c.save();
         if (firma.trazos.length) {
             var x0 = 9, y0 = 9, x1 = -9, y1 = -9;
@@ -5760,6 +6484,15 @@ function offerPaper() {
     var ui = {
         aspect: HOST && HOST.aspect,
         signatureState: currentSignature,
+        // The other side of a canvas change belongs to that one boundary.
+        // Never infer it from the current name, tool or a different painting.
+        boundarySignature: function (change) { return atBoundary.get(change) || null; },
+        loadBoundary: function (change) {
+            if (change.t === 'tela') {
+                atBoundary.set(change, change.opposite || null);
+                delete change.opposite;
+            }
+        },
         exchangeSignature: exchangeSignature,
         stageRect: function () { placeStage(); var r = stage.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; },
         onLayout: function (r) {
@@ -5821,7 +6554,7 @@ function offerPaper() {
     var canvas = $('gl');
     if (CONFIG.simple) {
         var otra = CONFIG.simple;
-        try { otra = new URL(CONFIG.simple, document.baseURI); otra.searchParams.set('lang', TallerI18n.lang); otra = otra.href; } catch (e) { otra = CONFIG.simple; }   // llega en el mismo idioma
+        try { otra = new URL(CONFIG.simple, document.baseURI); otra.searchParams.set('lang', TallerI18n.lang); if (sharedDevice) otra.searchParams.set('shared', '1'); otra = otra.href; } catch (e) { otra = CONFIG.simple; }   // llega en el mismo idioma
         $('trazo-alternativo').href = otra; $('trazo-alternativo').hidden = false;
     }
     wgl = WrappedGL.create(canvas, { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
@@ -5831,8 +6564,10 @@ function offerPaper() {
         $('sinsoporte').hidden = false;
         dock.style.display = 'none';
         document.querySelectorAll('.top,#gl').forEach(function (e) { e.inert = true; });
+        var query=new URLSearchParams(location.search);
+        var inkLesson=TALLER_LESSONS.find(function (l) { return l.id===(query.get('lesson') || query.get('clase')); });
         if (CONFIG.simple) $('trazo-alternativo').focus({ preventScroll: true });
-        else offerPaper();
+        if (inkLesson || !CONFIG.simple) offerPaper(inkLesson);
         return;
     }
 
@@ -5873,6 +6608,11 @@ function offerPaper() {
     var storageWarningShown = false;
     function storageNotice(ok) {
         if (HOST) return;
+        if (sharedDevice) {
+            $('estado-guardado').textContent = t('Aparato compartido. Descargá antes de cerrar. Recargá entre turnos.');
+            $('estado-guardado').dataset.storage = 'shared';
+            return;
+        }
         var msg = ok ? 'El navegador puede recordar tu cuadro si permite guardar datos. Descargá un PNG antes de cerrar. Tus fotos y pinturas no se suben.' : 'Este navegador no pudo guardar tu cuadro. Descargá un PNG antes de salir.';
         var where = $('estado-guardado');
         where.textContent = t(msg);
@@ -5899,9 +6639,9 @@ function offerPaper() {
     }
     function saveNow(whole) {
         clearTimeout(saveT); saveT = null;
-        if (!taller || leaving || taller.lost || wgl.gl.isContextLost()) return;
+        if (sharedDevice || !taller || leaving || taller.lost || wgl.gl.isContextLost()) return;
         if (!known || preview || taller.film || taller.painting) return saveSoon();
-        if (HOST) { dirtySince = 0; HOST.changed(taller.canReplay()); return; }
+        if (HOST) { dirtySince = 0; HOST.changed(taller.canReplay() || taller.canRedo() || (taller.canUndo() && taller.ops.some(function (o) { return !!o.p; }))); return; }
         try {
             if (job) job.drop();
             var mine = job = taller.copyJob(), since = performance.now();
@@ -5940,11 +6680,11 @@ function offerPaper() {
     /* El cuadro que estaba antes de una tela nueva no se pierde al cerrar: queda uno, y se vuelve desde el menú. */
     function showPrevious() { $('volver-anterior').hidden = false; }
     function keepPrevious() {
-        if (HOST || !taller.canReplay()) return;
+        if (sharedDevice || HOST || !taller.canReplay()) return;
         try { DB.save(taller.serialize(), 'anterior').then(showPrevious, function () { storageNotice(false); }); } catch (e) { storageNotice(false); }
     }
     $('volver-anterior').addEventListener('click', function () {
-        if (!taller || leaving || taller.film) return;
+        if (sharedDevice || !taller || leaving || taller.film) return;
         // Discard the incomplete GPU read before exchanging slots. Never let
         // its next frame overwrite the canvas that the transaction restores.
         leaving = true;
@@ -5959,10 +6699,17 @@ function offerPaper() {
 
     var first = new Promise(function (ok) {
         var gaveUp = false;
+        function none() { known = true; storageNotice(false); ok(null); }
+        if (HOST && HOST.initial) {
+            known = true;
+            HOST.initial().then(function (state) {
+                return state ? Taller.fromClass(state) : null;
+            }).then(ok, function () { ok(null); });
+            return;
+        }
+        if (HOST || sharedDevice) { none(); return; }
         setTimeout(function () { gaveUp = true; ok(null); }, 2500);
         setTimeout(function () { known = true; }, 20000);
-        function none() { known = true; storageNotice(false); ok(null); }
-        if (HOST) { none(); return; }
         try {
             DB.load().then(function (saved) {
                 if (gaveUp && saved) late(saved);
@@ -5989,13 +6736,20 @@ function offerPaper() {
         hinting = true;
         toast(t(window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'Un dedo pinta. Dos acercan la tela.' : 'Pintá con el mouse. La rueda acerca la tela.'), 9000);
     }
-    first.then(function (saved) {
+    first.then(async function (saved) {
         try { taller = new Taller(canvas, FRP_SHADERS, ui, saved || null); } catch (e) {
             if (!saved) throw e;
             taller = new Taller(canvas, FRP_SHADERS, ui, null);
         }
         // restore() uses the saved operations only when the image was accepted.
         var restored = saved && taller.ops === saved.ops;
+        if (HOST && saved && saved.session && restored) {
+            try {
+                await taller.reopenHistory(saved.session);
+                HOST.recovered = true;
+                HOST.brush = saved.session.brush;
+            } catch (err) { HOST.recovered = false; }
+        }
         window.tallerLoaded();
         restoreSignature(restored && saved.signature);
         start(!!(restored && taller.canReplay()), restored && saved.lesson);
@@ -6164,11 +6918,15 @@ function offerPaper() {
         behind.forEach(function (e) { e.inert = true; });
         picking(false);
         $('toast').classList.remove('on');
-        var f = m.querySelector('button,input,video');
+        // Enter at the heading on a signing sheet. The erase button may be
+        // hidden, and focusing the name would open a keyboard over the pad.
+        var f = id === 'firma' ? ($('h-firma').getClientRects().length ? $('h-firma') : m) : Array.from(m.querySelectorAll('button,input,video')).find(function (e) {
+            return !e.disabled && e.getClientRects().length;
+        });
         if (f) f.focus({ preventScroll: true });
     }
     function close(id) {
-        if (id === 'firma') { $('autor').value = autorConfirmado; trazo = null; draft = null; }
+        if (id === 'firma') { proposed = ''; $('rememberName').checked = false; $('autor').value = ''; trazo = null; draft = null; }
         $(id).hidden = true;
         if (document.querySelector('.modal:not([hidden])')) return;
         behind.forEach(function (e) { e.inert = false; });
@@ -6357,8 +7115,30 @@ function offerPaper() {
         $('firma-lado-t').textContent = t(draft.lado === 'izq' ? 'A la izquierda' : 'A la derecha');
     }
     document.querySelectorAll('[data-tinta]').forEach(function (b) { b.style.background = b.dataset.tinta; b.addEventListener('click', function () { draft.tinta = b.dataset.tinta; paintPad(); }); });
+    $('rememberName').onchange = function () {
+        if (!suggest || this.checked) return;
+        if (!firmada && $('autor').value === proposed) $('autor').value = '';
+        proposed = '';
+        if (draft) paintPad();
+        if (forgetName()) nameStatus('Tu nombre se borró de las sugerencias.');
+        else nameStatus('No se pudo borrar el nombre. Para compartir usá el modo de aula.');
+    };
+    function expireSuggestion() {
+        if (proposed && readName() !== proposed) {
+            if (!firmada && $('autor').value === proposed) $('autor').value = '';
+            $('rememberName').checked = false;
+            proposed = '';
+            if (draft) paintPad();
+        }
+    }
+    window.addEventListener('storage', expireSuggestion);
+    window.addEventListener('pageshow', expireSuggestion);
+    document.addEventListener('visibilitychange', expireSuggestion);
     function openFirma(paraGuardar) {
-        $('autor').value = autorConfirmado;
+        proposed = readName();
+        $('autor').value = firmada ? autorConfirmado : proposed;
+        $('rememberName').checked = !!proposed && (!firmada || autorConfirmado === proposed);
+        $('nameNote').hidden = true;
         alFirmar = paraGuardar;
         draft = { trazos: firma.trazos.slice(), tinta: firma.tinta, lado: firma.lado };
         $('firma-ok').textContent = t(paraGuardar ? 'Firmar y guardar' : 'Firmar');
@@ -6383,10 +7163,16 @@ function offerPaper() {
     $('firma-lado').addEventListener('click', function () { draft.lado = draft.lado === 'izq' ? 'der' : 'izq'; paintPad(); });
     $('firma-ok').addEventListener('click', function () {
         autorConfirmado = $('autor').value.trim();
+        var failedName = false;
+        if (suggest && $('rememberName').checked && autorConfirmado) {
+            try { localStorage.setItem(nameKey,autorConfirmado); failedName = readName() !== autorConfirmado; }
+            catch (e) { failedName = true; }
+        }
         firma = draft;
         sign(true);
         close('firma');
         if (alFirmar) $('guardar').click(); else toast(t('Firmada'));
+        if (failedName) toast(t('No se pudo recordar el nombre. La firma es de esta tela.'), 6000);
     });
     $('firma-no').addEventListener('click', function () {
         close('firma');
@@ -6464,13 +7250,35 @@ function offerPaper() {
     });
     /* ---------- al hierro ---------- */
 
+    // Cut through the current painting. The renderer uses the same coordinate for export.
+    function setSplit(on) {
+        $('splitRow').hidden = !on;
+        $('splitToggle').setAttribute('aria-pressed', String(on));
+        taller.cut = on ? $('cut').valueAsNumber / 100 : 0;
+        $('cut').style.setProperty('--p', (taller.cut * 100) + '%');
+        $('cut').setAttribute('aria-valuetext', t('Pintura') + ' ' + $('cut').value + '%, ' + t('Hierro') + ' ' + (100 - $('cut').valueAsNumber) + '%');
+        taller.needsRedraw = true;
+        showFirma();
+    }
+    $('splitToggle').onclick = function () {
+        if (!forge) return;
+        var on = $('splitRow').hidden;
+        if (on) {
+            forge.t0 = performance.now() - 9000;
+            taller.setIron(1, forge.x * .42, forge.y * .42);
+            $('cut').value = 50;
+        }
+        setSplit(on);
+        if (on) $('cut').focus({preventScroll:true});
+    };
+    $('cut').oninput = function () { if (forge) setSplit(true); };
     function tilt(x, y) { if (forge) { forge.tx = Math.max(-1, Math.min(1, x)); forge.ty = Math.max(-1, Math.min(1, y)); } }
     function onTilt(e) {
         if (!forge || e.gamma === null || e.beta === null) return;
         if (forge.beta === undefined) forge.beta = e.beta;
         tilt(e.gamma / 32, (e.beta - forge.beta) / 32);
     }
-    function onPoint(e) { if (e.pointerType === 'mouse' || e.buttons) tilt(e.clientX / window.innerWidth * 2 - 1, 1 - e.clientY / window.innerHeight * 2); }
+    function onPoint(e) { if (e.target.closest?.('#forja')) return; if (e.pointerType === 'mouse' || e.buttons) tilt(e.clientX / window.innerWidth * 2 - 1, 1 - e.clientY / window.innerHeight * 2); }
     $('al-hierro').addEventListener('click', function () {
         if (vacia()) return;
         if (clase && !clase.hidden) endLesson();
@@ -6483,7 +7291,7 @@ function offerPaper() {
         var mine = forge = { t0: performance.now(), tx: 0, ty: 0, x: 0, y: 0 };
         // iPhone pide permiso para saber cómo está inclinado, y solo dentro de un toque
         var D = window.DeviceOrientationEvent;
-        if (D && D.requestPermission) D.requestPermission().then(function (r) { if (r === 'granted') window.addEventListener('deviceorientation', onTilt); }, function () { /* sin permiso, la luz sigue al dedo */ });
+        if (D && D.requestPermission) D.requestPermission().then(function (r) { if (r === 'granted' && forge === mine) window.addEventListener('deviceorientation', onTilt); }, function () { /* sin permiso, la luz sigue al dedo */ });
         else if (D) window.addEventListener('deviceorientation', onTilt);
         window.addEventListener('pointermove', onPoint);
         (function step() {
@@ -6500,10 +7308,11 @@ function offerPaper() {
         forge = null;
         window.removeEventListener('deviceorientation', onTilt);
         window.removeEventListener('pointermove', onPoint);
-        taller.setIron(null);
+        taller.setIron(null); setSplit(false);
         $('forja').hidden = true;
         document.body.classList.remove('mirando');
         behind.forEach(function (e) { e.inert = false; });
+        $('al-hierro').focus({preventScroll:true});
     });
     $('forja-guardar').addEventListener('click', function () { $('guardar').click(); });
 
@@ -6542,6 +7351,21 @@ function offerPaper() {
         $('leer-paso').setAttribute('aria-expanded', 'false');
         taller.layout(false);
     });
+    function restoreBrush(snapshot) {
+            if (swatches[snapshot.color]) swatches[snapshot.color].click();
+            else if (Array.isArray(snapshot.custom) && snapshot.custom.length === 3 && snapshot.custom.every(function (x) { return Number.isFinite(x) && x >= 0 && x <= 1; })) {
+                ownColour(snapshot.custom); mine.click();
+            }
+            Object.keys(cfg).forEach(function (key) {
+                var size = snapshot.sizes && snapshot.sizes[key];
+                if (Number.isFinite(size)) cfg[key].tam = Math.max(+rTam.min, Math.min(+rTam.max, size));
+            });
+            showTool(Object.hasOwn(cfg, snapshot.tool) ? snapshot.tool : 'oleo');
+            [rCarga, rFluidez, rPresion, rFuerza].forEach(function (r, i) {
+                if (snapshot.values && Number.isFinite(snapshot.values[i])) setRange(r, snapshot.values[i]);
+            });
+            if (selected) pal.scrollLeft = selected.offsetLeft - pal.offsetWidth / 2;
+    }
     function showStep(snapshot) {
         $('leer-paso').setAttribute('aria-expanded', String(snapshot ? !!snapshot.open : lesson.i === 0));
         if (!snapshot) lesson.from = taller.ops.length;
@@ -6555,19 +7379,7 @@ function offerPaper() {
         taller.zoomReset();
         taller.layout(false);
         if (snapshot) {
-            if (swatches[snapshot.color]) swatches[snapshot.color].click();
-            else if (Array.isArray(snapshot.custom) && snapshot.custom.length === 3 && snapshot.custom.every(function (x) { return Number.isFinite(x) && x >= 0 && x <= 1; })) {
-                ownColour(snapshot.custom); mine.click();
-            }
-            Object.keys(cfg).forEach(function (key) {
-                var size = snapshot.sizes && snapshot.sizes[key];
-                if (Number.isFinite(size)) cfg[key].tam = Math.max(+rTam.min, Math.min(+rTam.max, size));
-            });
-            showTool(Object.hasOwn(cfg, snapshot.tool) ? snapshot.tool : st.tool);
-            [rCarga, rFluidez, rPresion, rFuerza].forEach(function (r, i) {
-                if (snapshot.values && Number.isFinite(snapshot.values[i])) setRange(r, snapshot.values[i]);
-            });
-            if (selected) pal.scrollLeft = selected.offsetLeft - pal.offsetWidth / 2;
+            restoreBrush(snapshot);
             return;
         }
         if (st.color !== undefined) swatches[st.color].click();
@@ -6755,7 +7567,15 @@ function offerPaper() {
     } else hint();
 
     window.__tallerUI = { DEMO: DEMO, PALETA: PALETA, saveNow: saveNow };
+    if (HOST && HOST.recovered && HOST.brush) restoreBrush(HOST.brush);
     if (HOST) HOST.ready({
+        copy: function () {
+            return taller.classCopy({
+                tool:tool, color:swatches.indexOf(selected), custom:selected === mine ? mineRyb.slice() : null,
+                sizes:{ oleo:cfg.oleo.tam, pastel:cfg.pastel.tam, difuminar:cfg.difuminar.tam },
+                values:[rCarga,rFluidez,rPresion,rFuerza].map(function(r){return +r.value;})
+            });
+        },
         busy: function () { return !!(busy || taller.painting || taller.film || document.querySelector('.modal:not([hidden])')); },
         empty: function () { return !taller.canReplay(); },
         reference: setModelo,

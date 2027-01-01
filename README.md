@@ -1,20 +1,34 @@
-<div align="center">
-
 # Taller
 
-**An oil and pastel studio that opens in the browser. Free, for anyone.**
+**[Paint now](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=en)** · [Pintá](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=es) · [Pinte](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=pt) · [Castellano](README.es.md) · [Português](#em-português)
 
-[**Paint now**](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=en) · [Español](README.es.md) · [Put it on your site](#put-it-on-your-own-site) · [Montepilatus](#where-it-comes-from)
+Paint in oil with your finger. Turn the stroke to iron, whole or up to the line you choose.
 
-![Painting a sunset over the sea in Taller](docs/demo.gif)
+[![One stroke crosses from oil to iron.](docs/taller-social.jpg)](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=en)
 
-</div>
+**[Or engrave the iron itself](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=en&metal=1).** Cut a groove, move the light and save that angle as a 2400 × 1600 PNG.
+
+[<img src="docs/grabado.jpg" width="480" alt="Two sweeping cuts catch the light on a sheet of rusted iron.">](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=en&metal=1)
+
+[Shared tablet](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=en&shared=1) · [Download one offline HTML](https://github.com/fedehostel7-sudo/taller/releases/latest/download/taller.html) · [School setup](#put-it-on-your-own-site)
+
+<img src="docs/demo.gif" width="480" alt="Painting a sunset over the sea in Taller.">
+
+On your own device, you can ask Taller to suggest your name. You still sign each canvas yourself. Uncheck the box to forget the suggestion. On a shared device use the link above, save the picture and reload between painters. That link skips saved pictures and names. Close other tabs first.
+
+*Em um tablet compartilhado, abra [uma tela em branco](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=pt&shared=1). Pinte, toque em **Em ferro → Corte**, salve a imagem e recarregue a página para a próxima pessoa.*
 
 Open the page on a phone or a computer and paint: no account, no install, and your paintings and photos are never uploaded. The brush has bristles, wet colours mix on the linen, and blue and yellow give green, because the paint works with pigments and not with light.
 
 It was made by a sculptor, Federico Rodríguez Páez, for people who have never held a brush and for those who teach them. A school, a library or a museum can put it on its own site with one file. It has been online since October 2026.
 
-This page describes version 2.3.2, the one that opens in the links here. The studio at federicorodriguezpaez.com is updated separately and may be a version behind. The Menu has shown the version since 2.3.1.
+This page describes version 2.5.0, the one that opens in the links here. The studio at federicorodriguezpaez.com is updated separately and may be a version behind. The Menu has shown the version since 2.3.1.
+
+### Engraving
+
+Your first mark replaces the example. Use the arrows to move on the focused plate. Space lowers and lifts the tool. Escape cancels a stroke. The tab remembers the plate when storage allows. On [a shared device](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=en&metal=1&shared=1) download before leaving. The PNG keeps the light you chose. Use **File → Save editable plate** to take the grooves, width and light to a new tab or another computer. Reopen the `.taller.json` file in the same menu. This file stores coordinates, not personal details. Up to 10 MB, 160,000 points and 850 plate lengths.
+
+The plate uses Canvas 2D. `src/metal.js` computes the depth and light response of each groove. Oil painting uses David Li’s MIT-licensed Fluid Paint engine.
 
 ## What it does
 
@@ -51,6 +65,8 @@ Send a link and the class starts there, on a fresh canvas:
 | Afternoon sea | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=mar&lang=en> |
 | Pear against the light | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=pera&lang=en> |
 | Iron grass | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=varillas&lang=en> |
+
+For a shared device append `&shared=1` to **any** lesson link. [Three greens on a shared tablet](https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=verdes&lang=en&shared=1). Reopen the original lesson link for each group. Without WebGL each lesson has a short ink study with its own colours and instructions.
 
 To share a lesson, copy a link from the table. The browser removes the lesson from the address when it starts. You can also use `lang=es` or `lang=pt`. On a short screen, tap **Read step** to close or reopen the instruction.
 
@@ -160,3 +176,17 @@ The code is under the [MIT licence](LICENSE). The photographs in `docs/montepila
 ## Contributing
 
 Another language is the easiest way to start: it is one table in `src/i18n.js`, and the tests tell you what is missing. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+[Credits for all five photographs](docs/montepilatus/CREDITOS.md)
+
+## Em português
+
+**[Comece pelo ferro](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=pt&metal=1)**. Faça um traço e mova a luz. A primeira marca substitui o exemplo. Com a placa em foco, use as setas para mover a ponta, Espaço para apoiar e levantar e Esc para cancelar o traço.
+
+- **Salvar PNG** dá uma imagem de 2400 × 1600 com a iluminação escolhida.
+- **Arquivo → Salvar placa editável** guarda os sulcos e a luz em `.taller.json`. Escolha **Abrir uma placa** no mesmo menu para continuar em outro aparelho. Um arquivo inválido não substitui a sua peça.
+- **Óleo e pastel** abre a pintura. Selecione um material e faça uma pincelada. Toque em **Em ferro** e depois em **Corte**. Deslize a borda para comparar a tinta e o metal.
+
+Para usar o [tablet compartilhado](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=pt&shared=1), feche outras abas, baixe a obra e recarregue a página entre as pessoas. Para a aula sem internet, leve só `docs/index.html`. O ferro funciona em Canvas 2D. O óleo e o pastel precisam de WebGL. O arquivo também oferece tinta plana.
+
+A simulação a óleo usa Fluid Paint, de David Li. O código usa a licença MIT. As [fotografias](docs/montepilatus/CREDITOS.md) e as obras retratadas ficam fora dessa licença.

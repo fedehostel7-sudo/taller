@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.5.0
+
+- Save the editable plate as a local .taller.json file. Reopen it on a different device, undo marks and change the lighting.
+- Engrave an iron plate with touch, a stylus, a mouse or arrow keys. Change the light, undo, redo and export a 2400 × 1600 PNG. Open `?metal=1` directly, even without WebGL.
+- Remember the plate in this tab when possible. `shared=1` leaves existing plates alone and starts fresh. Oil, pastel, ink and all five lesson links remain available.
+- The classroom host can now recover the texture and undo history of a canvas. The oil simulator retains David Li’s MIT credit.
+- Cut a painting between pigment and iron. Slide the boundary and save the same cut in the PNG.
+- An optional name suggestion belongs to this browser. Only signing attaches it to the current canvas. Classroom links with `shared=1` skip name suggestions and saved paintings.
+- Focus the signing dialog heading even when there are no marks to erase. Pass shared mode on to the classroom fallback.
+- Each lesson link also opens a guided ink study on devices without WebGL.
+- Added full desktop Chrome to the browser checks alongside Chromium Headless Shell and WebKit.
+
 ## 2.3.2
 
 - On a device without WebGL the standalone file offers a 2D ink pad. Lessons ask before adding example paint. The tool panel stays clear of the canvas on short landscape screens.

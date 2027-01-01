@@ -324,3 +324,21 @@ body:has(#clase.viendo) :is(.top,.dock){opacity:.45}
  #clase .in{background:#14120f}
  #clase .bt button.oro{border-color:var(--line)}
 }
+
+#rememberRow{display:flex;align-items:center;gap:9px;font-size:14px;min-height:44px;cursor:pointer;line-height:1.35}
+#rememberRow[hidden],#splitRow[hidden]{display:none}
+#rememberRow input{flex:none;width:20px;height:20px;accent-color:var(--gold)}
+#nameNote{font-size:13px}
+#forja{width:min(520px,96vw);justify-content:center;align-items:center;bottom:max(10px,calc(var(--dockH,200px) / 2 - 54px));flex-wrap:wrap;gap:5px}
+#forja button{height:auto;min-height:44px;padding:8px clamp(8px,2vw,16px);font-size:clamp(14px,3.8vw,17px);white-space:normal}
+#splitToggle[aria-pressed=true]{border-color:var(--gold);color:var(--gold2)}
+#splitRow{display:flex;align-items:center;gap:12px;flex:0 0 96%;font:italic 16px var(--display);padding:2px 10px;color:var(--fg);background:var(--solid)}
+#cut{height:44px;min-width:40px;flex:1}
+#cut::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,#efe6d3,#ae623c)}
+#cut::-webkit-slider-thumb{width:23px;height:23px;margin-top:-10px;border:2px solid var(--gold2)}
+@media (orientation:landscape) and (max-height:650px){
+ #forja{bottom:6px;max-width:95vw;padding:3px;background:var(--solid)}
+ #forja button{font-size:14px;padding:6px 8px}
+ #splitRow{font-size:14px;min-width:184px;flex:1 1 190px;gap:6px}
+}
+@media(max-height:680px){ #firma .card{padding:12px;gap:6px} #firma .pad{height:92px} }

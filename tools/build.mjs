@@ -14,18 +14,28 @@ export function build() {
     const scripts = [
         read('src/i18n.js'), licence + engine,
         'var FRP_SHADERS = ' + JSON.stringify(shaders).replace(/</g, '\\u003c') + ';',
-        read('src/taller.js'), read('src/work.js'), read('src/lessons.js'), read('src/flat.js'), read('src/app.js')
+        read('src/taller.js'), read('src/work.js'), read('src/lessons.js'), read('src/flat.js'), read('src/metal.js'), read('src/app.js')
     ];
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Taller · Federico Rodríguez Páez">
+<meta property="og:description" content="Pintá al óleo con el dedo y volvé hierro la pincelada. O grabá la placa y mové la luz.">
+<meta property="og:url" content="https://fedehostel7-sudo.github.io/pleamar/taller.html">
+<meta property="og:image" content="https://fedehostel7-sudo.github.io/pleamar/docs/taller-social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Una misma pincelada pasa de pintura a hierro oxidado.">
+<meta name="twitter:card" content="summary_large_image">
 <title>Taller: oil and pastel in the browser</title>
-<meta name="description" content="A free painting studio that runs in the browser: wet oil that mixes like pigment, dry pastel on paper grain, smudging, pencil pressure.">
+<meta name="description" content="A free painting studio that runs in the browser: wet oil that mixes like pigment, dry pastel on paper grain, smudging, pencil pressure, and an iron plate to engrave.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0a09'/%3E%3Cpath d='M7 21C6 12 14 6 22 9c6 3 4 13-3 15-6 1-11 1-12-3z' fill='%23c6a24a'/%3E%3C/svg%3E">
 <style>
-${read('src/style.css')}</style>
+${read('src/style.css')}
+${read('src/metal.css')}</style>
 </head>
 <body>
 <noscript>Taller necesita JavaScript. / Taller needs JavaScript. / O Taller precisa de JavaScript.</noscript>

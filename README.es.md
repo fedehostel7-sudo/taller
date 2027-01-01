@@ -1,20 +1,32 @@
-<div align="center">
-
 # Taller
 
-**Un taller de óleo y pastel que se abre en el navegador. Gratis, para cualquiera.**
+**[Pintá ahora](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=es)** · [English](README.md) · [Português](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=pt)
 
-[**Pintar ahora**](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=es) · [English](README.md) · [Ponerlo en tu web](#ponerlo-en-tu-web) · [Montepilatus](#de-dónde-viene)
+Pintá al óleo con el dedo. Volvé hierro la pincelada, entera o hasta donde pongas el corte.
 
-![Un atardecer sobre el mar pintado en el Taller](docs/demo.gif)
+[![Una pincelada pasa del óleo al hierro.](docs/taller-social.jpg)](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=es)
 
-</div>
+**[O grabá directamente el hierro](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=es&metal=1).** Hacé un surco, mové la luz y guardá ese ángulo en un PNG de 2400 × 1600.
+
+[<img src="docs/grabado.jpg" width="480" alt="Dos curvas abiertas en el hierro oxidado devuelven la luz.">](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=es&metal=1)
+
+[Tableta compartida](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=es&shared=1) · [Descargar un HTML para usar sin red](https://github.com/fedehostel7-sudo/taller/releases/latest/download/taller.html) · [Instalación](#ponerlo-en-tu-web)
+
+<img src="docs/demo.gif" width="480" alt="Un atardecer sobre el mar pintado en el Taller.">
+
+En tu equipo podés pedir que te sugiera el nombre. Confirmá la firma en cada tela. Desmarcá la casilla para olvidarlo. En una tableta compartida cerrá las demás pestañas y usá el enlace de arriba. Saltea nombres y cuadros guardados. Descargá el trabajo y recargá la página entre dos personas.
 
 Abrís la página en el teléfono o en la computadora y pintás: sin cuenta, sin instalar nada y sin que tus pinturas ni tus fotos salgan de tu aparato. El pincel tiene cerdas, los colores se mezclan húmedos sobre el lino, y azul con amarillo da verde, porque trabaja con pigmentos y no con luz.
 
 Lo hizo un escultor, Federico Rodríguez Páez, para quien nunca agarró un pincel y para quien enseña. Una escuela, una biblioteca o un museo lo pueden poner en su propia web con un solo archivo. Está en línea desde octubre de 2026.
 
-Esta página describe la versión 2.3.2, la que se abre en los enlaces de acá. El de federicorodriguezpaez.com se actualiza aparte y puede ir una versión atrás. El número figura en el Menú desde la 2.3.1.
+Esta página describe la versión 2.5.0, la que se abre en los enlaces de acá. El de federicorodriguezpaez.com se actualiza aparte y puede ir una versión atrás. El número figura en el Menú desde la 2.3.1.
+
+### Grabar el hierro
+
+La muestra sale con tu primer trazo. Probá otra luz sobre el mismo surco. Con el teclado, tabulá hasta la placa y usá las flechas para moverte. Espacio apoya y levanta la punta. Escape cancela el trazo. La pestaña guarda la placa si tiene espacio. En equipo compartido, usá [esta entrada](https://fedehostel7-sudo.github.io/pleamar/taller.html?lang=es&metal=1&shared=1) y descargá antes de salir. El PNG lleva la luz elegida. Con **Archivo → Guardar placa editable** te llevás los surcos, el ancho y la luz a otra pestaña o equipo. Volvé a abrir el `.taller.json` desde ese menú. Contiene coordenadas, sin datos personales. Admite hasta 10 MB, 160.000 puntos y 850 largos de placa.
+
+El grabado corre en Canvas 2D. `src/metal.js` calcula la profundidad de los surcos y cómo les da la luz. Para pintar al óleo, Taller usa el motor de Fluid Paint de David Li, con licencia MIT.
 
 ## Qué hace
 
@@ -54,6 +66,8 @@ Mandás un enlace y la clase empieza ahí, con la tela limpia:
 | Pera a contraluz | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=pera&lang=es> |
 | Pasto de hierro | <https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=varillas&lang=es> |
 
+Para usar cualquiera de las cinco clases en una tableta compartida agregá `&shared=1` al final. [Tres verdes en tableta compartida](https://fedehostel7-sudo.github.io/pleamar/taller.html?lesson=verdes&lang=es&shared=1). Volvé a abrir el enlace original entre grupos. Sin WebGL, cada clase tiene un ejercicio breve con tinta y sus propios colores.
+
 Para compartir una clase copiá su enlace de la tabla. Al empezar, el navegador saca la clase de la dirección. También podés usar `lang=en` o `lang=pt`. En una pantalla baja, tocá **Leer paso** para cerrar o volver a abrir la consigna.
 
 ## Ponerlo en tu web
@@ -72,7 +86,7 @@ Para cambiarle el nombre, el idioma, las imágenes o la firma, editá [`src/conf
 
 Es el taller de [Montepilatus, Paseo de Arte](https://federicorodriguezpaez.com/montepilatus/), llevado a la pantalla.
 
-Montepilatus es un paseo de arte que Federico Rodríguez Páez fundó en Punta del Este, Uruguay, uno de los balnearios más caros de Sudamérica. La entrada fue siempre gratuita. Reúne más de 200 obras de 29 artistas de Uruguay, Argentina, Colombia y Venezuela.
+Montepilatus es un paseo de arte que Federico Rodríguez Páez fundó en Punta del Este, Uruguay. La entrada fue siempre gratuita. Reúne más de 200 obras de 29 artistas de Uruguay, Argentina, Colombia y Venezuela.
 
 Durante años abrió unas doce horas por día, con té y medialunas en la mesa. Iban señoras mayores a jugar al bridge. Todos los talleres que se hicieron ahí fueron gratuitos. Su fundador prestó además sus espacios a la cultura de otros: los encuentros de lectura de Borges de 2021, y la premiación y la muestra del concurso latinoamericano de pintura Trazos Latinos, en enero de 2026.
 
@@ -88,3 +102,5 @@ Una casa recibe a quien puede llegar. Una página llega al resto. Por eso el có
 ## Qué es propio y qué no
 
 El motor de óleo es [Fluid Paint](https://github.com/dli/paint), de David Li, con licencia MIT. Lo demás se hizo para este proyecto; el detalle está en [THIRD_PARTY.md](THIRD_PARTY.md). El código lleva [licencia MIT](LICENSE). Las fotos de `docs/montepilatus/`, las obras que muestran y el nombre Montepilatus quedan fuera de esa licencia: todos los derechos reservados.
+
+[Créditos de las cinco fotografías](docs/montepilatus/CREDITOS.md)

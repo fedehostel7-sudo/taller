@@ -84,6 +84,207 @@ const halfFloats = () => { const real = WebGLRenderingContext.prototype.texImage
 const text = (p, id) => p.locator('#' + id).textContent();
 
 const tests = {
+    async 'a groove is cut into the plate: its far wall takes the light'() {
+        const p=await browser.newPage(desk);await p.goto(base+'?lang=es&metal=1');
+        assert.ok(await p.evaluate(()=>document.activeElement.id==='ironTitle'));
+        const r=await p.locator('#ironPlate').boundingBox(), y=r.y+r.height/2;
+        await p.focus('#ironWidth');await p.keyboard.press('End');
+        await p.mouse.move(r.x+r.width*.2,y);await p.mouse.down();await p.mouse.move(r.x+r.width*.8,y,{steps:12});await p.mouse.up();
+        assert.equal(await p.isVisible('#ironKeys'),false);
+        const walls=angle=>p.evaluate(async a=>{const l=document.getElementById('ironLight');l.value=a;l.oninput();await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
+            const c=document.getElementById('ironPlate'),g=c.getContext('2d'),mid=c.height/2,d=Math.round(c.height*.033);
+            const light=q=>{const v=g.getImageData(c.width*.45,q,c.width*.1,3).data;let n=0;for(let i=0;i<v.length;i+=4)n+=v[i+1];return n/(v.length/4);};
+            return [light(mid-d),light(mid+d)];},angle);
+        const [near,far]=await walls(0);assert.ok(far>near+60,near+' '+far);
+        await p.close();
+    },
+    async 'engraving saves a portable plate, round trips without storage and refuses broken imports'(){
+        const p=await browser.newPage({...desk,acceptDownloads:true});await p.goto(base+'?lang=en&metal=1');
+        await p.focus('#ironPlate');for(const k of ['Space','ArrowRight','ArrowRight','Space'])await p.keyboard.press(k);
+        await p.focus('#ironLight');await p.keyboard.press('End');await p.click('#ironFile');
+        const [d]=await Promise.all([p.waitForEvent('download'),p.click('#ironBackup')]);
+        const file=fs.readFileSync(await d.path());assert.match(d.suggestedFilename(),/\.taller\.json$/);
+        const q=await browser.newPage({...desk,locale:'pt-BR'});
+        await q.goto(base+'?lang=pt&metal=1&shared=1');await q.click('#ironFile');
+        const load=buffer=>q.setInputFiles('#ironInput',{name:'test.taller.json',mimeType:'application/json',buffer});
+        await load(file);await q.waitForSelector('#ironSave:enabled');
+        assert.equal(await q.inputValue('#ironLight'),'85');assert.equal(await q.evaluate(()=>sessionStorage.length),0);
+        const pixels=page=>page.locator('#ironPlate').evaluate(c=>c.toDataURL().slice(-16000));
+        assert.ok(await pixels(p)===await pixels(q));
+        await q.click('#ironFile');await load(Buffer.from('{"version":1,"lines":[null]}'));await q.waitForSelector('#ironError:not(:empty)');
+        assert.ok(await pixels(p)===await pixels(q));await load(file);await q.click('#ironStay');await q.click('#ironUndo');
+        assert.ok(await q.isDisabled('#ironSave'));await q.click('#ironRedo');assert.ok(await q.isEnabled('#ironSave'));
+    },
+    async 'engraving preserves the previous plate on quota failure and keeps the selected width'(){
+        const p=await browser.newPage({...desk,viewport:{width:320,height:500}});
+        await p.goto(base+'?lang=es&metal=1');
+        const touch=async()=>{
+            await p.focus('#ironPlate');
+            for(const k of ['Space','ArrowDown','ArrowRight','Space'])await p.keyboard.press(k);
+        };
+        const check=async()=>{
+            await p.focus('#ironPlate');await p.keyboard.press('ArrowLeft');await wait(200);
+            const result=await p.evaluate(()=>{
+                let box=s=>document.querySelector(s).getBoundingClientRect();
+                return [box('#ironKeys').bottom<=box('.ironTools').top+1,box('#ironKeys').height>0,
+                    box('.ironTools').bottom<=box('#metal footer').top+1,box('#ironPlate').bottom<=box('.ironNote').top+1 || box('#ironPlate').right<=box('.ironNote').left+1];
+            });
+            assert.deepEqual(result,[true,true,true,true]);
+        };
+        await touch();await check();
+        await p.focus('#ironWidth');await p.keyboard.press('End');
+        await p.reload();assert.equal(await p.inputValue('#ironWidth'),'12');
+        await p.setViewportSize({width:568,height:320});await check();
+        const copy=()=>p.evaluate(()=>sessionStorage.getItem('taller:hierro:1:'+location.pathname));
+        const old=await copy();assert.equal(JSON.parse(old).lines.length,1);
+        await p.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){
+            if(k.startsWith('taller:hierro:'))throw new DOMException('Full','QuotaExceededError');
+            return set.call(this,k,v);
+        };});
+        await touch();assert.equal(await copy(),old);assert.match(await p.textContent('#ironState'),/No se actualizó/);
+        assert.ok(await p.isEnabled('#ironSave'));await p.reload();assert.equal(await copy(),old);
+        assert.ok(await p.isEnabled('#ironSave'));
+    },
+    async 'engraving works without any WebGL call, relights, restores, and prints at the selected angle'() {
+        const p=await browser.newPage({...desk,locale:'en-US',acceptDownloads:true});
+        const problems=[];
+        p.on('pageerror',e=>problems.push(e.message));
+        p.on('request',r=>{if(!r.url().startsWith(base)&&!r.url().startsWith('blob:'))problems.push(r.url());});
+        await p.addInitScript(()=>{
+            const original=HTMLCanvasElement.prototype.getContext;
+            window.gpu=0;
+            HTMLCanvasElement.prototype.getContext=function(type,...args){
+                if(type.includes('webgl')){window.gpu++;return null;}
+                return original.call(this,type,...args);
+            };
+        });
+        await p.goto(base+'?lang=en&metal=1');
+        await p.waitForSelector('#ironPlate');
+        const mount=p.locator('#ironPlate'), r=await mount.boundingBox();
+        assert.ok(await p.isDisabled('#ironSave'));assert.match(await p.textContent('#ironState'),/Sample/);
+        await p.mouse.move(r.x+.22*r.width,r.y+.41*r.height);await p.mouse.down();
+        await p.mouse.move(r.x+.78*r.width,r.y+.57*r.height,{steps:18});await p.mouse.up();
+        const pixels=()=>mount.evaluate(c=>c.toDataURL('image/png').slice(-16000));
+        const first=await pixels();assert.ok(await p.isEnabled('#ironSave'));
+        await p.focus('#ironLight');await p.keyboard.press('End');
+        await p.waitForFunction(()=>document.getElementById('ironAngle').textContent==='85°');
+        const lit=await pixels();assert.notEqual(lit,first);
+        const [d]=await Promise.all([p.waitForEvent('download'),p.click('#ironSave')]);
+        assert.match(d.suggestedFilename(),/85deg\.png$/);
+        const file=fs.readFileSync(await d.path());
+        assert.deepEqual([file.readUInt32BE(16),file.readUInt32BE(20)],[2400,1600]);
+        const [d2]=await Promise.all([p.waitForEvent('download'),p.click('#ironSave')]);
+        assert.ok(fs.readFileSync(await d2.path()).equals(file),'same cuts and light yield the same print');
+        assert.equal(await p.evaluate(()=>window.gpu),0);
+        await p.reload();await p.waitForSelector('#ironPlate');
+        assert.equal(await pixels(),lit);assert.equal(await p.inputValue('#ironLight'),'85');
+        await p.click('#ironUndo');assert.ok(await p.isDisabled('#ironSave'));
+        await p.click('#ironRedo');assert.equal(await pixels(),lit);
+        await p.click('#ironClear');await p.click('#ironStay');assert.equal(await pixels(),lit);
+        await p.click('#ironClear');await p.click('#ironYes');assert.ok(await p.isDisabled('#ironSave'));
+        assert.deepEqual(problems,[]);
+    },
+    async 'engraving with keys and touch on a shared phone, rotation and a personal tab'() {
+        const p=await browser.newPage({...phone,viewport:{width:320,height:568},locale:'pt-BR'});
+        const problems=[];p.on('pageerror',e=>problems.push(e.message));
+        await p.goto(base+'?lang=pt&metal=1');
+        const fits=()=>p.evaluate(()=>{const el=document.getElementById('metal');return el.scrollWidth<=innerWidth+1 && el.scrollHeight<=innerHeight+1;});
+        assert.ok(await fits());assert.match(await p.textContent('#ironTitle'),/Ferro/);
+        await p.focus('#ironPlate');for(const k of ['Space','ArrowLeft','Escape'])await p.keyboard.press(k);
+        assert.ok(await p.isDisabled('#ironSave'));
+        for(const k of ['Space','ArrowDown','ArrowDown','ArrowLeft','Space'])await p.keyboard.press(k);
+        assert.ok(await p.isEnabled('#ironSave'));
+        const copy=()=>p.evaluate(()=>sessionStorage.getItem('taller:hierro:1:'+location.pathname));
+        const old=await copy();assert.ok(old);
+        await p.goto(base+'?lang=es&metal=1&shared=1');assert.ok(await p.isDisabled('#ironSave'));
+        assert.match(await p.textContent('#ironState'),/Muestra/);
+        const r=await p.locator('#ironPlate').boundingBox();
+        await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);assert.ok(await p.isEnabled('#ironSave'));
+        await p.setViewportSize({width:812,height:375});await wait(400);
+        assert.ok(await fits());assert.equal(await copy(),old);
+        await p.click('#ironExit');await p.waitForSelector('#ironAsk[open]');await p.click('#ironStay');
+        await p.reload();assert.ok(await p.isDisabled('#ironSave'));assert.equal(await copy(),old);
+        await p.goto(base+'?lang=pt&metal=1');assert.ok(await p.isEnabled('#ironSave'));
+        await p.click('#ironExit');await p.waitForFunction(()=>!!window.__tallerUI);
+        assert.ok(!(await p.isVisible('#metal')));assert.deepEqual(problems,[]);
+    },
+    async 'engraving from the painting menu leaves a wet canvas intact'() {
+        const p=await open(desk);
+        await p.focus('#gl');for(const k of ['Space','ArrowLeft','ArrowLeft','Space'])await p.keyboard.press(k);
+        const count=await strokes(p);assert.ok(count>0);
+        await p.click('#abrir-mas');await p.click('#menu-metal');await p.focus('#ironPlate');
+        for(const k of ['Space','ArrowRight','ArrowRight','Space'])await p.keyboard.press(k);
+        assert.ok(await p.isEnabled('#ironSave'));
+        await p.click('#ironExit');await p.click('#cerrar-mas');assert.equal(await strokes(p),count);
+        assert.deepEqual(p.problems,[]);
+    },
+    async 'all five direct lessons have an ink exercise when WebGL is unavailable'() {
+        const c = await browser.newContext({viewport:{width:320,height:568},reducedMotion:'reduce'}),p=await c.newPage();
+        await p.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(v,...args){return /webgl/.test(v)?null:get.call(this,v,...args)};});
+        const errors=[];p.on('pageerror',e=>errors.push(e.message));
+        let index=0;
+        for(const id of ['verdes','mar','pera','contraluz','varillas']){
+            const lang=['es','en','pt'][index++%3];
+            await p.goto(base+'?lesson='+id+'&shared=1&lang='+lang);
+            await p.click('#open2d');assert.equal(await p.getAttribute('html','lang'),lang);
+            const titles=new Set();
+            for(let j=1;j<=3;j++){
+                const t=await p.textContent('#flat-step');assert.ok(t.startsWith(j+' / 3'));titles.add(t.slice(7));
+                await p.focus('#paper2d');for(const k of ['Space','ArrowDown','Space'])await p.keyboard.press(k);
+                if(j<3)await p.click('#flat-next');
+            }
+            assert.equal(titles.size,3);assert.ok(await p.isDisabled('#flat-next'));
+            await p.click('#flat-prev');assert.match(await p.textContent('#flat-step'),/^2 /);
+            const [d]=await Promise.all([p.waitForEvent('download'),p.click('#png2d')]);
+            assert.equal(fs.readFileSync(await d.path()).readUInt32BE(16),1200);
+        }
+        assert.deepEqual(errors,[]);
+    },
+    async 'private suggestion, never a signature, and a clean shared tablet'() {
+        const p = await open({...phone,reducedMotion:'reduce'});
+        const next=async()=>{await p.click('#abrir-mas');await p.click('#abrir-nueva');await p.click('#nueva [data-ground="papel"]');};
+        const sign=async()=>{await p.click('#firmar');await p.waitForSelector('#firma');assert.ok(await p.evaluate(()=>document.getElementById('firma').contains(document.activeElement) && document.activeElement.getClientRects().length>0));};
+        await finger(p,[.16,.3],[.76,.49]); await sign();
+        assert.equal(await p.isChecked('#rememberName'),false);
+        await p.fill('#autor','Ana'); await p.click('#firma-ok'); await next();await sign();
+        assert.equal(await p.inputValue('#autor'),'');
+        await p.fill('#autor','Paz'); await p.check('#rememberName'); await p.click('#firma-ok');
+        await next(); await sign();assert.equal(await p.inputValue('#autor'),'Paz');
+        await p.keyboard.press('Escape');
+        assert.equal(await p.evaluate(()=>window.__taller.serialize().signature),null);
+        await finger(p,[.3,.3],[.7,.6]);await stored(p,1);await p.reload(); await ready(p); await sign();
+        assert.equal(await p.inputValue('#autor'),'Paz');
+        const c = await open(phone,{context:p.context(),link:'?lang=pt&shared=1'});
+        assert.equal(await strokes(c),0);await c.click('#firmar');
+        assert.equal(await c.isVisible('#rememberRow'),false);assert.equal(await c.inputValue('#autor'),'');
+        await c.fill('#autor','Bia');await c.click('#firma-ok');await c.reload();await ready(c);await c.click('#firmar');
+        assert.equal(await c.inputValue('#autor'),'');await c.close();await p.bringToFront();
+        await p.uncheck('#rememberName');assert.equal(await p.inputValue('#autor'),'');
+        await p.keyboard.press('Escape');await p.reload();await ready(p);await sign();
+        assert.equal(await p.inputValue('#autor'),'');assert.deepEqual(p.problems,[]);assert.deepEqual(c.problems,[]);
+    },
+    async 'split marks the actual PNG at two positions, even after rotation'() {
+        const p=await open({...desk,reducedMotion:'reduce'},{link:'?lang=pt'});
+        const f=await at(p,.2,.3),g=await at(p,.7,.6);
+        await p.mouse.move(f.x,f.y);await p.mouse.down();await p.mouse.move(g.x,g.y,{steps:10});await p.mouse.up();
+        await p.click('#al-hierro');await p.click('#splitToggle');
+        const sample=async()=>p.evaluate(()=>{
+            const art=window.__taller.exportCanvas(null,null,900),ctx=art.getContext('2d');
+            return [.08,.45,.92].map(x=>Array.from(ctx.getImageData(Math.floor(x*art.width),5,1,1).data).slice(0,3).reduce((s,k)=>s+k,0));
+        });
+        const a=await sample();assert.ok(a[0]>370 && a[1]>370 && a[2]<300,a.join());
+        await p.setViewportSize({width:320,height:568});
+        await p.focus('#cut');await p.keyboard.press('Home');
+        for(let k=0;k<3;k++)await p.keyboard.press('PageUp');
+        const b=await sample();assert.ok(b[0]>370 && b[1]<300 && b[2]<300,b.join());
+        const [file]=await Promise.all([p.waitForEvent('download'),p.click('#forja-guardar')]);
+        const saved=fs.readFileSync(await file.path());
+        assert.equal(Math.max(saved.readUInt32BE(16),saved.readUInt32BE(20)),2400);
+        assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+        await p.click('#forja-volver');assert.equal(await p.evaluate(()=>window.__taller.cut),0);
+        assert.equal(await strokes(p),1);assert.deepEqual(p.problems,[]);
+    },
+
     async 'minimal tap paints before the next frame, undoes, replays and reloads'() {
         const p = await open(phone, { link:'?lesson=verdes&lang=es' });
         // Pointer down/up in the same task guarantees zero intervening animation frames.
@@ -501,7 +702,7 @@ const tests = {
         await key('2'); await key('Space'); await key('ArrowRight', 5); await key('Space'); assert.equal(await p.evaluate(() => window.__taller.ops.at(-1).t), 'pastel');
         await key('Space'); await key('ArrowUp', 3); await key('Tab'); assert.ok(!(await down()), 'leaving the canvas lifts the brush'); assert.ok(await p.locator('#marco').isHidden()); assert.equal(await strokes(p), 3);
         await stored(p, 3);
-        await key('Control+s'); assert.ok(await p.locator('#firma').isVisible()); await p.focus('#firma-no');
+        await key('Control+s'); assert.ok(await p.locator('#firma').isVisible()); assert.ok(await p.evaluate(()=>document.getElementById('firma').contains(document.activeElement) && document.activeElement.getClientRects().length>0)); await p.focus('#firma-no');
         const [file] = await Promise.all([p.waitForEvent('download'), p.keyboard.press('Enter')]); assert.match(file.suggestedFilename(), /\.png$/);
         await p.mouse.move(640, 300); await p.mouse.down(); await p.mouse.move(700, 320, { steps: 4 }); await p.mouse.up(); await calm(p); assert.equal(await strokes(p), 4, 'the mouse paints as before'); assert.ok(await p.locator('#marco').isHidden());
         assert.deepEqual(p.problems, []);
@@ -554,7 +755,7 @@ const tests = {
 (async () => {
     await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
     base = 'http://127.0.0.1:' + server.address().port + '/';
-    browser = safari ? await webkit.launch() : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+    browser = await require('./launch.cjs')(process.argv.includes('--webkit') ? 'webkit' : process.argv.includes('--chrome') ? 'chrome' : 'shell');
     let failed = 0;
     for (const [name, run] of Object.entries(tests)) {
         if (only && !name.includes(only)) continue;

@@ -634,14 +634,14 @@ var Taller = (function () {
 
     /* La pintura es de punto flotante y no todos los teléfonos la dejan leer: se parte en dos imágenes
        comunes, byte alto (part 0) y byte bajo (part 1). */
-    Taller.prototype.packTexture = function (part) {
+    Taller.prototype.packTexture = function (part, source) {
         var tex = wgl.buildTexture(wgl.RGBA, wgl.UNSIGNED_BYTE, this.simW, this.simH, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.NEAREST, wgl.NEAREST);
         wgl.framebufferTexture2D(this.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, tex, 0);
         var st = wgl.createDrawState()
             .bindFramebuffer(this.framebuffer)
             .viewport(0, 0, this.simW, this.simH)
             .useProgram(this.packProgram)
-            .uniformTexture('u_input', 0, wgl.TEXTURE_2D, this.simulator.paintTexture)
+            .uniformTexture('u_input', 0, wgl.TEXTURE_2D, source || this.simulator.paintTexture)
             .uniform1f('u_part', part)
             .uniform1f('u_heightMax', HEIGHT_MAX)
             .vertexAttribPointer(this.quad, 0, 2, wgl.FLOAT, wgl.FALSE, 0, 0);
@@ -689,13 +689,13 @@ var Taller = (function () {
     };
     Taller.prototype.serialize = function () { return this.copyJob().rest(); };
 
-    Taller.prototype.restore = function (d) {
+    Taller.prototype.restore = function (d, targetTexture) {
         var self = this, n = d.w * d.h * 4;
         if (d.v !== 1 || d.w !== this.simW || d.h !== this.simH || !d.hi || d.hi.length !== n || !d.lo || d.lo.length !== n) return false;
         var tex = [d.hi, d.lo].map(function (px) {
             return wgl.buildTexture(wgl.RGBA, wgl.UNSIGNED_BYTE, d.w, d.h, px, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.NEAREST, wgl.NEAREST);
         });
-        [this.simulator.paintTexture, this.simulator.paintTextureTemp].forEach(function (target) {
+        (targetTexture ? [targetTexture] : [this.simulator.paintTexture, this.simulator.paintTextureTemp]).forEach(function (target) {
             wgl.framebufferTexture2D(self.framebuffer, wgl.FRAMEBUFFER, wgl.COLOR_ATTACHMENT0, wgl.TEXTURE_2D, target, 0);
             var st = wgl.createDrawState()
                 .bindFramebuffer(self.framebuffer)
@@ -708,6 +708,7 @@ var Taller = (function () {
             wgl.drawArrays(st, wgl.TRIANGLE_STRIP, 0, 4);
         });
         tex.forEach(function (x) { wgl.deleteTexture(x); });
+        if (targetTexture) return true;
         this.setGround(d.ground);
         this.ops = Array.isArray(d.ops) ? d.ops : [];
         this.dirty = this.ops.some(function (o) { return o.p; }) || !this.ops.length;
@@ -999,6 +1000,7 @@ var Taller = (function () {
             .uniform2f('u_paintingResolution', this.simW, this.simH)
             .uniform1f('u_groundScale', this.groundScale)
             .uniform1f('u_iron', this.iron.at)
+            .uniform1f('u_split', this.cut || 0)
             .uniform2f('u_tilt', this.iron.x, this.iron.y)
             .uniform1f('u_chalk', this.iron.chalk ? 1 : 0)
             .uniform2f('u_seed', this.iron.seed, this.iron.seed * 0.37 + 11)
@@ -1269,6 +1271,7 @@ var Taller = (function () {
         }
         this.undoing = false;
         if (!this.snapshots[this.snapshotIndex]) this.snapshots[this.snapshotIndex] = wgl.buildTexture(wgl.RGBA, FRP_GL.paintType, this.simW, this.simH, null, wgl.CLAMP_TO_EDGE, wgl.CLAMP_TO_EDGE, wgl.LINEAR, wgl.LINEAR);
+        frozen.delete(this.snapshots[this.snapshotIndex]);
         this.simulator.copyPaintTexture(this.snapshots[this.snapshotIndex]);
         this.grounds[this.snapshotIndex] = this.groundName;
         this.idles[this.snapshotIndex] = this.idle;
@@ -1405,6 +1408,100 @@ var Taller = (function () {
         if (band) drawBand(ctx, w, h, bandH, band);
         return out;
     };
+
+    // An editable class stays in a single tab. Reuse the same two-byte pigment
+    // and height encoding as a personal canvas, including the actual undo textures.
+    const frozen = new WeakMap();
+    async function squeeze(parts) {
+        const packed = new Blob(parts).stream().pipeThrough(new CompressionStream('deflate'));
+        const compact = await new Response(packed).blob();
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(compact);
+        });
+    }
+    async function unpackPixels(bytes, w, h) {
+        if (!Number.isInteger(w) || !Number.isInteger(h) || w < 64 || h < 64 || w * h > 2650000 ||
+            typeof bytes !== 'string' || bytes.length > 6000000) throw Error('Invalid class dimensions');
+        const n = w * h * 4, pixels = new Uint8Array(n * 2);
+        const buffer = Uint8Array.from(atob(bytes), c => c.charCodeAt(0));
+        const input = new Blob([buffer]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+        let offset = 0;
+        for (;;) {
+            const part = await input.read();
+            if (part.done) break;
+            if (offset + part.value.length > pixels.length) { await input.cancel(); throw Error('Invalid class texture'); }
+            pixels.set(part.value, offset); offset += part.value.length;
+        }
+        if (offset !== pixels.length) throw Error('Incomplete class texture');
+        return { v:1, w, h, hi:pixels.subarray(0,n), lo:pixels.subarray(n) };
+    }
+    Taller.fromClass = async function (s) {
+        if (!s || s.version !== 1 || !Array.isArray(s.ops) || !Array.isArray(s.frames) ||
+            s.frames.length > HISTORY_MAX || !Array.isArray(s.redo) || !Number.isInteger(s.at) ||
+            s.at < 0 || s.at > s.frames.length || (s.undoing && s.at + s.redo.length + 1 !== s.frames.length) ||
+            (!s.undoing && s.at !== s.frames.length) || !Number.isFinite(s.gs) || s.gs <= 0 ||
+            !s.ops.every(x => x && (x.t === 'tela' || (Array.isArray(x.p) && x.p.length%3 === 0)))) throw Error('Invalid classroom copy');
+        const entry = await unpackPixels(s.surface, s.w, s.h);
+        return Object.assign(entry, { gs:s.gs, ground:s.ground, ops:s.ops, signature:s.signature, session:s });
+    };
+    Taller.prototype.classCopy = async function (brush) {
+        if (this.painting || this.film || this.lost || wgl.gl.isContextLost()) throw Error('Busy canvas');
+        const s = this.serialize();
+        const total = this.undoing ? this.maxRedoIndex + 1 : this.snapshotIndex;
+        const saved = {version:1, w:s.w, h:s.h, gs:s.gs, ground:s.ground, ops:s.ops,
+            signature:s.signature, brush, at:this.snapshotIndex, undoing:this.undoing,
+            redo:this.undoing ? this.redoOps.slice() : [], frames:[]};
+        const withName = op => op.t === 'tela' ? {...op, opposite:this.ui.boundarySignature(op)} : op;
+        saved.ops = s.ops.map(withName);
+        saved.redo = saved.redo.map(group=>group.map(withName));
+        const captures = [];
+        for (let i = 0; i < total; ++i) {
+            const texture = this.snapshots[i];
+            let ready = frozen.get(texture);
+            if (!ready) {
+                const read = part => {
+                    const packed = this.packTexture(part,texture);
+                    try { return this.readTexture(packed,0,0,s.w,s.h,new Uint8Array(4*s.w*s.h)); }
+                    finally { wgl.deleteTexture(packed); }
+                };
+                ready = squeeze([read(0),read(1)]);
+                frozen.set(texture,ready);
+                ready.catch(()=>{ if (frozen.get(texture)===ready) frozen.delete(texture); });
+            }
+            captures.push(ready);
+            saved.frames.push({ground:this.grounds[i], idle:this.idles[i]});
+        }
+        const data = await Promise.all([squeeze([s.hi,s.lo]), ...captures]);
+        saved.surface = data[0];
+        for (let i=0;i<total;i++) saved.frames[i].texture=data[i+1];
+        return saved;
+    };
+    Taller.prototype.reopenHistory = async function (session) {
+        // Decode one frame at a time. Never hold a second full uncompressed
+        // undo stack in CPU memory. The editable surface itself stays untouched.
+        if (session.frames.length > this.history) throw Error('History budget');
+        for (let i=0;i<session.frames.length;i++) {
+            const frame = session.frames[i];
+            const d = await unpackPixels(frame.texture,this.simW,this.simH);
+            const tex = wgl.buildTexture(wgl.RGBA,FRP_GL.paintType,this.simW,this.simH,null,wgl.CLAMP_TO_EDGE,wgl.CLAMP_TO_EDGE,wgl.LINEAR,wgl.LINEAR);
+            this.restore(d,tex);
+            this.snapshots[i]=tex;
+            frozen.set(tex,Promise.resolve(frame.texture));
+            this.grounds[i]=frame.ground; this.idles[i]=frame.idle;
+        }
+        this.ops.forEach(this.ui.loadBoundary);
+        session.redo.forEach(group=>group.forEach(this.ui.loadBoundary));
+        this.redoOps=session.redo;
+        this.snapshotIndex=session.at;
+        this.undoing=session.undoing;
+        this.maxRedoIndex=session.undoing ? session.frames.length-1 : 0;
+        this.needsRedraw=true;
+        if (this.ui.onHistory) this.ui.onHistory(this.canUndo(), this.canRedo());
+    };
+
 
     return Taller;
 }());
