@@ -11,3 +11,5 @@
 | The other shaders in `src/shaders.js` | Original |
 
 `src/taller.js` was written for this project and reuses some constants and short passages of Fluid Paint's `paint.js`.
+
+The direct engraving surface in `src/metal.js` and `src/metal.css` is original to this project. It uses Canvas 2D and does not call the Fluid Paint simulator. The oil mode and the combined offline HTML retain the above notices.

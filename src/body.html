@@ -30,7 +30,8 @@
 <div id="flota"><img alt="Modelo"><button class="x" id="cerrar-flota" aria-label="Quitar el modelo"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
 
 <button id="lupa" aria-label="Ver la tela entera" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="lupa-z"></span></button>
-<div id="forja" role="group" aria-label="Al hierro" hidden><button id="forja-volver">Volver a la pintura</button><button id="forja-guardar" class="oro">Guardar</button></div>
+<div id="forja" role="group" aria-label="Al hierro" hidden><button id="forja-volver">Volver a la pintura</button><button id="splitToggle" aria-pressed="false" aria-controls="splitRow">Corte</button><button id="forja-guardar" class="oro">Guardar</button>
+  <label id="splitRow" hidden><span>Pintura</span><input id="cut" aria-label="Mover el corte entre pintura y hierro" type="range" min="0" max="100" value="50"><span>Hierro</span></label></div>
 <div id="cine" role="status" hidden><span>Así la pintaste</span><button id="parar">Parar</button></div>
 
 <section class="dock" aria-label="Herramientas"><div class="in">
@@ -62,14 +63,16 @@
 <div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="h-intro" hidden><div class="card">
   <div class="eyebrow">Óleo y pastel en el navegador</div>
   <h2 id="h-intro">Taller de pintura</h2>
-  <p><b>Óleo con cuerpo y pastel seco.</b> Pintá con el dedo o el mouse. Después tocá «Al hierro» para ver cómo tu pincelada toma el óxido y el brillo de una escultura.</p>
+  <p><b>Óleo con cuerpo y pastel seco.</b> Pintá con el dedo o el mouse. «Al hierro» vuelve la pincelada óxido y brillo, y con «Corte» elegís hasta dónde llega.</p>
   <button class="btn" id="empezar">Empezar a pintar</button>
+  <button class="btn ghost" id="intro-metal">Grabar el hierro</button>
   <button class="btn ghost" id="intro-clases">Aprender con una clase</button>
 </div></div>
 
 <div class="modal" id="mas" role="dialog" aria-modal="true" aria-labelledby="h-mas" hidden><div class="card">
   <h2 id="h-mas">Menú</h2>
   <div class="lista">
+    <button id="menu-metal"><b>Grabar el hierro</b><span>Hacé un surco y mové la luz.</span></button>
     <button id="abrir-nueva"><b>Tela nueva</b><span>Lino para óleo o papel para pastel.</span></button>
     <button id="volver-anterior" hidden><b>El cuadro anterior</b><span>El que estaba antes de la tela nueva. El de ahora queda guardado en su lugar.</span></button>
     <button id="abrir-modelo"><b>Pintar a partir de una foto</b><span>Una tuya o una de las que hay.</span></button>
@@ -83,11 +86,13 @@
   <button class="btn ghost" id="cerrar-mas">Seguir pintando</button>
 </div></div>
 
-<div class="modal" id="firma" role="dialog" aria-modal="true" aria-labelledby="h-firma" hidden><div class="card">
+<div class="modal" id="firma" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="h-firma" hidden><div class="card">
   <div class="eyebrow">Tu firma</div>
-  <h2 id="h-firma">Firmá tu obra</h2>
+  <h2 id="h-firma" tabindex="-1">Firmá tu obra</h2>
   <div class="pad"><canvas id="firma-pad" aria-label="Firmá acá con el dedo"></canvas><span id="firma-hint">Firmá acá con el dedo</span><button id="firma-borrar">Borrar</button></div>
-  <label class="nombre"><span>O escribila</span><input id="autor" type="text" maxlength="40" autocomplete="name" placeholder="Tu nombre"></label>
+  <label class="nombre"><span>O escribila</span><input id="autor" type="text" maxlength="40" autocomplete="off" spellcheck="false" autocorrect="off" placeholder="Tu nombre"></label>
+  <label id="rememberRow"><input type="checkbox" id="rememberName" autocomplete="off"><span>Recordar mi nombre en este aparato personal</span></label>
+  <p role="status" id="nameNote" hidden></p>
   <div class="tintas" role="group" aria-label="Color de la firma"><button data-tinta="#14110f" aria-label="Negro"></button><button data-tinta="#f4efe4" aria-label="Blanco"></button><button data-tinta="#b3231d" aria-label="Rojo"></button><button data-tinta="#c4a24a" aria-label="Oro"></button>
     <button class="lado" id="firma-lado"><span id="firma-lado-t">A la derecha</span></button></div>
   <button class="btn" id="firma-ok">Firmar</button>
@@ -148,6 +153,7 @@
   <div class="eyebrow">Taller</div>
   <h2 id="h-sinsoporte">Este navegador no puede mover la pintura</h2>
   <p>El óleo y el pastel necesitan WebGL. Podés probar otro navegador para usarlos.</p>
+  <button class="btn" id="no-metal">Grabar el hierro</button>
   <button class="btn" id="open2d" hidden>Pintar con tinta</button>
   <a class="btn" id="trazo-alternativo" hidden>Seguir en Aula con trazo simple</a>
 </div></div>
@@ -163,6 +169,10 @@
 <section id="flat" hidden aria-labelledby="flat-title">
   <h2 id="flat-title">Tinta sobre papel</h2>
   <p id="flat-help">Dibujá con el dedo o el mouse. Con teclado usá las flechas y Espacio. Guardá el PNG antes de cerrar.</p>
+  <div id="flat-lesson" hidden>
+    <p id="flat-step" role="status"></p>
+    <div class="tools2d"><button id="flat-prev"></button><button id="flat-next"></button></div>
+  </div>
   <div class="sheet"><canvas id="paper2d" width="1200" height="800" tabindex="0" aria-label="Tinta sobre papel" aria-describedby="flat-help"></canvas><i id="cursor2d" hidden></i></div>
   <div class="tools2d"><label>Color de tinta<input type="color" id="ink2d" value="#963e27"></label><label>Ancho del trazo<input type="range" min="2" max="100" value="24" id="width2d"></label></div>
   <div class="tools2d"><button id="undo2d">Deshacer</button><button id="redo2d">Rehacer</button><button id="png2d">Descargar PNG</button></div>

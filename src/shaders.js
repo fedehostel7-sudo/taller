@@ -701,6 +701,7 @@ uniform vec2 u_paintingSize;
 uniform vec2 u_paintingPosition;
 uniform vec2 u_paintingResolution;
 uniform float u_groundScale;
+uniform float u_split;  // one seam in painting coordinates, including the PNG
 uniform float u_iron;   // cuánto avanzó, de 0 a 1
 uniform vec2 u_seed;    // cada obra se oxida distinto
 uniform vec2 u_tilt;    // la inclinación del teléfono: mueve el reflejo, no la imagen
@@ -747,6 +748,7 @@ void main () {
 #else
     vec2 c = (gl_FragCoord.xy - u_paintingPosition) / u_paintingSize;
 #endif
+    if (c.x < u_split) discard;
     px = 1.0 / u_paintingResolution;
     vec2 p = c * u_paintingResolution / u_groundScale;     // píxeles CSS
     float s = u_groundScale;

@@ -1,0 +1,100 @@
+#metal{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;margin:0;
+ color:#f3e9db;background:radial-gradient(ellipse at 44% 40%,#372a22 0%,#1d1713 44%,#0f0c0b 80%);
+ padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));font:normal 14px var(--body)}
+#metal[open]{display:grid;grid-template-rows:auto auto minmax(165px,1fr) auto auto auto;gap:clamp(4px,1.3vh,13px);justify-items:center}
+#metal::backdrop,#ironAsk::backdrop{background:#070605be}
+#metal header,#metal footer,.ironTools,.ironNote{display:flex;align-items:center;justify-content:space-between;width:min(100%,960px);gap:8px}
+#metal h1{font:400 clamp(22px,3.2vw,37px)/1 var(--display);margin:0;letter-spacing:-.04em}
+#metal h1 i{margin-inline:.15em;color:#b5895e;font-style:normal;font-size:.81em}
+#metal h1 em{font-weight:400;color:#edc79d}
+#metal button{background:#211b17;border:1px solid #645043;min-height:44px;padding:0 18px;border-radius:4px;font-size:14px;white-space:nowrap}
+#metal button:disabled{opacity:.48;cursor:default}
+#metal :focus-visible{outline:2px solid #ffd899;outline-offset:3px}
+#metal #ironExit{font-size:13px;border:0;border-bottom:1px solid #816346;border-radius:0;background:none;padding-inline:3px;color:#ffd7a7}
+#metal p{margin:0}
+.ironGuide{text-align:center;color:#eddbc4;font-size:clamp(14px,1.35vw,18px);text-wrap:balance}
+.ironArea{width:min(100%,1040px);min-width:0;min-height:0;display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#ironMount{position:relative;box-shadow:0 1px 0 #dfa77999 inset,0 4px 0 #100a05,0 17px 29px #0009,0 0 0 1px #9b745a4a}
+#ironPlate,#ironCursor{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
+#ironCursor{pointer-events:none}
+.ironNote{color:#e6c7a1;font-size:12px;min-height:23px;justify-content:center;text-align:center}
+#ironKeys{display:none}
+#metal:not(.hand):has(#ironPlate:focus-visible) .ironNote{flex-wrap:wrap;gap:0 10px}
+#ironPlate:focus-visible{outline-offset:4px}
+#metal:not(.hand):has(#ironPlate:focus-visible) #ironKeys{display:block;color:#fff}
+.ironTools,#metal footer{width:min(100%,690px)}
+.ironTools{gap:6%}
+.ironTools label{display:flex;flex:1 1 0%;min-width:0;align-items:center;gap:10px;color:#eedfc8}
+.ironTools input{min-width:0;width:100%;height:44px;margin:0;accent-color:#efc082;cursor:pointer;touch-action:pan-y}
+#ironAngle{min-width:3.3em;font-variant-numeric:tabular-nums}
+#metal #ironSave,#metal #ironYes{background:#f1c98f;color:#221811;border-color:#f7d5a5;font-weight:600}
+#metal #ironSave{margin-left:auto}
+#metal button:hover:enabled{border-color:#ffdaab;filter:brightness(1.12)}
+#ironAsk{border:1px solid #906748;background:#1a1510;color:#f3e9db;padding:22px;width:min(94%,386px);text-align:center}
+#ironAsk p{font:24px/1.17 var(--display);margin-bottom:25px}
+#ironAsk button{margin:3px}
+#intro-metal[hidden],#no-metal[hidden]{display:none}
+@media(max-width:540px){
+ #metal button,#metal #ironExit{font-size:12px;padding-inline:8px}
+ #metal footer{gap:4px}
+ .ironTools{gap:10px}
+ .ironTools label{font-size:13px;gap:6px}
+ #ironAngle{min-width:2.7em}
+ .ironNote{min-height:32px;text-wrap:balance}
+ #metal[open]{grid-template-rows:auto minmax(min-content,1fr) auto minmax(min-content,1fr) auto auto}
+ .ironArea{height:min(calc((100vw - 28px)*2/3),max(140px,calc(100dvh - 292px)));align-self:center}
+ .ironGuide{align-self:end;margin-bottom:10px!important}
+ .ironNote{align-self:start}
+}
+@media(max-width:399px){
+ #metal button{font-size:11.5px;padding-inline:6px}
+ #metal footer{display:grid;grid-template-columns:1fr 1fr}
+ #metal #ironSave{margin-left:0}
+}
+@media(max-height:480px) and (min-width:541px){
+ #metal[open]{width:100%;grid-template-columns:minmax(0,1fr) min(34vw,280px);grid-template-rows:auto auto minmax(min-content,1fr) auto auto;column-gap:17px}
+ #metal header{grid-column:1/-1;grid-row:1}
+ .ironArea{grid-column:1;grid-row:2/6}
+ .ironGuide,.ironNote,.ironTools,#metal footer{grid-column:2}
+ .ironNote{grid-row:3;align-self:start;font-size:11px}
+ .ironGuide{grid-row:2;font-size:13px}
+ .ironTools{grid-row:4;align-self:end;display:block}
+ .ironTools label{font-size:12px}
+ .ironTools input{height:32px}
+ #metal footer{grid-row:5;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ #metal button{font-size:12px;padding-inline:4px;min-height:36px}
+ #metal #ironSave{margin-left:0}
+}
+
+@media (max-height:359px) and (min-width:541px),(max-height:540px) and (max-width:540px){
+ #metal[open]{padding-block:6px;row-gap:3px}
+ #metal:not(.hand):has(#ironPlate:focus-visible) .ironGuide{display:none}
+ #metal:not(.hand):has(#ironPlate:focus-visible) #ironKeys{font-size:11px;line-height:1.25}
+ #metal:not(.hand):has(#ironPlate:focus-visible) .ironNote{font-size:11px;line-height:1.3}
+}
+@media(max-height:359px) and (min-width:541px){
+ #metal:not(.hand):has(#ironPlate:focus-visible) .ironNote{grid-row:2/4;align-self:center}
+ #metal[open]{grid-template-columns:minmax(0,1fr) min(38vw,290px)}
+ #metal footer button{min-height:34px}
+}
+@media(max-height:540px) and (max-width:540px){
+ #metal:not(.hand):has(#ironPlate:focus-visible) .ironArea{grid-row:3}
+ #metal:not(.hand):has(#ironPlate:focus-visible) .ironNote{grid-row:4}
+ #metal:not(.hand):has(#ironPlate:focus-visible) .ironTools{grid-row:5}
+ #metal:not(.hand):has(#ironPlate:focus-visible) footer{grid-row:6}
+}
+
+#metal #ironFile{margin-left:auto}
+#ironFiles{max-width:min(365px,94vw);max-height:96dvh;border:1px solid #b8946d;background:#211a14;padding:22px;color:#f8edde}
+#ironFiles h2{font:28px/1 var(--display);margin:0 0 14px}
+#ironFiles p{font-size:14px;line-height:1.45;overflow-wrap:anywhere;margin:7px 0 11px}
+#ironFiles button{width:100%;margin:4px 0;min-height:44px}
+#ironFiles::backdrop{background:#090706c9}
+#ironError{color:#ffd399}
+@media(max-width:390px){
+ #metal header{gap:4px}
+ #metal #ironExit,#metal #ironFile{font-size:11.5px;padding-inline:4px}
+ #metal h1{font-size:19px}
+}
+#ironTitle:focus{outline:none}
+#metal.hand #ironPlate:focus-visible{outline:none}
